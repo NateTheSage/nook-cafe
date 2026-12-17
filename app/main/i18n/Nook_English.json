@@ -68,5 +68,11 @@
     "Nook GitHub": "Nook GitHub",
     "saved!": "saved!",
     "changelog": "changelog",
-    "AC: Population Growing (GC) [Rainy Day]": "AC: Population Growing (GC) [Rainy Day]"
+    "AC: Population Growing (GC) [Rainy Day]": "AC: Population Growing (GC) [Rainy Day]",
+    "Minimize": "Minimize",
+    "Project page": "Project page",
+    "music source": "music source",
+    "sourceNook": "Nook (all games, rain and K.K.)",
+    "sourceAcmusicext": "AC Music Extension (main four games, seamless loops)",
+    "failedToSetStartup": "couldn't change the open on startup setting."
 }

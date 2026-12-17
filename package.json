@@ -1,30 +1,118 @@
 {
   "name": "nook-desktop",
-  "version": "1.0.10-f1",
-  "description": "Nook desktop",
+  "productName": "Nook",
+  "version": "1.1.0",
+  "description": "Plays Animal Crossing hourly music on the hour",
+  "homepage": "https://github.com/OpenSauce04/nook-desktop",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "standard --fix && electron .",
-    "dist": "electron-builder",
-    "lint": "standard"
+    "start": "electron .",
+    "lint": "standard",
+    "lint:fix": "standard --fix",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder"
   },
   "author": "mn6",
+  "contributors": [
+    "OpenSauce04"
+  ],
   "license": "ISC",
+  "engines": {
+    "node": ">=22"
+  },
   "devDependencies": {
-    "electron": "^23.0.0",
-    "electron-builder": "^24.4.0",
-    "standard": "^17.0.0"
+    "electron": "^45.8.1",
+    "electron-builder": "^26.18.0",
+    "standard": "^17.1.2"
   },
   "dependencies": {
-    "electron-json-storage": "^4.6.0",
-    "superagent": "^8.0.3"
+    "electron-json-storage": "^4.6.0"
+  },
+  "build": {
+    "appId": "camp.nook.nookdesktop",
+    "productName": "Nook",
+    "files": [
+      "index.js",
+      "src/**",
+      "app/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "icons",
+        "to": "icons"
+      }
+    ],
+    "publish": null,
+    "mac": {
+      "category": "public.app-category.music",
+      "icon": "icons/nook.icns",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "artifactName": "${productName}-${version}-mac-${arch}.${ext}",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ]
+    },
+    "dmg": {
+      "sign": false
+    },
+    "win": {
+      "icon": "icons/nook.png",
+      "artifactName": "${productName}-${version}-win-${arch}.${ext}",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "linux": {
+      "icon": "icons/nook.png",
+      "category": "Audio",
+      "executableName": "nook-desktop",
+      "artifactName": "${productName}-${version}-linux-${arch}.${ext}",
+      "synopsis": "Animal Crossing hourly music on the hour",
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ]
+    }
   },
   "standard": {
     "ignore": [
-      "howler.min.js",
-      "wad.js",
-      "flatpak/*"
+      "app/hidden/howler.min.js",
+      "app/hidden/wad.js",
+      "app/main/js/*.min.js"
+    ],
+    "globals": [
+      "nook"
     ]
   }
 }

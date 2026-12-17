@@ -1,4 +1,16 @@
 {
+    "1.1.0": [
+        "Updated to a current Electron release, with Windows, macOS and Linux (AppImage, deb, Flatpak) builds",
+        "Tray icon on Linux via AppIndicator/StatusNotifierItem (KDE, Cinnamon, XFCE, Ubuntu GNOME, waybar and more), with play/pause and show/hide",
+        "Minimize always works: hides to the tray when one is visible, otherwise minimizes normally (fixes the missing button on GNOME)",
+        "Opening Nook again brings back the existing window",
+        "Open on startup now works on Linux and in the Flatpak",
+        "Rain sounds and your selected game now download automatically for offline use",
+        "Faster, more reliable \"download all\" that resumes and includes rain",
+        "New music source option: AC Music Extension, with seamless loops for the main four games",
+        "Security hardening: windows no longer have Node.js access, and nothing is loaded from remote servers except music",
+        "Originally created by mn6; Flatpak by OpenSauce04"
+    ],
     "1.0.10": [
         "Fixed New Leaf 9am and 5pm loops",
         "Added Population Growing - Rainy Day, will always play the same tune",

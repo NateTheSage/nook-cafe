@@ -1,0 +1,304 @@
+'use strict'
+
+// Music library: serves track audio to the player, keeps the offline cache,
+// and downloads in the background.
+//
+// Cache layout (unchanged from earlier versions, so existing downloads keep
+// working): <dataPath>/sound/<cacheKey>.ogg, with metadata stored in
+// electron-json-storage under "meta-<cacheKey>".
+
+const fs = require('fs')
+const fsp = fs.promises
+const path = require('path')
+const sources = require('./sources')
+
+const REQUEST_TIMEOUT_MS = 30000
+const REVALIDATE_AFTER_MS = 30 * 24 * 60 * 60 * 1000 // check for changed files monthly
+const SYNC_CONCURRENCY = 2
+const SYNC_SPACING_MS = 250 // pause between downloads, per worker
+const RETRY_DELAYS_MS = [2000, 8000]
+const MAX_CONSECUTIVE_FAILURES = 5
+
+const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms))
+
+const isOgg = (buf) => buf.length > 4 && buf.toString('latin1', 0, 4) === 'OggS'
+
+class Library {
+  constructor ({ dataPath, settings, kkSongs, fetch, onCountsChanged, onLog }) {
+    this.dataPath = dataPath
+    this.soundDir = path.join(dataPath, 'sound')
+    this.settings = settings
+    this.kkSongs = kkSongs
+    this.fetch = fetch
+    this.onCountsChanged = onCountsChanged || (() => {})
+    this.log = onLog || (() => {})
+    this.inFlight = new Map() // cacheKey -> Promise<Buffer|null>
+    this.revalidating = new Set()
+    this.jobChain = Promise.resolve()
+    this.activeJob = null
+    this.autoSyncTimer = null
+  }
+
+  preferredSource () {
+    return this.settings.get('musicSource').source || sources.DEFAULT_SOURCE
+  }
+
+  noDownload () {
+    return !!this.settings.get('preferNoDownload').preferNoDownload
+  }
+
+  filePath (key) {
+    return path.join(this.soundDir, `${key}.ogg`)
+  }
+
+  // Files are written to a temp name and renamed into place, so a file that
+  // exists is complete. (Files from older versions are checked when played.)
+  isCachedKey (key) {
+    return fs.existsSync(this.filePath(key))
+  }
+
+  cachedKeys () {
+    try {
+      return new Set(fs.readdirSync(this.soundDir)
+        .filter(f => f.endsWith('.ogg'))
+        .map(f => f.slice(0, -4)))
+    } catch (err) {
+      return new Set()
+    }
+  }
+
+  // Cached by any source.
+  isCached (track, keys = null) {
+    track = sources.normalize(track)
+    return Object.values(sources.SOURCES).some(src => {
+      const key = src.cacheKey(track)
+      return key && (keys ? keys.has(key) : this.isCachedKey(key))
+    })
+  }
+
+  counts () {
+    const keys = this.cachedKeys()
+    const hourly = sources.allHourlyTracks()
+    return {
+      offlineFiles: hourly.filter(t => this.isCached(t, keys)).length,
+      totalFiles: hourly.length,
+      offlineKKFiles: this.kkSongs.filter(song => this.isCached({ type: 'kk', song }, keys)).length,
+      totalKKFiles: this.kkSongs.length
+    }
+  }
+
+  // ---- Network ----------------------------------------------------------
+
+  async request (url, method = 'GET') {
+    const res = await this.fetch(url, { method, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
+    if (!res.ok) {
+      const err = new Error(`HTTP ${res.status} for ${url}`)
+      err.status = res.status
+      throw err
+    }
+    return res
+  }
+
+  async downloadBytes (url) {
+    const res = await this.request(url)
+    const buf = Buffer.from(await res.arrayBuffer())
+    if (!isOgg(buf)) throw new Error(`Not an Ogg file: ${url}`)
+    return { buf, lastModified: res.headers.get('last-modified') || new Date().toUTCString() }
+  }
+
+  // Download into the cache. Concurrent requests for the same file share one
+  // download. Resolves to the file's bytes.
+  saveToCache (src, track) {
+    const key = src.cacheKey(track)
+    if (this.inFlight.has(key)) return this.inFlight.get(key)
+
+    const job = (async () => {
+      const { buf, lastModified } = await this.downloadBytes(src.url(track))
+      await fsp.mkdir(this.soundDir, { recursive: true })
+      // Write to a temp file and rename, so a crash never leaves half a file.
+      const tmp = `${this.filePath(key)}.part`
+      await fsp.writeFile(tmp, buf)
+      await fsp.rename(tmp, this.filePath(key))
+      await this.settings.set(`meta-${key}`, { lastModified, checkedAt: Date.now(), source: src.id })
+      this.onCountsChanged()
+      return buf
+    })()
+
+    this.inFlight.set(key, job)
+    job.then(() => this.inFlight.delete(key), () => this.inFlight.delete(key))
+    return job
+  }
+
+  async removeFromCache (key) {
+    await fsp.rm(this.filePath(key), { force: true })
+    await this.settings.remove(`meta-${key}`)
+    this.onCountsChanged()
+  }
+
+  // Occasionally check whether a cached file changed upstream; runs in the
+  // background and never delays playback.
+  maybeRevalidate (src, track, key) {
+    if (this.noDownload() || this.revalidating.has(key)) return
+    const meta = this.settings.get(`meta-${key}`)
+    if (meta.checkedAt && Date.now() - meta.checkedAt < REVALIDATE_AFTER_MS) return
+
+    this.revalidating.add(key)
+    ;(async () => {
+      try {
+        const res = await this.request(src.url(track), 'HEAD')
+        const remote = res.headers.get('last-modified')
+        if (remote && +new Date(remote) !== +new Date(meta.lastModified)) {
+          await this.saveToCache(src, track)
+        } else {
+          await this.settings.set(`meta-${key}`, { ...meta, checkedAt: Date.now() })
+        }
+      } catch (err) {
+        this.log(`revalidate ${key}: ${err.message}`) // offline: try again next time
+      } finally {
+        this.revalidating.delete(key)
+      }
+    })()
+  }
+
+  // ---- Playback ---------------------------------------------------------
+
+  // Returns { bytes, source, loop } or null when no source can provide it.
+  async load (rawTrack) {
+    if (!sources.isValidTrack(sources.normalize(rawTrack), this.kkSongs)) return null
+    const track = sources.normalize(rawTrack)
+    const order = sources.sourceOrder(this.preferredSource()).filter(src => src.url(track))
+    if (!order.length) return null
+    const [preferred, ...others] = order
+
+    // The preferred source wins whenever it can be reached, so switching
+    // sources takes effect. Otherwise (e.g. offline) any cached copy from
+    // another source plays before trying other servers.
+    const steps = [
+      () => this.loadFromCache(preferred, track),
+      () => this.loadFromNetwork(preferred, track),
+      ...others.map(src => () => this.loadFromCache(src, track)),
+      ...others.map(src => () => this.loadFromNetwork(src, track))
+    ]
+    for (const step of steps) {
+      const result = await step()
+      if (result) return result
+    }
+    return null
+  }
+
+  async loadFromCache (src, track) {
+    const key = src.cacheKey(track)
+    if (!this.isCachedKey(key)) return null
+    try {
+      const buf = await fsp.readFile(this.filePath(key))
+      if (!isOgg(buf)) throw new Error('corrupt cache file')
+      this.maybeRevalidate(src, track, key)
+      return { bytes: buf, source: src.id, loop: src.loop(track) }
+    } catch (err) {
+      this.log(`cache ${key}: ${err.message}`)
+      await this.removeFromCache(key)
+      return null
+    }
+  }
+
+  async loadFromNetwork (src, track) {
+    try {
+      const buf = this.noDownload()
+        ? (await this.downloadBytes(src.url(track))).buf
+        : await this.saveToCache(src, track)
+      return { bytes: buf, source: src.id, loop: src.loop(track) }
+    } catch (err) {
+      this.log(`load ${src.id}: ${err.message}`)
+      return null
+    }
+  }
+
+  // ---- Background sync --------------------------------------------------
+
+  // Download one track from the first source that has it, with retries.
+  async fetchForSync (track) {
+    const order = sources.sourceOrder(this.preferredSource()).filter(src => src.url(track))
+    if (!order.length) return 'unavailable'
+    for (const src of order) {
+      for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
+        try {
+          await this.saveToCache(src, track)
+          return 'ok'
+        } catch (err) {
+          this.log(`sync ${src.id} ${JSON.stringify(track)}: ${err.message}`)
+          if (err.status === 403 || err.status === 404) break // not on this source
+          if (attempt < RETRY_DELAYS_MS.length) await sleep(RETRY_DELAYS_MS[attempt])
+        }
+      }
+    }
+    return 'failed'
+  }
+
+  // Jobs run one after another so Nook never hammers anyone's server.
+  // onProgress(0..100) is called as files complete.
+  runJob (name, tracks, { onProgress = () => {} } = {}) {
+    const run = async () => {
+      const keys = this.cachedKeys()
+      const todo = tracks.map(sources.normalize).filter(t => !this.isCached(t, keys))
+      this.activeJob = name
+      let done = 0
+      let failures = 0
+      let aborted = false
+      let cancelled = false
+      const total = todo.length
+      onProgress(total ? 1 : 100)
+
+      const worker = async () => {
+        while (todo.length && !aborted && !cancelled) {
+          if (this.noDownload()) { cancelled = true; break }
+          const track = todo.shift()
+          const result = await this.fetchForSync(track)
+          if (result === 'failed') {
+            if (++failures >= MAX_CONSECUTIVE_FAILURES) aborted = true
+          } else {
+            failures = 0
+          }
+          done++
+          onProgress(Math.max(1, Math.round((done / total) * 100)))
+          await sleep(SYNC_SPACING_MS)
+        }
+      }
+
+      await Promise.all(Array.from({ length: SYNC_CONCURRENCY }, worker))
+      this.activeJob = null
+      onProgress(100)
+      if (aborted) return 'failed'
+      return cancelled ? 'cancelled' : 'done'
+    }
+
+    const result = this.jobChain.then(run, run)
+    this.jobChain = result.catch(() => {})
+    return result
+  }
+
+  // Quietly keep what is needed right now available offline: every rain
+  // sound plus the selected game's hourly music. Small (tens of MB), and
+  // nothing is fetched twice. "Random" and K.K. are left to the buttons.
+  scheduleAutoSync (delayMs = 5000) {
+    clearTimeout(this.autoSyncTimer)
+    this.autoSyncTimer = setTimeout(() => {
+      if (this.noDownload()) return
+      const game = this.settings.get('game').game || 'new-leaf'
+      const tracks = [...sources.allRainTracks()]
+      if (sources.GAMES.includes(game)) {
+        tracks.push(...sources.hoursForGame(game).map(hour => ({ type: 'hourly', game, hour })))
+      }
+      this.runJob('auto', tracks).catch(err => this.log(`auto sync: ${err.message}`))
+    }, delayMs)
+  }
+
+  syncAllHourly (onProgress) {
+    return this.runJob('hourly', [...sources.allRainTracks(), ...sources.allHourlyTracks()], { onProgress })
+  }
+
+  syncAllKK (onProgress) {
+    return this.runJob('kk', this.kkSongs.map(song => ({ type: 'kk', song })), { onProgress })
+  }
+}
+
+module.exports = { Library }

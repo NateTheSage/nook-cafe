@@ -1,0 +1,86 @@
+'use strict'
+
+// "Open on startup" for every platform. Electron's setLoginItemSettings only
+// covers macOS and Windows, so Linux uses an XDG autostart entry, and the
+// Flatpak uses the Background portal (it cannot write the host's autostart
+// folder).
+
+const { app } = require('electron')
+const fs = require('fs')
+const os = require('os')
+const path = require('path')
+const dbus = require('./dbus')
+
+const HIDDEN_FLAG = '--hidden'
+
+const isFlatpak = () => !!process.env.FLATPAK_ID || fs.existsSync('/.flatpak-info')
+
+const autostartFile = () => {
+  const configHome = process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config')
+  return path.join(configHome, 'autostart', 'nook-desktop.desktop')
+}
+
+const quote = (s) => `"${s.replace(/(["`$\\])/g, '\\$1').replace(/%/g, '%%')}"`
+
+const linuxExecLine = () => {
+  // An AppImage must be relaunched through the AppImage file, not the
+  // temporary mount it runs from.
+  if (process.env.APPIMAGE) return `${quote(process.env.APPIMAGE)} ${HIDDEN_FLAG}`
+  if (!app.isPackaged) return `${quote(process.execPath)} ${quote(app.getAppPath())} ${HIDDEN_FLAG}`
+  return `${quote(process.execPath)} ${HIDDEN_FLAG}`
+}
+
+const setLinux = async (enabled) => {
+  const file = autostartFile()
+  if (!enabled) {
+    await fs.promises.rm(file, { force: true })
+    return { ok: true }
+  }
+  const entry = [
+    '[Desktop Entry]',
+    'Type=Application',
+    'Name=Nook',
+    'Comment=Animal Crossing hourly music',
+    `Exec=${linuxExecLine()}`,
+    'Icon=nook-desktop',
+    'Terminal=false',
+    'X-GNOME-Autostart-enabled=true',
+    ''
+  ].join('\n')
+  await fs.promises.mkdir(path.dirname(file), { recursive: true })
+  await fs.promises.writeFile(file, entry)
+  return { ok: true }
+}
+
+const setFlatpak = async (enabled) => {
+  const res = await dbus.requestBackground({
+    autostart: enabled,
+    commandline: ['run.sh', HIDDEN_FLAG],
+    reason: 'Start Nook when you log in'
+  })
+  return res.ok ? { ok: true } : { ok: false, error: res.error && res.error.message }
+}
+
+const setOpenOnStartup = async (enabled) => {
+  enabled = !!enabled
+  try {
+    if (process.platform === 'linux') {
+      return isFlatpak() ? await setFlatpak(enabled) : await setLinux(enabled)
+    }
+    app.setLoginItemSettings({ openAtLogin: enabled, args: enabled ? [HIDDEN_FLAG] : [] })
+    return { ok: true }
+  } catch (err) {
+    return { ok: false, error: err.message }
+  }
+}
+
+// Was this launch started at login (so the window should stay in the tray)?
+const startedHidden = () => {
+  if (process.argv.includes(HIDDEN_FLAG)) return true
+  if (process.platform === 'darwin') {
+    try { return app.getLoginItemSettings().wasOpenedAtLogin } catch (err) { return false }
+  }
+  return false
+}
+
+module.exports = { setOpenOnStartup, startedHidden, isFlatpak }

@@ -1,5 +1,8 @@
-const ipc = require('electron').ipcRenderer
-const execSync = require('child_process').execSync
+'use strict'
+
+// Main window UI. Runs sandboxed with no Node.js access; everything outside
+// this page goes through the global `nook` (src/preload/ui.js).
+
 const $ = window.jQuery
 const Nanobar = window.Nanobar
 const CustomEvent = window.CustomEvent
@@ -8,23 +11,25 @@ let i18n
 let blinkers
 let paused = false
 
-// Load translations here
-const translations = {
-  en: require('./i18n/Nook_English.json'),
-  es: require('./i18n/Nook_Spanish.json'),
-  de: require('./i18n/Nook_German.json'),
-  it: require('./i18n/Nook_Italian.json'),
-  fr: require('./i18n/Nook_French.json'),
-  cn: require('./i18n/Nook_Chinese.json')
-}
+// Loaded from the main process at startup (see nook.init()).
+let translations = {}
+let changelog = {}
+let kkSongs = []
+let trayAvailable = false
+let rendered = false
 
-const changelog = require('../release-log.json')
+const escapeHtml = (text) => String(text)
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;')
 
-const kkSongs = require('../kk.json')
 const kkHtml = () => {
   let res = ''
   kkSongs.forEach(song => {
-    res += `<label><input type="checkbox" class="kkSong" data-title="${song}" />${song}</label>`
+    const safe = escapeHtml(song)
+    res += `<label><input type="checkbox" class="kkSong" data-title="${safe}" />${safe}</label>`
   })
 
   return res
@@ -33,17 +38,19 @@ const kkHtml = () => {
 const replaceDataInit = {
   offlineKKFiles: 0,
   offlineFiles: 0,
-  totalKKFiles: 193,
-  totalFiles: 294
+  totalKKFiles: 0,
+  totalFiles: 0
 }
 
 const replaceDataObs = {
   set (obj, prop, value) {
     obj[prop] = value
+    if (!i18n) return true // page not built yet; values are used when it is
 
     $(`[data-i18n*="${prop}"]`).each((_, e) => {
-      $(e).html(i18n($(e).attr('data-i18n')).replace(prop, value))
+      $(e).text(i18n($(e).attr('data-i18n')).replace(prop, value))
     })
+    return true
   }
 }
 
@@ -70,26 +77,22 @@ const tunes = [
 
 let nanobar
 
-const isGnome = (function () {
-  const stdout = String.fromCharCode.apply(null, execSync("echo $XDG_CURRENT_DESKTOP"))
-  return stdout.includes("GNOME")
-})()
+// Always offer minimize. Whether it hides to the tray or minimizes normally is
+// decided by the main process, depending on whether a tray is visible.
+const minimizeString = () =>
+  `<button id="close" data-i18n-title="${trayAvailable ? 'Minimize to tray' : 'Minimize'}"></button>`
 
-const minimizeString = !isGnome
-                       ? '<button id="close" data-i18n-title="Minimize to tray"></button>'
-                       : ''
-
-const template = `
+const template = () => `
 <div class="container overlay">
   <div class="error"><div></div></div>
   <div class="header">
-      <span class="title"><span id="openGithub" role="link" data-i18n-title="Nook GitHub">nook</span> |
+      <span class="title"><span id="openGithub" role="link" data-i18n-title="Project page">nook</span> |
           <button id="settings" data-i18n-title="Settings" role="link"></button>
           <button id="home" class="hidden" data-i18n-title="Home" role="link"></button>
           <button id="pause" data-i18n-title="Pause" data-i18n-title-alt="Play"></button>
       </span>
       <div class="buttonbox">
-          ${minimizeString}
+          ${minimizeString()}
           <button id="exit" data-i18n-title="Exit Nook"></button>
       </div>
   </div>
@@ -127,7 +130,6 @@ const template = `
               </select>    
           </div>
           <div class="bottom-support">
-            <button id="patreon" data-i18n="patreon" data-i18n-title="Patreon list and support links"></button>
             <button id="changelog" data-i18n="changelog" data-i18n-title="changelog"></button>
           </div>
       </div>
@@ -160,7 +162,7 @@ const template = `
             <span data-i18n="Play K.K. music on Saturday nights"></span>
           </label>
           <label>
-              <input id="openOnStartup" type="checkbox" onclick="return false;" disabled="disabled"/>
+              <input id="openOnStartup" type="checkbox"/>
               <span data-i18n="Open on startup"></span>
           </label>
           <div class="btnContainer">
@@ -188,6 +190,13 @@ const template = `
                 <option value="cn">
                     Chinese/中文 (CN)
                 </option>
+              </select>
+          </label>
+          <label class="lang-label">
+            <p data-i18n="music source"></p>
+              <select id="sourceSelect">
+                <option value="nook" data-i18n="sourceNook"></option>
+                <option value="acmusicext" data-i18n="sourceAcmusicext"></option>
               </select>
           </label>
           <p class="offline" data-i18n="offline" role="heading" aria-level="2"></p>
@@ -292,29 +301,6 @@ const template = `
             <button id="play_tune" data-i18n="play" data-i18n-alt="playing..."></button>
           </div>
       </div>
-      <div class="patreon page hidden">
-          <div class="head">
-              <p data-i18n="patreon supporters" role="heading" aria-level="1"></p>
-              <button id="supportme" data-i18n="(support me!)" data-i18n-title="Opens developer's Patreon page"></button>
-          </div>
-          <div class="supporters">
-              <div class="gold">
-                  <p data-i18n="gold supporters" role="heading" aria-level="2"></p>
-                  <ul>
-                  </ul>
-              </div>
-              <div class="silver">
-                  <p data-i18n="silver supporters" role="heading" aria-level="2"></p>
-                  <ul>
-                  </ul>
-              </div>
-              <div class="bronze">
-                  <p data-i18n="bronze supporters" role="heading" aria-level="2"></p>
-                  <ul>
-                  </ul>
-              </div>
-          </div>
-      </div>
       <div class="changelog page hidden">
           <p data-i18n="changelog" role="heading" aria-level="1"></p>
           <div class="log"></div>
@@ -340,7 +326,6 @@ const setCooldown = () => {
   $('.settings').find('input, button, select').attr('disabled', true)
   setTimeout(() => {
     $('.settings').find('input, button, select').removeAttr('disabled')
-    $('.settings').find('#openOnStartup').attr('disabled', true)
   }, 300)
 }
 
@@ -364,7 +349,7 @@ const changeLang = (lang, manual, arg) => {
 
   let obj
   if (manual) obj = $('body')
-  else obj = $(template)
+  else obj = $(template())
 
   obj.find('[data-i18n-title]').each((i, e) => {
     $(e).attr('title', i18n($(e).attr('data-i18n-title')))
@@ -398,6 +383,7 @@ const changeLang = (lang, manual, arg) => {
       $('#preferNoDownload').prop('checked', arg.preferNoDownload)
       $('#kkSaturday').prop('checked', arg.kkSaturday)
       $('#openOnStartup').prop('checked', arg.openOnStartup)
+      $('#sourceSelect').val(arg.musicSource || 'nook')
 
       arg.kkEnabled.forEach((song) => {
         $(`.kk-customize input[data-title="${song}"]`).prop('checked', true)
@@ -425,34 +411,22 @@ const showChangelog = () => {
 
 const exec = () => {
   $('#close').on('click', () => {
-    ipc.send('min')
+    nook.send('min')
   })
 
   $('#exit').on('click', () => {
-    ipc.send('close')
+    nook.send('close')
   })
 
   $('#pause').on('click', () => {
     paused = !paused
     pause(paused)
     // Change class or somethin
-    ipc.send('toPlayer', ['paused', paused])
-  })
-
-  $('.patreon #supportme').on('click', (e) => {
-    ipc.send('patreon')
+    nook.send('toPlayer', ['paused', paused])
   })
 
   $('.title #openGithub').on('click', (e) => {
-    ipc.send('github')
-  })
-
-  $('#patreon').on('click', () => {
-    $('.page').addClass('hidden')
-    $('.patreon.page').removeClass('hidden')
-
-    $('#settings').addClass('hidden')
-    $('#home').removeClass('hidden').focus()
+    nook.send('openProject')
   })
 
   $('#changelog').on('click', () => {
@@ -480,15 +454,15 @@ const exec = () => {
   })
 
   $('#music').on('change', (e) => {
-    ipc.send('toPlayer', ['musicVol', e.target.value])
+    nook.send('toPlayer', ['musicVol', e.target.value])
   })
 
   $('#rain').on('change', (e) => {
-    ipc.send('toPlayer', ['rainVol', e.target.value])
+    nook.send('toPlayer', ['rainVol', e.target.value])
   })
 
   $('#gameSelect').on('change', (e) => {
-    ipc.send('toPlayer', ['game', e.target.value])
+    nook.send('toPlayer', ['game', e.target.value])
   })
 
   $('#settings').on('click', () => {
@@ -508,63 +482,68 @@ const exec = () => {
   })
 
   $('.settings #grandFather').on('change', (e) => {
-    ipc.send('toPlayer', ['grandFather', e.target.checked])
+    nook.send('toPlayer', ['grandFather', e.target.checked])
     setCooldown()
   })
 
   $('.settings #gameRain').on('change', (e) => {
-    ipc.send('toPlayer', ['gameRain', e.target.checked])
+    nook.send('toPlayer', ['gameRain', e.target.checked])
     $('#peacefulRain').prop('checked', false)
     setCooldown()
   })
 
   $('.settings #peacefulRain').on('change', (e) => {
-    ipc.send('toPlayer', ['peacefulRain', e.target.checked])
+    nook.send('toPlayer', ['peacefulRain', e.target.checked])
     $('#gameRain').prop('checked', false)
     setCooldown()
   })
 
   $('.settings #townTune').on('change', (e) => {
-    ipc.send('toPlayer', ['tuneEnabled', e.target.checked])
+    nook.send('toPlayer', ['tuneEnabled', e.target.checked])
     setCooldown()
   })
 
   $('.settings #preferNoDownload').on('change', (e) => {
-    ipc.send('toPlayer', ['preferNoDownload', e.target.checked])
+    nook.send('toPlayer', ['preferNoDownload', e.target.checked])
     setCooldown()
   })
 
   $('.settings #kkSaturday').on('change', (e) => {
-    ipc.send('toPlayer', ['kkSaturday', e.target.checked])
+    nook.send('toPlayer', ['kkSaturday', e.target.checked])
     setCooldown()
   })
 
   $('.settings #openOnStartup').on('change', (e) => {
-    ipc.send('toPlayer', ['openOnStartup', e.target.checked])
+    nook.send('toPlayer', ['openOnStartup', e.target.checked])
+    setCooldown()
+  })
+
+  $('.settings #sourceSelect').on('change', (e) => {
+    nook.send('toPlayer', ['musicSource', e.target.value])
     setCooldown()
   })
 
   $('.settings #langSelect').on('change', (e) => {
     changeLang(e.target.value, true)
-    ipc.send('toPlayer', ['lang', e.target.value])
+    nook.send('toPlayer', ['lang', e.target.value])
   })
 
   $('.settings #clearSettings').on('click', async (e) => {
     const r = confirm(`${i18n('Are you sure?')}\n\n${i18n('Click "OK" to proceed and delete all local music files and user settings.')}`)
-    if (r) ipc.send('clearSettings')
+    if (r) nook.send('clearSettings')
   })
 
   $('.settings #downloadHourly').on('click', async (e) => {
     $(e.currentTarget).text(i18n($(e.currentTarget).attr('data-i18n-alt')))
     $('.settings .download').attr('disabled', 'true')
-    ipc.send('toPlayer', ['downloadHourly'])
+    nook.send('library:download', 'hourly')
     setCooldown()
   })
 
   $('.settings #downloadKK').on('click', async (e) => {
     $(e.currentTarget).text(i18n($(e.currentTarget).attr('data-i18n-alt')))
     $('.settings .download').attr('disabled', 'true')
-    ipc.send('toPlayer', ['downloadKK'])
+    nook.send('library:download', 'kk')
     setCooldown()
   })
 
@@ -576,7 +555,7 @@ const exec = () => {
       }
     })
 
-    ipc.send('toPlayer', ['kkEnabled', list])
+    nook.send('toPlayer', ['kkEnabled', list])
 
     $(e.currentTarget).text(i18n($(e.currentTarget).attr('data-i18n-alt')))
     setTimeout(() => {
@@ -619,7 +598,7 @@ const exec = () => {
 
   $('.tune-settings input[type="range"]').on('input', e => {
     const el = $(e.currentTarget)
-    ipc.send('toPlayer', ['playNote', el.val()])
+    nook.send('toPlayer', ['playNote', el.val()])
     el.attr('c', el.val())
   })
 
@@ -629,7 +608,7 @@ const exec = () => {
     $('.tune-settings input[type="range"]').each((i, e) => {
       tune.push(tunes[$(e).val() - 1])
     })
-    ipc.send('toPlayer', ['tune', tune])
+    nook.send('toPlayer', ['tune', tune])
     saveTune.text(i18n(saveTune.attr('data-i18n-alt')))
     setTimeout(() => {
       saveTune.text(i18n(saveTune.attr('data-i18n')))
@@ -642,7 +621,7 @@ const exec = () => {
     $('.tune-settings input[type="range"]').each((i, e) => {
       tune.push($(e).val())
     })
-    ipc.send('toPlayer', ['playTune', tune])
+    nook.send('toPlayer', ['playTune', tune])
     let i = 1
     $('.tune-settings label').eq(0).addClass('blink')
     blinkers = setInterval(() => {
@@ -659,61 +638,61 @@ const exec = () => {
 }
 
 const showErr = (err) => {
-  $('.error div').html(err).parent().addClass('show-error')
+  $('.error div').text(err).parent().addClass('show-error')
   setTimeout(() => {
     $('.error').removeClass('show-error')
   }, 4000)
 }
 
-$(document).ready(() => {
-  ipc.on('toWindow', (event, arg) => {
-    if (arg[0] === 'bar') {
-      nanobar.go(+arg[1])
-    } else if (arg[0] === 'configs') {
-      changeLang(arg[1].lang, false, arg[1])
-
-      nanobar = new Nanobar({
-        classname: 'nanobar',
-        id: 'nanobar',
-        target: $('.header')[0]
-      })
-      nanobar.go(0)
-
-      replaceData.offlineFiles = arg[1].offlineFiles
-      replaceData.offlineKKFiles = arg[1].offlineKKFiles
-    } else if (arg[0] === 'error') {
-      if (arg[1] === 'failedToDownload') {
-        nanobar.go(100)
-      }
-      showErr(i18n(arg[1]))
-    } else if (arg[0] === 'downloadDone') {
-      if (arg[1] === 'kk') {
-        replaceData.offlineKKFiles++
-      } else {
-        replaceData.offlineFiles++
-      }
-    } else if (arg[0] === 'downloadRemoved') {
-      if (arg[1] === 'kk') {
-        replaceData.offlineKKFiles--
-      } else {
-        replaceData.offlineFiles--
-      }
-    } else if (arg[0] === 'downloadDoneAll') {
-      $('.settings .download').removeAttr('disabled')
-      $('.settings #downloadHourly').text(i18n($('.settings #downloadHourly').attr('data-i18n')))
-      $('.settings #downloadKK').text(i18n($('.settings #downloadKK').attr('data-i18n')))
-    } else if (arg[0] === 'patreon') {
-      const template = '<li title="{{fill}}">{{fill}}</li>'
-      Object.entries(arg[1]).forEach(thing => {
-        thing[1].forEach(name => {
-          $(`.${thing[0]} ul`).append(template.replaceAll('{{fill}}', name))
-        })
-      })
-    } else if (arg[0] === 'updateGame') {
-      $('#gameSelect').val(arg[1])
-    } else if (arg[0] === 'pause') {
-      paused = true
-      pause(true)
+const onMessage = (arg) => {
+  if (arg[0] === 'bar') {
+    if (nanobar) nanobar.go(+arg[1])
+  } else if (arg[0] === 'configs') {
+    // Sent by the player when it starts; may arrive twice if the window
+    // asked for it again (see 'ui:ready'). Only build the page once.
+    if (rendered) return
+    rendered = true
+    Object.assign(replaceData, {
+      offlineFiles: arg[1].offlineFiles,
+      totalFiles: arg[1].totalFiles,
+      offlineKKFiles: arg[1].offlineKKFiles,
+      totalKKFiles: arg[1].totalKKFiles
+    })
+    changeLang(arg[1].lang, false, arg[1])
+    nanobar = new Nanobar({
+      classname: 'nanobar',
+      id: 'nanobar',
+      target: $('.header')[0]
+    })
+    nanobar.go(0)
+  } else if (!rendered) {
+    // Nothing else can be shown until the page exists.
+  } else if (arg[0] === 'error') {
+    if (arg[1] === 'failedToDownload') {
+      nanobar.go(100)
     }
-  })
+    showErr(i18n(arg[1]))
+  } else if (arg[0] === 'offlineCounts') {
+    replaceData.offlineFiles = arg[1].offlineFiles
+    replaceData.offlineKKFiles = arg[1].offlineKKFiles
+  } else if (arg[0] === 'downloadDoneAll') {
+    $('.settings .download').removeAttr('disabled')
+    $('.settings #downloadHourly').text(i18n($('.settings #downloadHourly').attr('data-i18n')))
+    $('.settings #downloadKK').text(i18n($('.settings #downloadKK').attr('data-i18n')))
+  } else if (arg[0] === 'updateGame') {
+    $('#gameSelect').val(arg[1])
+  } else if (arg[0] === 'setPaused') {
+    paused = !!arg[1]
+    pause(paused)
+  }
+}
+
+$(document).ready(async () => {
+  const data = await nook.init()
+  translations = data.translations
+  changelog = data.changelog
+  kkSongs = data.kkSongs
+  trayAvailable = data.trayAvailable
+  nook.onMessage(onMessage)
+  nook.send('ui:ready')
 })
