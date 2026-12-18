@@ -25,13 +25,33 @@ Requires Node.js 22 or newer.
 
 ```sh
 npm install
-npm start          # run from source
+npm start            # run from source
 npm run lint
-npm run dist       # build installers for the current platform (see "build" in package.json)
+npm run dist:linux   # AppImage, deb, rpm, pacman, tar.gz (x64 + arm64)
+npm run dist:snap    # snap (core24); needs snapcraft and LXD
+npm run dist:win     # one installer for x64 + arm64, portable exe, zips
+npm run dist:mac     # universal (Intel + Apple Silicon) dmg and zip; run on macOS
+npm run dist:unix    # platform-neutral app + launcher for BSD / system Electron
 ```
 
-Linux builds produce an AppImage and a .deb; Windows an NSIS installer; macOS a
-universal DMG (unsigned). The Flatpak is built from the Flathub packaging repo
+| Platform | Packages | Notes |
+| --- | --- | --- |
+| Windows | NSIS installer (x64 + arm64 in one), portable exe, zip | Unsigned. Build on Windows (or Linux with a working Wine). |
+| macOS | Universal dmg and zip | Unsigned; build on macOS. |
+| Debian, Ubuntu, Mint | `.deb` | |
+| Fedora, RHEL, openSUSE | `.rpm` | Built without `.build-id` links so it can sit beside other Electron apps. |
+| Arch, Manjaro | `.pacman`, AUR recipe in `packaging/arch` | |
+| Any Linux | AppImage, `.tar.gz`, snap, Flatpak | Flatpak is built from the Flathub packaging repo. |
+| FreeBSD | Port skeleton in `packaging/freebsd` | Runs `Nook-<version>-unix-app.tar.gz` on the `electronNN` port. |
+| Other Unix | `Nook-<version>-unix-app.tar.gz` | Needs a system Electron 30+. OpenBSD and NetBSD don't package Electron yet. |
+
+Electron 45 only ships x64 and arm64, so there are no 32-bit or ARMv7 builds.
+`.github/workflows/build.yml` builds everything on each platform's own runner.
+Before publishing, replace the placeholder maintainer address
+(`maintainer@example.invalid`) in `package.json`, `packaging/arch/PKGBUILD`
+and the FreeBSD Makefile.
+
+The Flatpak is built from the Flathub packaging repo
 ([flathub/camp.nook.nookdesktop](https://github.com/flathub/camp.nook.nookdesktop));
 after changing dependencies, regenerate its offline sources with
 `./update-lock.sh <path-to-that-repo>`.

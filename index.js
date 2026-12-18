@@ -298,6 +298,11 @@ const registerPlayerIpc = () => {
 
 app.disableHardwareAcceleration()
 
+// Wayland matches windows to their .desktop entry by this name. Native
+// packages use nook-desktop.desktop (package.json "desktopName"); the Flatpak
+// must use its app ID.
+if (process.env.FLATPAK_ID) app.setDesktopName(`${process.env.FLATPAK_ID}.desktop`)
+
 if (process.platform === 'win32') app.setAppUserModelId('camp.nook.nookdesktop')
 
 if (!app.requestSingleInstanceLock()) {

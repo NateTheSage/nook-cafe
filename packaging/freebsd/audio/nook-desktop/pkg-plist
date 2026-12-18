@@ -1,0 +1,4 @@
+bin/nook-desktop
+%%DATADIR%%/app.asar
+share/applications/nook-desktop.desktop
+share/icons/hicolor/512x512/apps/nook-desktop.png

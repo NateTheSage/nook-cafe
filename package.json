@@ -5,12 +5,18 @@
   "description": "Plays Animal Crossing hourly music on the hour",
   "homepage": "https://github.com/OpenSauce04/nook-desktop",
   "main": "index.js",
+  "desktopName": "nook-desktop.desktop",
   "scripts": {
     "start": "electron .",
     "lint": "standard",
     "lint:fix": "standard --fix",
     "pack": "electron-builder --dir",
-    "dist": "electron-builder"
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux",
+    "dist:unix": "sh packaging/unix/build-app-tarball.sh",
+    "dist:snap": "electron-builder --linux snap"
   },
   "author": "mn6",
   "contributors": [
@@ -35,6 +41,7 @@
       "index.js",
       "src/**",
       "app/**",
+      "icons/**",
       "package.json"
     ],
     "extraResources": [
@@ -58,6 +65,12 @@
           "arch": [
             "universal"
           ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "universal"
+          ]
         }
       ]
     },
@@ -74,19 +87,43 @@
             "x64",
             "arm64"
           ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
         }
       ]
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "${productName}-${version}-win-setup.${ext}"
     },
     "linux": {
       "icon": "icons/nook.png",
-      "category": "Audio",
       "executableName": "nook-desktop",
-      "artifactName": "${productName}-${version}-linux-${arch}.${ext}",
+      "maintainer": "Nook Desktop contributors <maintainer@example.invalid>",
+      "vendor": "Nook Desktop contributors",
       "synopsis": "Animal Crossing hourly music on the hour",
+      "description": "Plays Animal Crossing hourly music on the hour, with rain sounds, town tunes and K.K. Slider.",
+      "artifactName": "${productName}-${version}-linux-${arch}.${ext}",
+      "desktop": {
+        "entry": {
+          "Name": "Nook",
+          "Keywords": "Animal Crossing;music;hourly;rain;",
+          "Categories": "Audio;Music;Player;AudioVideo;"
+        }
+      },
       "target": [
         {
           "target": "AppImage",
@@ -101,8 +138,64 @@
             "x64",
             "arm64"
           ]
+        },
+        {
+          "target": "rpm",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "pacman",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "tar.gz",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
         }
+      ],
+      "syncDesktopName": true
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-win-portable.${ext}"
+    },
+    "deb": {
+      "priority": "optional"
+    },
+    "rpm": {
+      "compression": "xz",
+      "fpm": [
+        "--rpm-rpmbuild-define=_build_id_links none"
       ]
+    },
+    "pacman": {
+      "depends": [
+        "gtk3",
+        "nss",
+        "alsa-lib",
+        "libxss",
+        "libxtst",
+        "at-spi2-core",
+        "libnotify",
+        "xdg-utils"
+      ]
+    },
+    "snapcraft": {
+      "base": "core24",
+      "artifactName": "${productName}-${version}-linux-${arch}.${ext}",
+      "core24": {
+        "grade": "stable",
+        "confinement": "strict",
+        "summary": "Animal Crossing hourly music on the hour",
+        "useLXD": true
+      }
     }
   },
   "standard": {

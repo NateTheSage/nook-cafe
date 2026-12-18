@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Nook
+Comment=Animal Crossing hourly music on the hour
+Exec=nook-desktop
+Icon=nook-desktop
+Terminal=false
+Categories=Audio;Music;Player;AudioVideo;
+Keywords=Animal Crossing;music;hourly;rain;

@@ -1,9 +1,9 @@
 'use strict'
 
 // "Open on startup" for every platform. Electron's setLoginItemSettings only
-// covers macOS and Windows, so Linux uses an XDG autostart entry, and the
-// Flatpak uses the Background portal (it cannot write the host's autostart
-// folder).
+// covers macOS and Windows, so Linux and the BSDs use an XDG autostart entry,
+// and the Flatpak uses the Background portal (it cannot write the host's
+// autostart folder).
 
 const { app } = require('electron')
 const fs = require('fs')
@@ -22,10 +22,14 @@ const autostartFile = () => {
 
 const quote = (s) => `"${s.replace(/(["`$\\])/g, '\\$1').replace(/%/g, '%%')}"`
 
+const usesXdgAutostart = () => process.platform !== 'darwin' && process.platform !== 'win32'
+
 const linuxExecLine = () => {
   // An AppImage must be relaunched through the AppImage file, not the
   // temporary mount it runs from.
   if (process.env.APPIMAGE) return `${quote(process.env.APPIMAGE)} ${HIDDEN_FLAG}`
+  // Set by packaging/unix/nook-desktop when running on a system Electron.
+  if (process.env.NOOK_LAUNCHER) return `${quote(process.env.NOOK_LAUNCHER)} ${HIDDEN_FLAG}`
   if (!app.isPackaged) return `${quote(process.execPath)} ${quote(app.getAppPath())} ${HIDDEN_FLAG}`
   return `${quote(process.execPath)} ${HIDDEN_FLAG}`
 }
@@ -64,7 +68,7 @@ const setFlatpak = async (enabled) => {
 const setOpenOnStartup = async (enabled) => {
   enabled = !!enabled
   try {
-    if (process.platform === 'linux') {
+    if (usesXdgAutostart()) {
       return isFlatpak() ? await setFlatpak(enabled) : await setLinux(enabled)
     }
     app.setLoginItemSettings({ openAtLogin: enabled, args: enabled ? [HIDDEN_FLAG] : [] })

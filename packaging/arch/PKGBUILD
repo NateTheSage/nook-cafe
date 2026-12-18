@@ -1,0 +1,50 @@
+# Skeleton AUR package (nook-desktop-bin) built from the release tarballs.
+# Before publishing: set the maintainer and source URL, then run
+# `updpkgsums` and `makepkg --printsrcinfo > .SRCINFO`.
+# Maintainer: Nook Desktop contributors <maintainer@example.invalid>
+
+pkgname=nook-desktop-bin
+_pkgname=nook-desktop
+pkgver=1.1.0
+pkgrel=1
+pkgdesc='Plays Animal Crossing hourly music on the hour'
+arch=('x86_64' 'aarch64')
+url='https://github.com/OpenSauce04/nook-desktop'
+license=('ISC')
+depends=('gtk3' 'nss' 'alsa-lib' 'libxss' 'libxtst' 'at-spi2-core' 'libnotify' 'xdg-utils')
+optdepends=('glib2: tray detection via gdbus (usually already installed)')
+provides=("$_pkgname")
+conflicts=("$_pkgname")
+options=('!strip' '!debug')
+source_x86_64=("$url/releases/download/v$pkgver/Nook-$pkgver-linux-x64.tar.gz")
+source_aarch64=("$url/releases/download/v$pkgver/Nook-$pkgver-linux-arm64.tar.gz")
+sha256sums_x86_64=('SKIP')
+sha256sums_aarch64=('SKIP')
+
+package() {
+  local dir
+  case "$CARCH" in
+    x86_64) dir="Nook-$pkgver-linux-x64" ;;
+    aarch64) dir="Nook-$pkgver-linux-arm64" ;;
+  esac
+
+  install -d "$pkgdir/opt/$_pkgname"
+  cp -a "$srcdir/$dir/." "$pkgdir/opt/$_pkgname/"
+  chmod 4755 "$pkgdir/opt/$_pkgname/chrome-sandbox"
+
+  install -d "$pkgdir/usr/bin"
+  ln -s "/opt/$_pkgname/$_pkgname" "$pkgdir/usr/bin/$_pkgname"
+
+  install -Dm644 "$pkgdir/opt/$_pkgname/resources/icons/nook.png" \
+    "$pkgdir/usr/share/icons/hicolor/512x512/apps/$_pkgname.png"
+  install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/$_pkgname.desktop" <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=Nook
+Comment=$pkgdesc
+Exec=$_pkgname
+Icon=$_pkgname
+Terminal=false
+Categories=Audio;Music;Player;AudioVideo;
+DESKTOP
+}
