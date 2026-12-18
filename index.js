@@ -82,7 +82,9 @@ const hideToTray = () => {
 // The window's "minimize" button: tuck into the tray when one is visible,
 // otherwise minimize normally so the window can always be found again.
 const minimizeWindow = async () => {
-  if (await tray.refresh()) hideToTray()
+  const hasTray = await tray.refresh()
+  toWindow(['trayAvailable', hasTray]) // keep the button's tooltip accurate
+  if (hasTray) hideToTray()
   else win.minimize()
 }
 
@@ -257,12 +259,19 @@ const registerPlayerIpc = () => {
 
   ipcMain.handle('settings:set', async (event, key, value) => {
     if (!fromWindow(event, 'player') || !PLAYER_KEYS.includes(key)) return false
+    // Every setting is stored as a small plain object, e.g. { volume: 50 }.
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return false
     await settings.set(key, value)
     if (SYNC_TRIGGERS.has(key)) library.scheduleAutoSync(2000)
     if (key === 'openOnStartup') {
       const res = await autostart.setOpenOnStartup(value && value.enabled)
       if (!res.ok) {
         log('autostart failed:', res.error)
+        // Don't leave the checkbox claiming something that didn't happen.
+        if (value && value.enabled) {
+          await settings.set('openOnStartup', { enabled: false })
+          toWindow(['setStartup', false])
+        }
         toWindow(['error', 'failedToSetStartup'])
       }
     }

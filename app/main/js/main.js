@@ -337,6 +337,7 @@ const setCooldown = () => {
 }
 
 const changeLang = (lang, manual, arg) => {
+  if (!translations[lang]) lang = 'en' // unknown or corrupted setting
   i18n = key => {
     let t = translations[lang][key]
     if (!t) {
@@ -704,6 +705,11 @@ const onMessage = (arg) => {
     $('.settings #downloadKK').text(i18n($('.settings #downloadKK').attr('data-i18n')))
   } else if (arg[0] === 'updateGame') {
     $('#gameSelect').val(arg[1])
+  } else if (arg[0] === 'setStartup') {
+    $('#openOnStartup').prop('checked', !!arg[1])
+  } else if (arg[0] === 'trayAvailable') {
+    trayAvailable = !!arg[1]
+    $('#close').attr('title', i18n(trayAvailable ? 'Minimize to tray' : 'Minimize'))
   } else if (arg[0] === 'setPaused') {
     paused = !!arg[1]
     pause(paused)

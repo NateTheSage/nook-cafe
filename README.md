@@ -67,6 +67,22 @@ after changing dependencies, regenerate its offline sources with
   Both windows run sandboxed with context isolation and no Node.js access.
 - `app/main` – the window you see; `app/hidden` – the audio player.
 
+### Security notes
+
+- Both windows are sandboxed with context isolation and no Node.js access;
+  `src/preload/` is the only bridge, and the main process only accepts
+  messages from Nook's own pages.
+- Packaged builds flip Electron fuses ("electronFuses" in `package.json`): no
+  `ELECTRON_RUN_AS_NODE`, no `NODE_OPTIONS`, no `--inspect`, app code only from
+  the packaged archive (with integrity checks on macOS and Windows), cookie
+  encryption on. `grantFileProtocolExtraPrivileges`
+  stays at Electron's default because the pages load from `app.asar` over
+  `file://`; turning it off leaves the windows blank.
+- Downloads give up when a transfer stalls (not after a fixed time, so slow
+  connections work), are capped at 64 MB, and must be real Ogg audio.
+- There is no auto-updater, so security fixes reach users through new
+  packages; keep Electron current.
+
 ### Music sources
 
 Nook does not ship any music. It streams and caches it from:

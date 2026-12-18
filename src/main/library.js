@@ -12,7 +12,11 @@ const fsp = fs.promises
 const path = require('path')
 const sources = require('./sources')
 
-const REQUEST_TIMEOUT_MS = 30000
+// Give up if a server doesn't answer, or a transfer stalls, for this long.
+// (Not a limit on total time, so slow connections still finish.)
+const STALL_TIMEOUT_MS = 30000
+// The largest track is ~5 MB; refuse anything absurd rather than buffer it.
+const MAX_FILE_BYTES = 64 * 1024 * 1024
 const REVALIDATE_AFTER_MS = 30 * 24 * 60 * 60 * 1000 // check for changed files monthly
 const SYNC_CONCURRENCY = 2
 const SYNC_SPACING_MS = 250 // pause between downloads, per worker
@@ -89,21 +93,63 @@ class Library {
 
   // ---- Network ----------------------------------------------------------
 
+  // Returns { res, controller, stall } where stall() restarts the stall timer.
   async request (url, method = 'GET') {
-    const res = await this.fetch(url, { method, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
-    if (!res.ok) {
-      const err = new Error(`HTTP ${res.status} for ${url}`)
-      err.status = res.status
+    const controller = new AbortController()
+    let timer = null
+    const stall = () => {
+      clearTimeout(timer)
+      timer = setTimeout(() => controller.abort(new Error(`Timed out: ${url}`)), STALL_TIMEOUT_MS)
+    }
+    const done = () => clearTimeout(timer)
+    stall()
+    try {
+      const res = await this.fetch(url, { method, signal: controller.signal })
+      if (!res.ok) {
+        const err = new Error(`HTTP ${res.status} for ${url}`)
+        err.status = res.status
+        throw err
+      }
+      return { res, controller, stall, done }
+    } catch (err) {
+      done()
       throw err
     }
+  }
+
+  async head (url) {
+    const { res, done } = await this.request(url, 'HEAD')
+    done()
     return res
   }
 
   async downloadBytes (url) {
-    const res = await this.request(url)
-    const buf = Buffer.from(await res.arrayBuffer())
-    if (!isOgg(buf)) throw new Error(`Not an Ogg file: ${url}`)
-    return { buf, lastModified: res.headers.get('last-modified') || new Date().toUTCString() }
+    const { res, controller, stall, done } = await this.request(url)
+    try {
+      const declared = Number(res.headers.get('content-length'))
+      if (declared > MAX_FILE_BYTES) throw new Error(`Too large (${declared} bytes): ${url}`)
+
+      const chunks = []
+      let size = 0
+      const reader = res.body.getReader()
+      for (;;) {
+        stall()
+        const { done: finished, value } = await reader.read()
+        if (finished) break
+        size += value.byteLength
+        if (size > MAX_FILE_BYTES) {
+          controller.abort()
+          throw new Error(`Too large (over ${MAX_FILE_BYTES} bytes): ${url}`)
+        }
+        chunks.push(Buffer.from(value.buffer, value.byteOffset, value.byteLength))
+      }
+
+      const buf = Buffer.concat(chunks, size)
+      if (!isOgg(buf)) throw new Error(`Not an Ogg file: ${url}`)
+      return { buf, lastModified: res.headers.get('last-modified') || new Date().toUTCString() }
+    } finally {
+      done()
+    }
   }
 
   // Download into the cache. Concurrent requests for the same file share one
@@ -145,7 +191,7 @@ class Library {
     this.revalidating.add(key)
     ;(async () => {
       try {
-        const res = await this.request(src.url(track), 'HEAD')
+        const res = await this.head(src.url(track))
         const remote = res.headers.get('last-modified')
         if (remote && +new Date(remote) !== +new Date(meta.lastModified)) {
           await this.saveToCache(src, track)
