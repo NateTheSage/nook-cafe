@@ -14,6 +14,7 @@ let paused = false
 // Loaded from the main process at startup (see nook.init()).
 let translations = {}
 let changelog = {}
+let credits = {}
 let kkSongs = []
 let trayAvailable = false
 let rendered = false
@@ -131,6 +132,8 @@ const template = () => `
           </div>
           <div class="bottom-support">
             <button id="changelog" data-i18n="changelog" data-i18n-title="changelog"></button>
+            <span class="footer-sep" aria-hidden="true">·</span>
+            <button id="credits" data-i18n="credits" data-i18n-title="credits"></button>
           </div>
       </div>
       <div class="settings page hidden">
@@ -301,6 +304,10 @@ const template = () => `
             <button id="play_tune" data-i18n="play" data-i18n-alt="playing..."></button>
           </div>
       </div>
+      <div class="credits page hidden">
+          <p data-i18n="credits" role="heading" aria-level="1"></p>
+          <div class="log"></div>
+      </div>
       <div class="changelog page hidden">
           <p data-i18n="changelog" role="heading" aria-level="1"></p>
           <div class="log"></div>
@@ -362,7 +369,16 @@ const changeLang = (lang, manual, arg) => {
   Object.keys(changelog).forEach(e => {
     changelogHtml += `<p>${e}</p><ul><li>${changelog[e].join('</li><li>')}</li></ul>`
   })
-  obj.find('.log').html(changelogHtml)
+  obj.find('.changelog .log').html(changelogHtml)
+
+  // Names come from app/credits.json; escaped like any other text.
+  let creditsHtml = ''
+  Object.keys(credits).forEach(section => {
+    if (section) creditsHtml += `<p>${escapeHtml(i18n(section))}</p>`
+    const cls = section ? '' : ' class="footnote"'
+    creditsHtml += `<ul${cls}><li>${credits[section].map(escapeHtml).join('</li><li>')}</li></ul>`
+  })
+  obj.find('.credits .log').html(creditsHtml)
 
   if (!manual) $('body').append(obj)
 
@@ -427,6 +443,13 @@ const exec = () => {
 
   $('.title #openGithub').on('click', (e) => {
     nook.send('openProject')
+  })
+
+  $('#credits').on('click', () => {
+    $('.page').addClass('hidden')
+    $('.credits.page').removeClass('hidden')
+    $('#settings').addClass('hidden')
+    $('#home').removeClass('hidden').focus()
   })
 
   $('#changelog').on('click', () => {
@@ -691,6 +714,7 @@ $(document).ready(async () => {
   const data = await nook.init()
   translations = data.translations
   changelog = data.changelog
+  credits = data.credits
   kkSongs = data.kkSongs
   trayAvailable = data.trayAvailable
   nook.onMessage(onMessage)

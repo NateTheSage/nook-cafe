@@ -117,7 +117,8 @@ button#patreon {
     font-family: OpenSans;
 }
 
-button#changelog {
+button#changelog,
+button#credits {
     margin-top: 10px;
     font-weight: bold;
     border: none;
@@ -125,10 +126,14 @@ button#changelog {
     height: 30px;
     color: white;
     cursor: pointer;
-    width: 70px;
+    padding: 0 4px;
     font-size: 10px;
-    margin-left: -14px;
     font-family: OpenSans;
+}
+
+.footer-sep {
+    color: rgb(255 255 255 / 40%);
+    font-size: 10px;
 }
 
 button#clearSettings {
@@ -347,7 +352,8 @@ select optgroup {
     margin-bottom: 15px;
 }
 
-.changelog p {
+.changelog p,
+.credits p {
     text-align: center;
     font-weight: bold;
     margin-bottom: 15px;
@@ -932,17 +938,26 @@ radial-gradient(ellipse at 21px 23px, #ff72d2 0%, #ff72d2 10%, transparent 11%);
     background: rgb(175, 175, 175);
 }
 
-.changelog .log p {
+.changelog .log p,
+.credits .log p {
     color: #fff0c7;
 }
 
-.changelog .log li {
+.changelog .log li,
+.credits .log li {
     margin-left: 50px;
     margin-right: 50px;
     padding: 3px;
     text-align: center;
 }
 
-.changelog .log ul {
+.changelog .log ul,
+.credits .log ul {
     margin-bottom: 15px;
+}
+
+.credits .log ul.footnote li {
+    font-size: 10px;
+    opacity: 0.6;
+    margin-top: 10px;
 }

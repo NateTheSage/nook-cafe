@@ -191,6 +191,7 @@ const registerUiIpc = () => {
     return {
       translations,
       changelog: readJson('app/release-log.json'),
+      credits: readJson('app/credits.json'),
       kkSongs,
       version: app.getVersion(),
       platform: process.platform,

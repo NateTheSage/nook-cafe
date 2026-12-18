@@ -86,3 +86,18 @@ downloader is deliberately gentle (two files at a time, never the same file twic
 Stock GNOME has no tray. Install the "AppIndicator and KStatusNotifierItem
 Support" extension (preinstalled on Ubuntu) to get Nook's tray icon. Without it,
 the minimize button simply minimizes the window.
+
+## Credits
+
+- **mn6** – created Nook, from the original browser extension to Nook Desktop.
+- **OpenSauce04** – Flatpak and Linux support, tray icon, chime tuning.
+- **NoodleSushi** (open on startup), **Ardi C. (Zaski)** (French translation),
+  **albanobattistella** (Italian translation), **Alban Zekthi** (Wild World /
+  City Folk labels).
+- Music hosted by mn6 and by the
+  [Animal Crossing Music extension](https://github.com/animal-crossing-music-extension/ac-music-extension)
+  project, whose loop points (zlib licence) Nook uses.
+
+The same list appears in the app under "credits" (`app/credits.json`).
+Animal Crossing music and K.K. Slider are © Nintendo. Nook is a fan project and
+is not affiliated with Nintendo.

@@ -1,0 +1,24 @@
+{
+    "created by": [
+        "mn6 – Nook, from the original browser extension to Nook Desktop"
+    ],
+    "maintained by": [
+        "OpenSauce04 – Flatpak and Linux support, tray icon, chime tuning"
+    ],
+    "contributors": [
+        "NoodleSushi – open on startup",
+        "Ardi C. (Zaski) – French translation",
+        "albanobattistella – Italian translation",
+        "Alban Zekthi – Wild World / City Folk labels"
+    ],
+    "music": [
+        "Hosted by mn6 and by the Animal Crossing Music extension project",
+        "Loop points from the Animal Crossing Music extension (zlib licence)"
+    ],
+    "built with": [
+        "Electron, jQuery, Nanobar, Wad.js, electron-json-storage"
+    ],
+    "": [
+        "Animal Crossing music and K.K. Slider are © Nintendo. Nook is a fan project and is not affiliated with Nintendo."
+    ]
+}

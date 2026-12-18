@@ -74,5 +74,11 @@
     "music source": "music source",
     "sourceNook": "Nook (all games, rain and K.K.)",
     "sourceAcmusicext": "AC Music Extension (main four games, seamless loops)",
-    "failedToSetStartup": "couldn't change the open on startup setting."
+    "failedToSetStartup": "couldn't change the open on startup setting.",
+    "credits": "credits",
+    "created by": "created by",
+    "maintained by": "maintained by",
+    "contributors": "contributors",
+    "music": "music",
+    "built with": "built with"
 }
