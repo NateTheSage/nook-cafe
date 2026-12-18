@@ -54,7 +54,7 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: false
       - uses: actions/upload-artifact@v4
         with:
-          name: nook-${{ matrix.script }}
+          name: nook-desktop-v2-${{ matrix.script }}
           path: |
             dist/*.AppImage
             dist/*.deb
@@ -86,6 +86,6 @@ jobs:
       - run: sg lxd -c "npm run dist:snap"
       - uses: actions/upload-artifact@v4
         with:
-          name: nook-dist-snap
+          name: nook-desktop-v2-dist-snap
           path: dist/*.snap
           if-no-files-found: error

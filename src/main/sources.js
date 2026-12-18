@@ -68,7 +68,7 @@ const isValidTrack = (track, kkSongs) => {
 
 const hourIndex = (hour) => HOURS.indexOf(hour)
 
-// mn6's CDN, used by every Nook release so far. Cache keys match what earlier
+// mn6's CDN, used by every Nook release. Cache keys match what earlier
 // versions wrote, so existing offline downloads keep working.
 const nook = {
   id: 'nook',

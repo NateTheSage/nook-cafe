@@ -1,11 +1,11 @@
 {
-  "name": "nook-desktop",
-  "productName": "Nook",
-  "version": "1.1.0",
+  "name": "nook-desktop-v2",
+  "productName": "Nook Desktop v2",
+  "version": "2.0.0",
   "description": "Plays Animal Crossing hourly music on the hour",
   "homepage": "https://github.com/OpenSauce04/nook-desktop",
   "main": "index.js",
-  "desktopName": "nook-desktop.desktop",
+  "desktopName": "nook-desktop-v2.desktop",
   "scripts": {
     "start": "electron .",
     "lint": "standard",
@@ -36,7 +36,7 @@
   },
   "build": {
     "appId": "camp.nook.nookdesktop",
-    "productName": "Nook",
+    "productName": "Nook Desktop v2",
     "files": [
       "index.js",
       "src/**",
@@ -68,7 +68,7 @@
       "gatekeeperAssess": false,
       "entitlements": "build/entitlements.mac.plist",
       "entitlementsInherit": "build/entitlements.mac.plist",
-      "artifactName": "${productName}-${version}-mac-${arch}.${ext}",
+      "artifactName": "nook-desktop-v2-${version}-mac-${arch}.${ext}",
       "target": [
         {
           "target": "dmg",
@@ -89,7 +89,7 @@
     },
     "win": {
       "icon": "icons/nook.png",
-      "artifactName": "${productName}-${version}-win-${arch}.${ext}",
+      "artifactName": "nook-desktop-v2-${version}-win-${arch}.${ext}",
       "target": [
         {
           "target": "nsis",
@@ -117,19 +117,19 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "artifactName": "${productName}-${version}-win-setup.${ext}"
+      "artifactName": "nook-desktop-v2-${version}-win-setup.${ext}"
     },
     "linux": {
       "icon": "icons/nook.png",
-      "executableName": "nook-desktop",
-      "maintainer": "Nook Desktop contributors <maintainer@example.invalid>",
-      "vendor": "Nook Desktop contributors",
+      "executableName": "nook-desktop-v2",
+      "maintainer": "Nook Desktop v2 contributors <maintainer@example.invalid>",
+      "vendor": "Nook Desktop v2 contributors",
       "synopsis": "Animal Crossing hourly music on the hour",
       "description": "Plays Animal Crossing hourly music on the hour, with rain sounds, town tunes and K.K. Slider.",
-      "artifactName": "${productName}-${version}-linux-${arch}.${ext}",
+      "artifactName": "nook-desktop-v2-${version}-linux-${arch}.${ext}",
       "desktop": {
         "entry": {
-          "Name": "Nook",
+          "Name": "Nook Desktop v2",
           "Keywords": "Animal Crossing;music;hourly;rain;",
           "Categories": "Audio;Music;Player;AudioVideo;"
         }
@@ -174,7 +174,7 @@
       "syncDesktopName": true
     },
     "portable": {
-      "artifactName": "${productName}-${version}-win-portable.${ext}"
+      "artifactName": "nook-desktop-v2-${version}-win-portable.${ext}"
     },
     "deb": {
       "priority": "optional"
@@ -199,7 +199,7 @@
     },
     "snapcraft": {
       "base": "core24",
-      "artifactName": "${productName}-${version}-linux-${arch}.${ext}",
+      "artifactName": "nook-desktop-v2-${version}-linux-${arch}.${ext}",
       "core24": {
         "grade": "stable",
         "confinement": "strict",

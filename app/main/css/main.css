@@ -233,21 +233,21 @@ button.download {
 }
 
 .title button#settings {
-    left: 50px;
+    left: 66px;
     top: 11px;
     position:absolute;
     font-size: 22px;
 }
 
 .title button#pause {
-    left: 78px;
+    left: 94px;
     top: 11px;
     position: absolute;
     font-size: 21px;
 }
 
 .title button#home {
-    left: 50px;
+    left: 66px;
     top: 10px;
     position:absolute;
     font-size: 20px;
@@ -960,4 +960,11 @@ radial-gradient(ellipse at 21px 23px, #ff72d2 0%, #ff72d2 10%, transparent 11%);
     font-size: 10px;
     opacity: 0.6;
     margin-top: 10px;
+}
+
+.brand-v2 {
+    font-size: 0.65em;
+    opacity: 0.75;
+    vertical-align: super;
+    line-height: 0;
 }

@@ -1,5 +1,6 @@
 {
-    "1.1.0": [
+    "2.0.0": [
+        "Welcome to Nook Desktop v2, a refreshed continuation of mn6's Nook Desktop",
         "Updated to a current Electron release, with Windows, macOS and Linux (AppImage, deb, Flatpak) builds",
         "New packages: rpm (Fedora/openSUSE), pacman and AUR (Arch), snap, tar.gz, a single Windows installer for x64 and arm64, a Windows portable version, and a generic build for FreeBSD and other Unix systems",
         "Tray icon on Linux via AppIndicator/StatusNotifierItem (KDE, Cinnamon, XFCE, Ubuntu GNOME, waybar and more), with play/pause and show/hide",
@@ -10,7 +11,7 @@
         "Faster, more reliable \"download all\" that resumes and includes rain",
         "New music source option: AC Music Extension, with seamless loops for the main four games",
         "Security hardening: windows no longer have Node.js access, and nothing is loaded from remote servers except music",
-        "Originally created by mn6; Flatpak by OpenSauce04"
+        "Originally created by mn6, with the Flatpak by OpenSauce04: see \"credits\" for everyone"
     ],
     "1.0.10": [
         "Fixed New Leaf 9am and 5pm loops",

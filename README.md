@@ -1,8 +1,19 @@
-# Nook Desktop
+# Nook Desktop v2
+
+Animal Crossing hourly music on the hour, with rain, town tunes and K.K.
+Slider, for Windows, macOS, Linux and FreeBSD.
+
+Nook Desktop v2 is a refreshed continuation of Nook Desktop
+by mn6, built on the Flatpak fork by OpenSauce04: a current Electron, a tray
+icon, automatic offline downloads, a second music source, hardened security
+and packages for most platforms. Settings and downloads from earlier Nook
+versions carry over. See [Credits](#credits).
 
 <p align="center">
   <img alt="nook desktop promotional" src="https://i.imgur.com/NnNdJ0d.png" />
 </p>
+
+### From the original Nook Desktop (mn6)
 
 <p>Hi there! Google Chrome is releasing a new version of the extension manifest which makes extensions like Nook impossible/very inconvenient to use. So, I've created a desktop version of the app with a bunch of new features.</p>
 <p>I've added the following:</p>
@@ -42,8 +53,8 @@ npm run dist:unix    # platform-neutral app + launcher for BSD / system Electron
 | Fedora, RHEL, openSUSE | `.rpm` | Built without `.build-id` links so it can sit beside other Electron apps. |
 | Arch, Manjaro | `.pacman`, AUR recipe in `packaging/arch` | |
 | Any Linux | AppImage, `.tar.gz`, snap, Flatpak | Flatpak is built from the Flathub packaging repo. |
-| FreeBSD | Port skeleton in `packaging/freebsd` | Runs `Nook-<version>-unix-app.tar.gz` on the `electronNN` port. |
-| Other Unix | `Nook-<version>-unix-app.tar.gz` | Needs a system Electron 30+. OpenBSD and NetBSD don't package Electron yet. |
+| FreeBSD | Port skeleton in `packaging/freebsd` | Runs `nook-desktop-v2-<version>-unix-app.tar.gz` on the `electronNN` port. |
+| Other Unix | `nook-desktop-v2-<version>-unix-app.tar.gz` | Needs a system Electron 30+. OpenBSD and NetBSD don't package Electron yet. |
 
 Electron 45 only ships x64 and arm64, so there are no 32-bit or ARMv7 builds.
 `.github/workflows/build.yml` builds everything on each platform's own runner.
@@ -85,7 +96,7 @@ after changing dependencies, regenerate its offline sources with
 
 ### Music sources
 
-Nook does not ship any music. It streams and caches it from:
+Nook Desktop v2 does not ship any music. It streams and caches it from:
 
 - **Nook** (mn6's server) – every game, the rain sounds and all K.K. songs.
 - **AC Music Extension** (acmusicext.com) – the four main games, with loop
@@ -100,7 +111,7 @@ downloader is deliberately gentle (two files at a time, never the same file twic
 ### Tray on GNOME
 
 Stock GNOME has no tray. Install the "AppIndicator and KStatusNotifierItem
-Support" extension (preinstalled on Ubuntu) to get Nook's tray icon. Without it,
+Support" extension (preinstalled on Ubuntu) to get the tray icon. Without it,
 the minimize button simply minimizes the window.
 
 ## Credits
@@ -115,5 +126,5 @@ the minimize button simply minimizes the window.
   project, whose loop points (zlib licence) Nook uses.
 
 The same list appears in the app under "credits" (`app/credits.json`).
-Animal Crossing music and K.K. Slider are © Nintendo. Nook is a fan project and
+Animal Crossing music and K.K. Slider are © Nintendo. Nook Desktop v2 is a fan project and
 is not affiliated with Nintendo.

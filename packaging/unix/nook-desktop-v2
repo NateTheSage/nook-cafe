@@ -1,8 +1,8 @@
 #!/bin/sh
-# Launch Nook on a system-installed Electron.
+# Launch Nook Desktop v2 on a system-installed Electron.
 #
 # Used on Unix systems without official Electron builds (FreeBSD and other
-# BSDs), and by the generic "unix-app" tarball. Nook's app.asar contains no
+# BSDs), and by the generic "unix-app" tarball. The app.asar contains no
 # native code, so any Electron 30 or newer can run it (tested with 45).
 #
 # Environment:
@@ -13,7 +13,7 @@ set -eu
 
 if [ -z "${NOOK_APPDIR:-}" ]; then
 	here=$(cd "$(dirname "$0")" && pwd)
-	NOOK_APPDIR="$here/../share/nook-desktop"
+	NOOK_APPDIR="$here/../share/nook-desktop-v2"
 fi
 
 electron_bin="${ELECTRON:-}"
@@ -32,7 +32,7 @@ if [ -z "$electron_bin" ] && command -v electron >/dev/null 2>&1; then
 	electron_bin=electron
 fi
 if [ -z "$electron_bin" ]; then
-	echo "nook-desktop: no Electron found. Install one (FreeBSD: pkg install electronNN)" >&2
+	echo "nook-desktop-v2: no Electron found. Install one (FreeBSD: pkg install electronNN)" >&2
 	echo "or set ELECTRON=/path/to/electron." >&2
 	exit 1
 fi
@@ -40,7 +40,7 @@ fi
 # Lets "Open on startup" relaunch through this script, and matches the
 # window to its desktop entry on Wayland.
 NOOK_LAUNCHER="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
-CHROME_DESKTOP=nook-desktop.desktop
+CHROME_DESKTOP=nook-desktop-v2.desktop
 export NOOK_LAUNCHER CHROME_DESKTOP
 
 exec "$electron_bin" "$NOOK_APPDIR/app.asar" "$@"

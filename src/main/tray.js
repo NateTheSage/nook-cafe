@@ -19,13 +19,14 @@ const isWayland = () =>
   process.env.XDG_SESSION_TYPE === 'wayland' || !!process.env.WAYLAND_DISPLAY
 
 class TrayController {
-  constructor ({ iconDir, onToggleWindow, onTogglePause, onQuit }) {
+  constructor ({ appName = 'Nook Desktop v2', iconDir, onToggleWindow, onTogglePause, onQuit }) {
+    this.appName = appName
     this.iconDir = iconDir
     this.onToggleWindow = onToggleWindow
     this.onTogglePause = onTogglePause
     this.onQuit = onQuit
     this.tray = null
-    this.state = { playing: 'Nook - playing nothing!', paused: false, windowVisible: true }
+    this.state = { playing: `${appName} – playing nothing`, paused: false, windowVisible: true }
   }
 
   // Can a tray icon actually be seen right now?
@@ -74,10 +75,10 @@ class TrayController {
     this.tray.setContextMenu(Menu.buildFromTemplate([
       { label: playing, enabled: false },
       { type: 'separator' },
-      { label: windowVisible ? 'Hide Nook' : 'Show Nook', click: () => this.onToggleWindow() },
+      { label: windowVisible ? 'Hide window' : 'Show window', click: () => this.onToggleWindow() },
       { label: paused ? 'Play' : 'Pause', click: () => this.onTogglePause() },
       { type: 'separator' },
-      { label: 'Quit Nook', click: () => this.onQuit() }
+      { label: `Quit ${this.appName}`, click: () => this.onQuit() }
     ]))
   }
 

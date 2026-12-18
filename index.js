@@ -20,16 +20,18 @@ const { TrayController } = require('./src/main/tray')
 const autostart = require('./src/main/autostart')
 
 const PROJECT_URL = pkg.homepage
+const APP_NAME = pkg.productName // "Nook Desktop v2"
 
 // ---- Paths ------------------------------------------------------------------
 
 // Keep using the folder earlier versions wrote to. The Flatpak builds used
-// "nook-desktop"; mn6's builds may have used the product name "Nook".
+// "nook-desktop"; mn6's builds may have used the product name "Nook". New
+// installs use "nook-desktop-v2".
 const appData = app.getPath('appData')
-const existingDataDir = ['nook-desktop', 'Nook']
+const existingDataDir = ['nook-desktop-v2', 'nook-desktop', 'Nook']
   .map(name => path.join(appData, name))
   .find(dir => fs.existsSync(path.join(dir, 'userSettings')))
-app.setPath('userData', existingDataDir || path.join(appData, 'nook-desktop'))
+app.setPath('userData', existingDataDir || path.join(appData, 'nook-desktop-v2'))
 
 const userSettingsPath = path.join(app.getPath('userData'), 'userSettings')
 settings.init(userSettingsPath)
@@ -145,7 +147,7 @@ const createWindows = (startHidden) => {
     frame: false,
     resizable: false,
     maximizable: false,
-    title: 'Nook',
+    title: APP_NAME,
     icon: path.join(iconDir, 'nook.png'),
     webPreferences: securePrefs('ui.js')
   })
@@ -292,7 +294,7 @@ const registerPlayerIpc = () => {
   ipcMain.on('playing', (event, args) => {
     if (!fromWindow(event, 'player')) return
     const [game, track] = Array.isArray(args) ? args : []
-    const playing = game ? `Nook - playing ${game} (${track})!` : 'Nook - playing nothing!'
+    const playing = game ? `${APP_NAME} – playing ${game} (${track})` : `${APP_NAME} – playing nothing`
     tray.update({ playing })
   })
 
@@ -309,7 +311,7 @@ const registerPlayerIpc = () => {
 app.disableHardwareAcceleration()
 
 // Wayland matches windows to their .desktop entry by this name. Native
-// packages use nook-desktop.desktop (package.json "desktopName"); the Flatpak
+// packages use nook-desktop-v2.desktop (package.json "desktopName"); the Flatpak
 // must use its app ID.
 if (process.env.FLATPAK_ID) app.setDesktopName(`${process.env.FLATPAK_ID}.desktop`)
 
@@ -318,7 +320,7 @@ if (process.platform === 'win32') app.setAppUserModelId('camp.nook.nookdesktop')
 if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {
-  // Launching Nook again brings the existing window back.
+  // Launching the app again brings the existing window back.
   app.on('second-instance', () => showWindow())
 
   app.whenReady().then(async () => {
@@ -338,6 +340,7 @@ if (!app.requestSingleInstanceLock()) {
     })
 
     tray = new TrayController({
+      appName: APP_NAME,
       iconDir,
       onToggleWindow: toggleWindow,
       onTogglePause: () => toPlayer(['paused', !playerPaused]),
