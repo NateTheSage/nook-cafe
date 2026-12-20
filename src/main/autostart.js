@@ -21,16 +21,20 @@ const autostartDir = () => {
   const configHome = process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config')
   return path.join(configHome, 'autostart')
 }
-const autostartFile = () => path.join(autostartDir(), 'nook-desktop-v2.desktop')
+const autostartFile = () => path.join(autostartDir(), 'nook-cafe.desktop')
 
-// Builds before the v2 rename wrote nook-desktop.desktop. Remove it, but only
-// if it is one we wrote, so two copies never start at login.
+// Earlier builds wrote nook-desktop.desktop (1.x) and nook-desktop-v2.desktop
+// (before the Nook Café rename). Remove them, but only if they are ones we
+// wrote, so two copies never start at login.
+const LEGACY_ENTRIES = ['nook-desktop.desktop', 'nook-desktop-v2.desktop']
 const removeLegacyEntry = async () => {
-  const legacy = path.join(autostartDir(), 'nook-desktop.desktop')
-  try {
-    const text = await fs.promises.readFile(legacy, 'utf8')
-    if (text.includes(AUTOSTART_COMMENT)) await fs.promises.rm(legacy, { force: true })
-  } catch (err) {}
+  for (const name of LEGACY_ENTRIES) {
+    const legacy = path.join(autostartDir(), name)
+    try {
+      const text = await fs.promises.readFile(legacy, 'utf8')
+      if (text.includes(AUTOSTART_COMMENT)) await fs.promises.rm(legacy, { force: true })
+    } catch (err) {}
+  }
 }
 
 const quote = (s) => `"${s.replace(/(["`$\\])/g, '\\$1').replace(/%/g, '%%')}"`
@@ -41,7 +45,7 @@ const linuxExecLine = () => {
   // An AppImage must be relaunched through the AppImage file, not the
   // temporary mount it runs from.
   if (process.env.APPIMAGE) return `${quote(process.env.APPIMAGE)} ${HIDDEN_FLAG}`
-  // Set by packaging/unix/nook-desktop-v2 when running on a system Electron.
+  // Set by packaging/unix/nook-cafe when running on a system Electron.
   if (process.env.NOOK_LAUNCHER) return `${quote(process.env.NOOK_LAUNCHER)} ${HIDDEN_FLAG}`
   if (!app.isPackaged) return `${quote(process.execPath)} ${quote(app.getAppPath())} ${HIDDEN_FLAG}`
   return `${quote(process.execPath)} ${HIDDEN_FLAG}`
@@ -57,10 +61,10 @@ const setLinux = async (enabled) => {
   const entry = [
     '[Desktop Entry]',
     'Type=Application',
-    'Name=Nook Desktop v2',
+    'Name=Nook Café',
     AUTOSTART_COMMENT,
     `Exec=${linuxExecLine()}`,
-    'Icon=nook-desktop-v2',
+    'Icon=nook-cafe',
     'Terminal=false',
     'X-GNOME-Autostart-enabled=true',
     ''
@@ -74,7 +78,7 @@ const setFlatpak = async (enabled) => {
   const res = await dbus.requestBackground({
     autostart: enabled,
     commandline: ['run.sh', HIDDEN_FLAG],
-    reason: 'Start Nook Desktop v2 when you log in'
+    reason: 'Start Nook Café when you log in'
   })
   return res.ok ? { ok: true } : { ok: false, error: res.error && res.error.message }
 }

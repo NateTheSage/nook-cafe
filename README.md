@@ -1,13 +1,14 @@
-# Nook Desktop v2
+# Nook Café
 
 Animal Crossing hourly music on the hour, with rain, town tunes and K.K.
 Slider, for Windows, macOS, Linux and FreeBSD.
 
-Nook Desktop v2 is a refreshed continuation of Nook Desktop
-by mn6, built on the Flatpak fork by OpenSauce04: a current Electron, a tray
-icon with close-to-tray, automatic music downloads, a second music source, hardened security
-and packages for most platforms. Settings and downloads from earlier Nook
-versions carry over. See [Credits](#credits).
+Nook Café is a refreshed continuation of Nook Desktop by mn6, built on the
+Flatpak fork by OpenSauce04. It has a new café look (the classic Nook Desktop
+look is one click away in settings), a current Electron, a tray icon with
+close-to-tray, automatic music downloads, a second music source, hardened
+security and packages for most platforms. Settings and downloads from earlier
+Nook versions carry over. See [Credits](#credits).
 
 <p align="center">
   <img alt="nook desktop promotional" src="https://i.imgur.com/NnNdJ0d.png" />
@@ -54,8 +55,8 @@ npm run dist:unix    # platform-neutral app + launcher for BSD / system Electron
 | Fedora, RHEL, openSUSE | `.rpm` | Built without `.build-id` links so it can sit beside other Electron apps. |
 | Arch, Manjaro | `.pacman`, AUR recipe in `packaging/arch` | |
 | Any Linux | AppImage, `.tar.gz`, snap, Flatpak | Flatpak is built from the Flathub packaging repo. |
-| FreeBSD | Port skeleton in `packaging/freebsd` | Runs `nook-desktop-v2-<version>-unix-app.tar.gz` on the `electronNN` port. |
-| Other Unix | `nook-desktop-v2-<version>-unix-app.tar.gz` | Needs a system Electron 30+. OpenBSD and NetBSD don't package Electron yet. |
+| FreeBSD | Port skeleton in `packaging/freebsd` | Runs `nook-cafe-<version>-unix-app.tar.gz` on the `electronNN` port. |
+| Other Unix | `nook-cafe-<version>-unix-app.tar.gz` | Needs a system Electron 30+. OpenBSD and NetBSD don't package Electron yet. |
 
 Electron 45 only ships x64 and arm64, so there are no 32-bit or ARMv7 builds.
 `.github/workflows/build.yml` builds everything on each platform's own runner.
@@ -66,8 +67,8 @@ Before publishing, replace the placeholder maintainer address
 (`maintainer@example.invalid`) in `package.json`, `packaging/arch/PKGBUILD`
 and the FreeBSD Makefile.
 
-The Flatpak is built from the Flathub packaging repo
-([flathub/camp.nook.nookdesktop](https://github.com/flathub/camp.nook.nookdesktop));
+The Flatpak is built from its Flathub packaging repo (`cafe.nook.NookCafe`,
+not yet submitted; the 1.x app was `camp.nook.nookdesktop`);
 after changing dependencies, regenerate its offline sources with
 `./update-lock.sh <path-to-that-repo>`.
 
@@ -103,7 +104,7 @@ after changing dependencies, regenerate its offline sources with
 
 ### Music sources
 
-Nook Desktop v2 does not ship any music. It streams and caches it from:
+Nook Café does not ship any music. It streams and caches it from:
 
 - **Nook** (mn6's server) – every game, the rain sounds and all K.K. songs.
 - **AC Music Extension** (acmusicext.com) – the four main games, with loop
@@ -143,5 +144,5 @@ quit from Settings, or turn off "Keep playing when the window is closed".
   project, whose loop points (zlib licence) Nook uses.
 
 The same list appears in the app under "credits" (`app/credits.json`).
-Animal Crossing music and K.K. Slider are © Nintendo. Nook Desktop v2 is a fan project and
+Animal Crossing music and K.K. Slider are © Nintendo. Nook Café is a fan project and
 is not affiliated with Nintendo.

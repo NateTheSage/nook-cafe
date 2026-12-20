@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=Nook Desktop v2
+Name=Nook Café
 Comment=Animal Crossing hourly music on the hour
-Exec=nook-desktop-v2
-Icon=nook-desktop-v2
+Exec=nook-cafe
+Icon=nook-cafe
 Terminal=false
 Categories=Audio;Music;Player;AudioVideo;
 Keywords=Animal Crossing;music;hourly;rain;

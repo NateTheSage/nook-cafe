@@ -1,5 +1,5 @@
 #!/bin/sh
-# Smoke-test a packaged build (e.g. dist/linux-unpacked/nook-desktop-v2).
+# Smoke-test a packaged build (e.g. dist/linux-unpacked/nook-cafe).
 #
 # Packaged builds have Electron's fuses set, which stops Playwright from
 # attaching, so this only checks from the outside that:
@@ -20,7 +20,7 @@ if [ "$(id -u)" = 0 ] || [ -n "${NOOK_TEST_NO_SANDBOX:-}" ]; then extra=--no-san
 fail() { echo "packaged smoke: FAIL: $*" >&2; exit 1; }
 
 # 1. Starts and saves its settings.
-settings="$home/.config/nook-desktop-v2/userSettings/latestVersion.json"
+settings="$home/.config/nook-cafe/userSettings/latestVersion.json"
 HOME="$home" "$bin" $extra >"$home/app.log" 2>&1 &
 pid=$!
 i=0

@@ -1,6 +1,6 @@
-# Nook Desktop v2 on other Unix systems
+# Nook Café on other Unix systems
 
-This archive runs Nook Desktop v2 on a system-installed Electron, for platforms without
+This archive runs Nook Café on a system-installed Electron, for platforms without
 official Electron builds (FreeBSD and other BSDs) or if you prefer your
 distribution's Electron.
 
@@ -9,11 +9,11 @@ for sound, and optionally `gdbus` (GLib) for tray detection.
 
 Install under a prefix, e.g. `/usr/local`:
 
-    tar -xzf nook-desktop-v2-<version>-unix-app.tar.gz
-    cd nook-desktop-v2-<version>
+    tar -xzf nook-cafe-<version>-unix-app.tar.gz
+    cd nook-cafe-<version>
     cp -R bin share /usr/local/
 
-Or run it in place: `./bin/nook-desktop-v2`. The launcher picks the newest
+Or run it in place: `./bin/nook-cafe`. The launcher picks the newest
 `electronNN` (or `electron`) on your PATH; set `ELECTRON=/path/to/electron`
 to choose one.
 

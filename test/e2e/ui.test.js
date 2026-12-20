@@ -134,9 +134,9 @@ test('the pages are served from nook://app/, with their fonts and images', async
   assert.strictEqual(await run.ui.evaluate(() => window.location.origin), 'nook://app')
   assert.strictEqual(await run.player.evaluate(() => window.location.origin), 'nook://app')
   const loaded = await run.ui.evaluate(async () => {
-    const fonts = await Promise.all(['OpenSans', 'FaSolid'].map(async family => {
+    const fonts = await Promise.all(['Nunito', 'OpenSans', 'FaSolid'].map(async family => {
       const faces = await document.fonts.load(`12px ${family}`)
-      return faces.length === 1 && faces[0].status === 'loaded'
+      return faces.length >= 1 && faces.every(f => f.status === 'loaded')
     }))
     const image = (src) => new Promise(resolve => {
       const img = new window.Image()
@@ -154,7 +154,7 @@ test('the pages are served from nook://app/, with their fonts and images', async
       localFile: await image('file:///usr/share/pixmaps/debian-logo.png')
     }
   })
-  assert.deepStrictEqual(loaded, { fonts: [true, true], images: [true, true], localFile: false })
+  assert.deepStrictEqual(loaded, { fonts: [true, true, true], images: [true, true], localFile: false })
 })
 
 test('nook://app/ serves nothing outside the app folder', async () => {

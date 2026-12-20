@@ -81,10 +81,10 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: false
       - name: Smoke-test the packaged app
         if: matrix.script == 'dist:linux'
-        run: xvfb-run -a sh test/packaged-smoke.sh dist/linux-unpacked/nook-desktop-v2
+        run: xvfb-run -a sh test/packaged-smoke.sh dist/linux-unpacked/nook-cafe
       - uses: actions/upload-artifact@v4
         with:
-          name: nook-desktop-v2-${{ matrix.script }}
+          name: nook-cafe-${{ matrix.script }}
           path: |
             dist/*.AppImage
             dist/*.deb
@@ -117,6 +117,6 @@ jobs:
       - run: sg lxd -c "npm run dist:snap"
       - uses: actions/upload-artifact@v4
         with:
-          name: nook-desktop-v2-dist-snap
+          name: nook-cafe-dist-snap
           path: dist/*.snap
           if-no-files-found: error

@@ -41,7 +41,7 @@ test('the tray menu says "Hide window" while the window is shown, "Show window" 
   assert.strictEqual(await h.waitFor(() => toggleLabel(tray.items()) === 'Hide window' && 'ok', { message: 'Hide window' }), 'ok')
   const [item] = tray.items()
   assert(item.iconPixmapSizes.length > 0 || item.iconName, 'the item has an icon')
-  assert.deepStrictEqual(item.menu.map(i => i.label).slice(-2), ['Pause', 'Quit Nook Desktop v2'])
+  assert.deepStrictEqual(item.menu.map(i => i.label).slice(-2), ['Pause', 'Quit Nook Café'])
 
   await run.ui.click('#exit')
   await h.waitFor(async () => !(await h.windowState(run.app)).visible, { message: 'hidden to tray' })
@@ -68,11 +68,11 @@ test('Flatpak on GNOME: the tray icon file is somewhere the desktop can read', a
   t.after(() => fs.rmSync(runtime, { recursive: true, force: true }))
   // GNOME makes Chromium publish the icon as a file instead of pixels.
   const { tray } = await withTray(t, {
-    env: { XDG_CURRENT_DESKTOP: 'GNOME', FLATPAK_ID: 'camp.nook.nookdesktop', XDG_RUNTIME_DIR: runtime }
+    env: { XDG_CURRENT_DESKTOP: 'GNOME', FLATPAK_ID: 'cafe.nook.NookCafe', XDG_RUNTIME_DIR: runtime }
   })
 
   const [item] = tray.items()
-  const shared = path.join(runtime, 'app', 'camp.nook.nookdesktop')
+  const shared = path.join(runtime, 'app', 'cafe.nook.NookCafe')
   assert(item.iconThemePath.startsWith(shared + path.sep), `${item.iconThemePath} is under ${shared}`)
   assert(fs.readdirSync(item.iconThemePath).some(f => f.startsWith(item.iconName)), 'the icon file exists')
 })

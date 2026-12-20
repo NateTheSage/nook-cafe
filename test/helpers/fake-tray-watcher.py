@@ -6,8 +6,11 @@
 #                                 (StatusNotifierItem host) is available.
 #   fake-tray-watcher.py --query  print, as JSON, what a real host would read
 #                                 from each registered item: its icon
-#                                 properties and its menu's labels.
+#                                 properties (and a hash of the
+#                                 picture) and its menu's labels.
+import hashlib
 import json
+import os
 import sys
 
 from gi.repository import Gio, GLib
@@ -65,6 +68,20 @@ def labels(layout):
     return out
 
 
+def icon_hash(props):
+    # A fingerprint of the picture itself, whichever way the item sends it:
+    # pixel data, or a named PNG in its icon theme path.
+    pixmaps = props.get('IconPixmap', [])
+    if pixmaps:
+        return hashlib.sha256(bytes(max(pixmaps)[2])).hexdigest()
+    name, where = props.get('IconName', ''), props.get('IconThemePath', '')
+    for candidate in (os.path.join(where, name + '.png'), name):
+        if candidate and os.path.isfile(candidate):
+            with open(candidate, 'rb') as f:
+                return hashlib.sha256(f.read()).hexdigest()
+    return ''
+
+
 def query():
     bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
 
@@ -88,6 +105,7 @@ def query():
             'iconPixmapSizes': [[w, h] for w, h, _ in props.get('IconPixmap', [])],
             'tooltip': props.get('ToolTip', ('', [], '', ''))[2],
             'menu': labels(menu),
+            'iconHash': icon_hash(props),
         })
     print(json.dumps(result))
 

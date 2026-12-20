@@ -27,13 +27,13 @@ const makeHome = () => {
 
 const paths = (home) => {
   const config = path.join(home, '.config')
-  const data = path.join(config, 'nook-desktop-v2', 'userSettings')
+  const data = path.join(config, 'nook-cafe', 'userSettings')
   return {
     home,
     config,
     data,
     sound: path.join(data, 'sound'),
-    autostart: path.join(config, 'autostart', 'nook-desktop-v2.desktop')
+    autostart: path.join(config, 'autostart', 'nook-cafe.desktop')
   }
 }
 
@@ -99,14 +99,14 @@ const openSettings = async (ui) => {
 
 // Main window state, for checking minimize / hide behaviour.
 const windowState = (app) => app.evaluate(({ BrowserWindow }) => {
-  const w = BrowserWindow.getAllWindows().find(w => w.getTitle() === 'Nook Desktop v2')
+  const w = BrowserWindow.getAllWindows().find(w => w.getTitle() === 'Nook Café')
   return { visible: w.isVisible(), minimized: w.isMinimized(), minimizeCalls: global.__minimizeCalls || 0 }
 })
 
 // Count calls to minimize(): Xvfb has no window manager, so a minimized
 // window never reports isMinimized().
 const countMinimizeCalls = (app) => app.evaluate(({ BrowserWindow }) => {
-  const w = BrowserWindow.getAllWindows().find(w => w.getTitle() === 'Nook Desktop v2')
+  const w = BrowserWindow.getAllWindows().find(w => w.getTitle() === 'Nook Café')
   const orig = w.minimize.bind(w)
   w.minimize = () => { global.__minimizeCalls = (global.__minimizeCalls || 0) + 1; orig() }
 })

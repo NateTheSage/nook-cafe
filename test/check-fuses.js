@@ -2,7 +2,7 @@
 
 // Read the fuses from a packaged binary and check them against the
 // electronFuses settings in package.json. Usage:
-//   node test/check-fuses.js dist/linux-unpacked/nook-desktop-v2
+//   node test/check-fuses.js dist/linux-unpacked/nook-cafe
 
 const { getCurrentFuseWire, FuseV1Options } = require('@electron/fuses')
 const pkg = require('../package.json')

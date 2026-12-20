@@ -6,10 +6,88 @@
     font-family: FaSolid;
     src: url(../font/fa-solid.otf);
 }
+/* Nunito (SIL Open Font License, see ../font/Nunito-OFL.txt), from Fontsource. */
+@font-face {
+    font-family: Nunito;
+    font-weight: 200 1000;
+    src: url(../font/nunito-latin-ext-wght-normal.woff2) format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: Nunito;
+    font-weight: 200 1000;
+    src: url(../font/nunito-latin-wght-normal.woff2) format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---- Looks -------------------------------------------------------------------
+   Café (the default): cream, latte and espresso, with a leaf-green accent.
+   Classic: the purple Nook Desktop look. main.js sets data-look on <html>. */
+:root,
+html[data-look="cafe"] {
+    --font: Nunito, OpenSans, sans-serif;
+    --title-shift: 26px; /* room for the "café" in the wordmark */
+    --bg: #fff8e8;
+    --header-bg: #f1dfbf;
+    --header-text: #6b4c32;
+    --text: #6b4c32;
+    --text-muted: #9a7d5e;
+    --text-faint: rgb(107 76 50 / 45%);
+    --accent: #6faa5f;
+    --control-accent: #6faa5f;
+    --button-bg: #ead6b4;
+    --button-text: #6b4c32;
+    --danger: #c0443b;
+    --quit-text: rgb(107 76 50 / 85%);
+    --tip: #4a8a40;
+    --select-bg: linear-gradient(to left, rgb(107 76 50 / 12%) 3em, rgb(107 76 50 / 6%) 3em);
+    --caret: url(../font/caret-dark.svg);
+    --tune-bg: url(../img/tune_bg_cafe.png);
+    --option-bg: #fff3df;
+    --focus: #2f7fc0;
+    --error-bg: #f7dcd5;
+    --error-text: #7a2c24;
+    --error-border: #c0443b;
+    --scroll-thumb: #d9c19c;
+    --scroll-thumb-hover: #bf9f73;
+    --log-heading: #9a5f2c;
+}
+html[data-look="classic"] {
+    --font: OpenSans, sans-serif;
+    --title-shift: 0px;
+    --bg: rgb(22, 7, 43);
+    --header-bg: rgb(7, 2, 14);
+    --header-text: white;
+    --text: white;
+    --text-muted: rgb(150, 150, 150);
+    --text-faint: rgb(255 255 255 / 40%);
+    --accent: rgb(111, 86, 148);
+    --control-accent: auto;
+    --button-bg: rgba(255, 255, 255, 0.3);
+    --button-text: rgb(255, 255, 255);
+    --danger: rgb(253, 76, 76);
+    --quit-text: rgba(255, 255, 255, 0.75);
+    --tip: #aaf559;
+    --select-bg: linear-gradient(to left, rgb(255 255 255 / 9%) 3em, rgb(255 255 255 / 5%) 3em);
+    --caret: url(../font/caret.svg);
+    --tune-bg: url(../img/tune_bg.png);
+    --option-bg: #320a28;
+    --focus: yellow;
+    --error-bg: #481919;
+    --error-text: white;
+    --error-border: white;
+    --scroll-thumb: rgb(253, 253, 253);
+    --scroll-thumb-hover: rgb(175, 175, 175);
+    --log-heading: #fff0c7;
+}
 
 html, * {
-    font-family: OpenSans;
+    font-family: var(--font);
     background: 0;
+}
+
+input[type="checkbox"], input[type="range"] {
+    accent-color: var(--control-accent);
 }
 
 html, body {
@@ -32,7 +110,7 @@ html {
 .progress-bar {
     width: 0;
     height: 100%;
-    background: rgb(111, 86, 148);
+    background: var(--accent);
     transition: width 0.3s ease-out, opacity 0.3s;
 }
 
@@ -57,11 +135,11 @@ html {
 }
 
 .header {
-    color: white;
+    color: var(--header-text);
     height: 50px;
     margin-bottom: -1px;
     width: 100%;
-    background: rgb(7, 2, 14);
+    background: var(--header-bg);
     user-select: none;
     -webkit-user-select: none;
     -webkit-app-region: drag;
@@ -98,7 +176,7 @@ html {
     background: none;
     height: 30px;
     width: 30px;
-    color: white;
+    color: var(--header-text);
     font-size: 25px;
     cursor: pointer;
     -webkit-app-region: no-drag;
@@ -111,7 +189,7 @@ html {
     background: none;
     height: 30px;
     width: 30px;
-    color: white;
+    color: var(--header-text);
     font-size: 25px;
     padding: 2px;
     cursor: pointer;
@@ -124,11 +202,11 @@ button#patreon {
     border: none;
     background: none;
     height: 30px;
-    color: white;
+    color: var(--text);
     cursor: pointer;
     width: 70px;
     font-size: 10px;
-    font-family: OpenSans;
+    font-family: var(--font);
 }
 
 button#changelog,
@@ -138,15 +216,15 @@ button#credits {
     border: none;
     background: none;
     height: 30px;
-    color: white;
+    color: var(--text);
     cursor: pointer;
     padding: 0 4px;
     font-size: 10px;
-    font-family: OpenSans;
+    font-family: var(--font);
 }
 
 .footer-sep {
-    color: rgb(255 255 255 / 40%);
+    color: var(--text-faint);
     font-size: 10px;
 }
 
@@ -156,12 +234,12 @@ button#clearSettings, button#quitApp {
     border: none;
     background: none;
     height: 30px;
-    color: rgb(253, 76, 76);
+    color: var(--danger);
     cursor: pointer;
     width: 130px;
     padding: 0;
     font-size: 10px;
-    font-family: OpenSans;
+    font-family: var(--font);
 }
 
 span.libraryCount {
@@ -191,14 +269,14 @@ button.download {
     font-weight: bold;
     border: none;
     border-radius: 5px;
-    background: rgba(255, 255, 255, 0.3);
+    background: var(--button-bg);
     height: 30px;
-    color: rgb(255, 255, 255);
+    color: var(--button-text);
     cursor: pointer;
     width: 170px;
     padding: 0;
     font-size: 10px;
-    font-family: OpenSans;
+    font-family: var(--font);
 }
 
 .save-tune-btn button {
@@ -206,14 +284,14 @@ button.download {
     font-weight: bold;
     border: none;
     border-radius: 5px;
-    background: rgba(255, 255, 255, 0.3);
+    background: var(--button-bg);
     height: 30px;
-    color: rgb(255, 255, 255);
+    color: var(--button-text);
     cursor: pointer;
     width: 62px;
     padding: 0;
     font-size: 10px;
-    font-family: OpenSans;
+    font-family: var(--font);
 }
 
 .kk-btn button {
@@ -221,20 +299,20 @@ button.download {
     font-weight: bold;
     border: none;
     border-radius: 5px;
-    background: rgba(255, 255, 255, 0.3);
+    background: var(--button-bg);
     height: 30px;
-    color: rgb(255, 255, 255);
+    color: var(--button-text);
     cursor: pointer;
     width: auto;
     padding: 0 7px;
     font-size: 10px;
-    font-family: OpenSans;
+    font-family: var(--font);
 }
 
 .tune-settings .tips {
     margin-top: 22px;
     font-size: 12px;
-    color: #aaf559;
+    color: var(--tip);
 }
 
 .kk-btn.btnContainer {
@@ -247,21 +325,21 @@ button.download {
 }
 
 .title button#settings {
-    left: 66px;
+    left: calc(66px + var(--title-shift));
     top: 11px;
     position:absolute;
     font-size: 22px;
 }
 
 .title button#pause {
-    left: 94px;
+    left: calc(94px + var(--title-shift));
     top: 11px;
     position: absolute;
     font-size: 21px;
 }
 
 .title button#home {
-    left: 66px;
+    left: calc(66px + var(--title-shift));
     top: 10px;
     position:absolute;
     font-size: 20px;
@@ -272,15 +350,15 @@ button.download {
     overflow: hidden;
     height: 100%;
     width: 100%;
-    background: rgb(22, 7, 43);
+    background: var(--bg);
     max-height: 226px;
 }
 
 .main {
     padding-top: 20px;
     user-select: none;
-    background: rgb(22, 7, 43);
-    color: white;
+    background: var(--bg);
+    color: var(--text);
     padding-bottom: 15px;
     max-height: 350px;
     overflow-y: scroll;
@@ -317,20 +395,20 @@ select {
     width: 79%;
     height: 3em;
     padding: 0 4em 0 1em;
-    background: url(../font/caret.svg) no-repeat right 0.8em center / 1.4em, linear-gradient(to left, rgb(255 255 255 / 9%) 3em, rgb(255 255 255 / 5%) 3em);
-    color: white;
+    background: var(--caret) no-repeat right 0.8em center / 1.4em, var(--select-bg);
+    color: var(--text);
     border-radius: 0.5em;
     cursor: pointer;
 }
   
 select option {
     color: inherit;
-    background-color: #320a28;
+    background-color: var(--option-bg);
 }
   
 select optgroup {
     color: inherit;
-    background-color: #320a28;
+    background-color: var(--option-bg);
 }
 
 /* Focus rings only while navigating by keyboard (main.js sets .keyboard on
@@ -340,11 +418,11 @@ html:not(.keyboard) :focus-visible {
 }
 
 .keyboard *:focus-visible {
-    outline: 2px dashed yellow;
+    outline: 2px dashed var(--focus);
 }
 
 .keyboard .creator input:focus-visible {
-    outline: 2px dashed yellow;
+    outline: 2px dashed var(--focus);
     outline-offset: 15px;
 }
 
@@ -363,7 +441,7 @@ html:not(.keyboard) :focus-visible {
     display: inline-block;
     vertical-align: top;
     line-height: 20px;
-    color: rgb(150, 150, 150);
+    color: var(--text-muted);
 }
 
 .tune-settings p {
@@ -450,7 +528,7 @@ html:not(.keyboard) :focus-visible {
     width: 63px;
     padding: 0;
     font-size: 10px;
-    font-family: OpenSans;
+    font-family: var(--font);
 }
 
 .supporters {
@@ -508,8 +586,8 @@ html:not(.keyboard) :focus-visible {
 button.towntune-custom {
     border: 0;
     border-radius: 5px;
-    background: rgba(255, 255, 255, 0.3);
-    color: white;
+    background: var(--button-bg);
+    color: var(--button-text);
     font-weight: bold;
     font-size: 11px;
     margin-left: 5px;
@@ -520,8 +598,8 @@ button.towntune-custom {
 button#kkCustomize {
     border: 0;
     border-radius: 5px;
-    background: rgba(255, 255, 255, 0.3);
-    color: white;
+    background: var(--button-bg);
+    color: var(--button-text);
     font-weight: bold;
     font-size: 11px;
     margin-left: 5px;
@@ -535,7 +613,7 @@ button#kkCustomize {
     height: 200px;
     width: auto;
     margin: auto;
-    background: url('../img/tune_bg.png');
+    background: var(--tune-bg);
     background-position: center;
     background-size:contain;
     background-repeat: no-repeat;
@@ -905,8 +983,8 @@ radial-gradient(ellipse at 21px 23px, #ff72d2 0%, #ff72d2 10%, transparent 11%);
 .error {
     position: absolute;
     z-index: 1;
-    background: #481919;
-    color: white;
+    background: var(--error-bg);
+    color: var(--error-text);
     width: 100%;
     height: auto;
     top: -50px;
@@ -914,7 +992,7 @@ radial-gradient(ellipse at 21px 23px, #ff72d2 0%, #ff72d2 10%, transparent 11%);
     display: flex;
     font-weight: bold;
     overflow-wrap: break-word;
-    border-bottom: 1px solid white;
+    border-bottom: 1px solid var(--error-border);
     transition: top 0.2s ease 0.5s;
     border-radius: 8px;
 }
@@ -930,7 +1008,7 @@ radial-gradient(ellipse at 21px 23px, #ff72d2 0%, #ff72d2 10%, transparent 11%);
 }
 
 #openGithub {
-    color: white;
+    color: var(--header-text);
     text-decoration: none;
     cursor: pointer;
     -webkit-app-region: none;
@@ -950,17 +1028,17 @@ radial-gradient(ellipse at 21px 23px, #ff72d2 0%, #ff72d2 10%, transparent 11%);
 }
 
 ::-webkit-scrollbar-thumb {
-    background: rgb(253, 253, 253);
+    background: var(--scroll-thumb);
     border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: rgb(175, 175, 175);
+    background: var(--scroll-thumb-hover);
 }
 
 .changelog .log p,
 .credits .log p {
-    color: #fff0c7;
+    color: var(--log-heading);
 }
 
 .changelog .log li,
@@ -982,15 +1060,20 @@ radial-gradient(ellipse at 21px 23px, #ff72d2 0%, #ff72d2 10%, transparent 11%);
     margin-top: 10px;
 }
 
-.brand-v2 {
+.brand-sub {
     font-size: 0.65em;
-    opacity: 0.75;
+    opacity: 0.8;
     vertical-align: super;
     line-height: 0;
+    margin-left: 1px;
+}
+
+html[data-look="classic"] .brand-sub {
+    display: none;
 }
 
 button#quitApp {
-    color: rgba(255, 255, 255, 0.75);
+    color: var(--quit-text);
 }
 
 .keyboard button#clearSettings:focus-visible, .keyboard button#quitApp:focus-visible {

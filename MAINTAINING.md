@@ -1,4 +1,4 @@
-# Maintaining Nook Desktop v2
+# Maintaining Nook Café
 
 ## The routine
 
@@ -35,7 +35,7 @@ whichever host is the main repository (with a push mirror, only the main one).
    complains, upgrade it too (`npm install --save-dev electron-builder@latest`).
 3. **Test:** `npm run lint && npm test`.
 4. **Packaged build:** `npm run dist:linux`, then
-   `xvfb-run -a sh test/packaged-smoke.sh dist/linux-unpacked/nook-desktop-v2`
+   `xvfb-run -a sh test/packaged-smoke.sh dist/linux-unpacked/nook-cafe`
    (drop `xvfb-run -a` on a desktop). It checks that the fused app starts,
    can't be run as plain Node.js, and has every fuse set as `package.json`
    asks (`test/check-fuses.js`).
@@ -46,9 +46,9 @@ whichever host is the main repository (with a push mirror, only the main one).
    `./install.sh <path>` and start it once. If the Electron BaseApp has a newer
    branch, move `base-version` and `runtime-version` together.
 6. **FreeBSD port:** set `ELECTRON_VER` in
-   `packaging/freebsd/audio/nook-desktop-v2/Makefile` to the newest
+   `packaging/freebsd/audio/nook-cafe/Makefile` to the newest
    `devel/electronNN` in the ports tree. The Unix launcher
-   (`packaging/unix/nook-desktop-v2`) runs on any Electron 30 or newer. Update
+   (`packaging/unix/nook-cafe`) runs on any Electron 30 or newer. Update
    that comment if a new API raises the minimum.
 7. **By hand, on real desktops** (what CI can't see):
    - tray icon and menu on KDE, on GNOME with the AppIndicator extension, and
@@ -62,7 +62,7 @@ whichever host is the main repository (with a push mirror, only the main one).
 
 1. Bump `version` in `package.json` (and `npm install --package-lock-only`).
 2. Add the release to `app/release-log.json` (shown in the app) and to the
-   `<releases>` in the Flathub repo's `camp.nook.nookdesktop.appdata.xml`.
+   `<releases>` in the Flathub repo's `cafe.nook.NookCafe.metainfo.xml`.
 3. Commit, tag `vX.Y.Z` and push the tag: CI builds every package.
 4. Publish the CI artifacts as a release with a `SHA256SUMS` file (ideally
    signed, e.g. with minisign).

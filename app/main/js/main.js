@@ -95,7 +95,7 @@ const template = () => `
 <div class="container overlay">
   <div class="error"><div></div></div>
   <div class="header">
-      <span class="title"><span id="openGithub" role="link" data-i18n-title="Project page">nook<span class="brand-v2">v2</span></span> |
+      <span class="title"><span id="openGithub" role="link" data-i18n-title="Project page">nook<span class="brand-sub">café</span></span> |
           <button id="settings" data-i18n-title="Settings" role="link"></button>
           <button id="home" class="hidden" data-i18n-title="Home" role="link"></button>
           <button id="pause" data-i18n-title="Pause" data-i18n-title-alt="Play"></button>
@@ -180,6 +180,13 @@ const template = () => `
             <button id="kkCustomize" data-i18n="customize k.k. playlist"></button>
             <button class="towntune-custom" id="towntune_customize" data-i18n="customize town tune"></button>
           </div>
+          <label class="lang-label">
+            <p data-i18n="look"></p>
+              <select id="lookSelect">
+                <option value="cafe" data-i18n="lookCafe"></option>
+                <option value="classic" data-i18n="lookClassic"></option>
+              </select>
+          </label>
           <label class="lang-label">
             <p data-i18n="language"></p>
               <select id="langSelect">
@@ -405,6 +412,7 @@ const changeLang = (lang, manual, arg) => {
       $('#peacefulRain').prop('checked', arg.peacefulRain)
       $('#gameSelect').val(arg.game)
       $('#langSelect').val(arg.lang)
+      $('#lookSelect').val(look)
       $('#townTune').prop('checked', arg.tuneEnabled)
       closeToBackground = arg.closeToBackground !== false
       $('#closeToBackground').prop('checked', closeToBackground)
@@ -564,6 +572,10 @@ const exec = () => {
     setCooldown()
   })
 
+  $('.settings #lookSelect').on('change', async (e) => {
+    showLook(await nook.setLook(e.target.value))
+  })
+
   $('.settings #langSelect').on('change', (e) => {
     changeLang(e.target.value, true)
     nook.send('toPlayer', ['lang', e.target.value])
@@ -717,6 +729,14 @@ const progressBar = (target) => {
   }
 }
 
+// The page's look ("cafe" or "classic"); main.css styles from data-look.
+let look = 'cafe'
+const showLook = (value) => {
+  look = value === 'classic' ? 'classic' : 'cafe'
+  document.documentElement.dataset.look = look
+  $('#lookSelect').val(look)
+}
+
 // Show focus rings while the user navigates by keyboard, and hide them again
 // once they use the mouse or touch.
 const NAV_KEYS = new Set(['Tab', 'Enter', ' ', 'Escape', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'])
@@ -777,6 +797,7 @@ $(document).ready(async () => {
   credits = data.credits
   kkSongs = data.kkSongs
   trayAvailable = data.trayAvailable
+  showLook(data.look)
   nook.onMessage(onMessage)
   nook.send('ui:ready')
 })

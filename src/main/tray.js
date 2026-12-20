@@ -43,9 +43,12 @@ const isWayland = () =>
   process.env.XDG_SESSION_TYPE === 'wayland' || !!process.env.WAYLAND_DISPLAY
 
 class TrayController {
-  constructor ({ appName = 'Nook Desktop v2', iconDir, onToggleWindow, onTogglePause, onQuit }) {
+  // iconDir holds the macOS template icon; trayIconDir the current look's
+  // tray icon (see setIconDir).
+  constructor ({ appName = 'Nook Café', iconDir, trayIconDir = iconDir, onToggleWindow, onTogglePause, onQuit }) {
     this.appName = appName
     this.iconDir = iconDir
+    this.trayIconDir = trayIconDir
     this.onToggleWindow = onToggleWindow
     this.onTogglePause = onTogglePause
     this.onQuit = onQuit
@@ -70,7 +73,13 @@ class TrayController {
       // "Template" images adapt to the light/dark menu bar automatically.
       return nativeImage.createFromPath(path.join(this.iconDir, 'nookTemplate.png'))
     }
-    return nativeImage.createFromPath(path.join(this.iconDir, 'nookTray.png'))
+    return nativeImage.createFromPath(path.join(this.trayIconDir, 'nookTray.png'))
+  }
+
+  // Switch to another look's tray icon (macOS keeps its template icon).
+  setIconDir (dir) {
+    this.trayIconDir = dir
+    if (this.tray && !this.tray.isDestroyed()) this.tray.setImage(this.icon())
   }
 
   // Create (or remove) the icon to match current tray support.

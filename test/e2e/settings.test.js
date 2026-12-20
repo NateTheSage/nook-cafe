@@ -25,9 +25,9 @@ test('open on startup writes an XDG autostart entry that starts hidden', async (
   await h.openSettings(run.ui)
   await run.ui.click('label:has(#openOnStartup)')
   const entry = await h.waitFor(() => fs.existsSync(run.autostart) && fs.readFileSync(run.autostart, 'utf8'), { message: 'autostart file' })
-  assert.match(entry, /^Name=Nook Desktop v2$/m)
+  assert.match(entry, /^Name=Nook Café$/m)
   assert.match(entry, /^Exec=.* --hidden$/m)
-  assert.match(entry, /^Icon=nook-desktop-v2$/m)
+  assert.match(entry, /^Icon=nook-cafe$/m)
 
   await run.ui.click('label:has(#openOnStartup)')
   await h.waitFor(() => !fs.existsSync(run.autostart), { message: 'autostart file removed' })

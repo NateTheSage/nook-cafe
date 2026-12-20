@@ -1,0 +1,4 @@
+bin/nook-cafe
+%%DATADIR%%/app.asar
+share/applications/nook-cafe.desktop
+share/icons/hicolor/512x512/apps/nook-cafe.png

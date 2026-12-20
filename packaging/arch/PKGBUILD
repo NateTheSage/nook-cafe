@@ -1,10 +1,10 @@
-# Skeleton AUR package (nook-desktop-v2-bin) built from the release tarballs.
+# Skeleton AUR package (nook-cafe-bin) built from the release tarballs.
 # Before publishing: set the maintainer and source URL, then run
 # `updpkgsums` and `makepkg --printsrcinfo > .SRCINFO`.
-# Maintainer: Nook Desktop v2 contributors <maintainer@example.invalid>
+# Maintainer: Nook Café contributors <maintainer@example.invalid>
 
-pkgname=nook-desktop-v2-bin
-_pkgname=nook-desktop-v2
+pkgname=nook-cafe-bin
+_pkgname=nook-cafe
 pkgver=2.0.0
 pkgrel=1
 pkgdesc='Plays Animal Crossing hourly music on the hour'
@@ -16,16 +16,16 @@ optdepends=('glib2: tray detection via gdbus (usually already installed)')
 provides=("$_pkgname")
 conflicts=("$_pkgname")
 options=('!strip' '!debug')
-source_x86_64=("$url/releases/download/v$pkgver/nook-desktop-v2-$pkgver-linux-x64.tar.gz")
-source_aarch64=("$url/releases/download/v$pkgver/nook-desktop-v2-$pkgver-linux-arm64.tar.gz")
+source_x86_64=("$url/releases/download/v$pkgver/nook-cafe-$pkgver-linux-x64.tar.gz")
+source_aarch64=("$url/releases/download/v$pkgver/nook-cafe-$pkgver-linux-arm64.tar.gz")
 sha256sums_x86_64=('SKIP')
 sha256sums_aarch64=('SKIP')
 
 package() {
   local dir
   case "$CARCH" in
-    x86_64) dir="nook-desktop-v2-$pkgver-linux-x64" ;;
-    aarch64) dir="nook-desktop-v2-$pkgver-linux-arm64" ;;
+    x86_64) dir="nook-cafe-$pkgver-linux-x64" ;;
+    aarch64) dir="nook-cafe-$pkgver-linux-arm64" ;;
   esac
 
   install -d "$pkgdir/opt/$_pkgname"
@@ -40,7 +40,7 @@ package() {
   install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/$_pkgname.desktop" <<DESKTOP
 [Desktop Entry]
 Type=Application
-Name=Nook Desktop v2
+Name=Nook Café
 Comment=$pkgdesc
 Exec=$_pkgname
 Icon=$_pkgname

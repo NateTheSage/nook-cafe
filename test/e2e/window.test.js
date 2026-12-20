@@ -16,7 +16,7 @@ test.before(async () => { server = await startMusicServer() })
 test.after(() => server.close())
 
 const restore = (app) => app.evaluate(({ BrowserWindow }) => {
-  const w = BrowserWindow.getAllWindows().find(w => w.getTitle() === 'Nook Desktop v2')
+  const w = BrowserWindow.getAllWindows().find(w => w.getTitle() === 'Nook Café')
   w.show(); w.restore()
 })
 
@@ -63,7 +63,7 @@ test('with a tray: close hides to the tray, and so does the window manager\'s cl
   // Alt+F4 / the taskbar's "Close window".
   await restore(run.app)
   await run.app.evaluate(({ BrowserWindow }) =>
-    BrowserWindow.getAllWindows().find(w => w.getTitle() === 'Nook Desktop v2').close())
+    BrowserWindow.getAllWindows().find(w => w.getTitle() === 'Nook Café').close())
   await h.waitFor(async () => !(await h.windowState(run.app)).visible, { message: 'WM close hides' })
   assert.strictEqual(await h.exitCode(run.app, 1000), 'still running')
 
@@ -79,7 +79,7 @@ test('with "keep playing" off, close quits', async (t) => {
   assert.strictEqual(await run.ui.isChecked('#closeToBackground'), true)
   await run.ui.click('label:has(#closeToBackground)')
   await h.waitFor(() => (h.readSetting(run.data, 'closeToBackground') || {}).enabled === false, { message: 'setting saved' })
-  assert.strictEqual(await run.ui.getAttribute('#exit', 'title'), 'Exit Nook Desktop v2')
+  assert.strictEqual(await run.ui.getAttribute('#exit', 'title'), 'Exit Nook Café')
   const exited = h.exitCode(run.app)
   // The app may quit before Playwright finishes the click.
   await run.ui.click('#exit', { noWaitAfter: true }).catch(() => {})

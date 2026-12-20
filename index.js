@@ -28,18 +28,18 @@ if (!app.isPackaged && process.env.NOOK_TEST_MUSIC_SERVER) {
 }
 
 const PROJECT_URL = pkg.homepage
-const APP_NAME = pkg.productName // "Nook Desktop v2"
+const APP_NAME = pkg.productName // "Nook Café"
 
 // ---- Paths ------------------------------------------------------------------
 
-// Keep using the folder earlier versions wrote to. The Flatpak builds used
-// "nook-desktop"; mn6's builds may have used the product name "Nook". New
-// installs use "nook-desktop-v2".
+// Keep using the folder earlier versions wrote to: "nook-desktop-v2" before
+// the Nook Café rename, "nook-desktop" in the 1.x Flatpak builds, and maybe
+// "Nook" in mn6's builds. New installs use "nook-cafe".
 const appData = app.getPath('appData')
-const existingDataDir = ['nook-desktop-v2', 'nook-desktop', 'Nook']
+const existingDataDir = ['nook-cafe', 'nook-desktop-v2', 'nook-desktop', 'Nook']
   .map(name => path.join(appData, name))
   .find(dir => fs.existsSync(path.join(dir, 'userSettings')))
-app.setPath('userData', existingDataDir || path.join(appData, 'nook-desktop-v2'))
+app.setPath('userData', existingDataDir || path.join(appData, 'nook-cafe'))
 
 const userSettingsPath = path.join(app.getPath('userData'), 'userSettings')
 settings.init(userSettingsPath)
@@ -47,6 +47,26 @@ settings.init(userSettingsPath)
 const iconDir = app.isPackaged
   ? path.join(process.resourcesPath, 'icons')
   : path.join(__dirname, 'icons')
+
+// ---- Looks --------------------------------------------------------------------
+
+// "cafe" is Nook Café's own look; "classic" is the purple Nook Desktop look.
+// The page styles itself from the setting; the main process swaps the window
+// and tray icons to match.
+const LOOKS = ['cafe', 'classic']
+const DEFAULT_LOOK = 'cafe'
+const currentLook = () => {
+  const look = settings.get('look').look
+  return LOOKS.includes(look) ? look : DEFAULT_LOOK
+}
+const lookIconDir = (look) => look === 'classic' ? path.join(iconDir, 'classic') : iconDir
+
+const applyLook = (look) => {
+  if (win && !win.isDestroyed() && process.platform !== 'darwin') {
+    win.setIcon(path.join(lookIconDir(look), 'nook.png'))
+  }
+  if (tray) tray.setIconDir(lookIconDir(look))
+}
 
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(__dirname, rel), 'utf8'))
 const kkSongs = readJson('app/kk.json')
@@ -169,7 +189,7 @@ const createWindows = (startHidden) => {
     resizable: false,
     maximizable: false,
     title: APP_NAME,
-    icon: path.join(iconDir, 'nook.png'),
+    icon: path.join(lookIconDir(currentLook()), 'nook.png'),
     webPreferences: securePrefs('ui.js')
   })
   win.loadURL(appProtocol.pageUrl('main/index.html'))
@@ -235,8 +255,16 @@ const registerUiIpc = () => {
       kkSongs,
       version: app.getVersion(),
       platform: process.platform,
+      look: currentLook(),
       trayAvailable: await tray.refresh()
     }
+  })
+
+  ipcMain.handle('ui:setLook', async (event, look) => {
+    if (!fromWindow(event, 'ui') || !LOOKS.includes(look)) return currentLook()
+    await settings.set('look', { look })
+    applyLook(look)
+    return look
   })
 
   // The page is ready for messages: resend the settings if the player
@@ -282,6 +310,7 @@ const registerUiIpc = () => {
       await autostart.setOpenOnStartup(false)
       await library.clearFiles()
       lastConfigs = null
+      applyLook(DEFAULT_LOOK)
       // Restart both pages from the default settings.
       win.webContents.reload()
       playerWin.webContents.reload()
@@ -363,11 +392,11 @@ const registerPlayerIpc = () => {
 app.disableHardwareAcceleration()
 
 // Wayland matches windows to their .desktop entry by this name. Native
-// packages use nook-desktop-v2.desktop (package.json "desktopName"); the Flatpak
+// packages use nook-cafe.desktop (package.json "desktopName"); the Flatpak
 // must use its app ID.
 if (process.env.FLATPAK_ID) app.setDesktopName(`${process.env.FLATPAK_ID}.desktop`)
 
-if (process.platform === 'win32') app.setAppUserModelId('camp.nook.nookdesktop')
+if (process.platform === 'win32') app.setAppUserModelId('cafe.nook.NookCafe')
 
 if (!app.requestSingleInstanceLock()) {
   app.quit()
@@ -396,6 +425,7 @@ if (!app.requestSingleInstanceLock()) {
     tray = new TrayController({
       appName: APP_NAME,
       iconDir,
+      trayIconDir: lookIconDir(currentLook()),
       onToggleWindow: toggleWindow,
       onTogglePause: () => toPlayer(['paused', !playerPaused]),
       onQuit: quit
