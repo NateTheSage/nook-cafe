@@ -130,3 +130,63 @@ test('the café and classic icons differ', () => {
     assert.notStrictEqual(sum(path.join(ICONS, name)), sum(path.join(ICONS, 'classic', name)), name)
   }
 })
+
+// WCAG AA: every visible piece of text against what is behind it, 4.5:1 (3:1
+// for large text), and the café controls and button edges at 3:1. Decorative
+// text hidden from screen readers is left out.
+const contrastAudit = () => {
+  const parse = (c) => { const [r, g, b, a = 1] = c.match(/[\d.]+/g).map(Number); return { r, g, b, a } }
+  const blend = (top, under) => ({ r: top.r * top.a + under.r * (1 - top.a), g: top.g * top.a + under.g * (1 - top.a), b: top.b * top.a + under.b * (1 - top.a), a: 1 })
+  const lum = ({ r, g, b }) => [r, g, b].map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0)
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05) }
+  const behind = (el) => {
+    const layers = []
+    for (let e = el; e; e = e.parentElement) {
+      const c = parse(window.getComputedStyle(e).backgroundColor)
+      if (c.a > 0) { layers.unshift(c); if (c.a >= 1) break }
+    }
+    return layers.reduceRight((under, top) => blend(top, under), { r: 255, g: 255, b: 255, a: 1 })
+  }
+  const low = []
+  for (const el of document.querySelectorAll('body *')) {
+    const text = [...el.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim()).map(n => n.textContent.trim()).join(' ')
+    if (!text || el.offsetParent === null || el.closest('[aria-hidden="true"]')) continue
+    const cs = window.getComputedStyle(el)
+    const bg = behind(el)
+    const size = parseFloat(cs.fontSize)
+    const need = size >= 24 || (Number(cs.fontWeight) >= 700 && size >= 18.66) ? 3 : 4.5
+    const r = ratio(blend(parse(cs.color), bg), bg)
+    if (r < need) low.push(`${text.slice(0, 30)}: ${r.toFixed(2)}`)
+  }
+  const root = window.getComputedStyle(document.documentElement)
+  if (document.documentElement.dataset.look === 'cafe') {
+    const page = parse(window.getComputedStyle(document.querySelector('.main')).backgroundColor)
+    for (const name of ['--control-accent', '--button-edge']) {
+      const probe = document.createElement('i')
+      probe.style.color = root.getPropertyValue(name)
+      document.body.append(probe)
+      const r = ratio(parse(window.getComputedStyle(probe).color), page)
+      probe.remove()
+      if (r < 3) low.push(`${name}: ${r.toFixed(2)}`)
+    }
+  }
+  return low
+}
+
+for (const look of ['cafe', 'classic']) {
+  test(`text and controls have enough contrast in the ${look} look`, async (t) => {
+    const home = h.makeHome()
+    const { data } = h.paths(home)
+    fs.mkdirSync(data, { recursive: true })
+    fs.writeFileSync(path.join(data, 'look.json'), JSON.stringify({ look }))
+    const run = await withApp(t, { home })
+    const low = {}
+    const check = async (name) => { await h.sleep(400); const found = await run.ui.evaluate(contrastAudit); if (found.length) low[name] = found }
+    await check('changelog')
+    await h.goHome(run.ui); await check('home')
+    await run.ui.click('#credits'); await check('credits')
+    await h.goHome(run.ui); await h.openSettings(run.ui); await check('settings')
+    await run.ui.click('#towntune_customize'); await check('tune')
+    assert.deepStrictEqual(low, {})
+  })
+}
