@@ -18,6 +18,13 @@ const { settings, PLAYER_KEYS } = require('./src/main/settings')
 const { Library } = require('./src/main/library')
 const { TrayController } = require('./src/main/tray')
 const autostart = require('./src/main/autostart')
+const sources = require('./src/main/sources')
+
+// The automated tests (test/) serve the music from a local fake server.
+// Never honoured in a packaged build.
+if (!app.isPackaged && process.env.NOOK_TEST_MUSIC_SERVER) {
+  sources.useTestServer(process.env.NOOK_TEST_MUSIC_SERVER)
+}
 
 const PROJECT_URL = pkg.homepage
 const APP_NAME = pkg.productName // "Nook Desktop v2"

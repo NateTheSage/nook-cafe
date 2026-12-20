@@ -1,0 +1,26 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "schedule": ["before 6am on monday"],
+  "prConcurrentLimit": 3,
+  "packageRules": [
+    {
+      "description": "Electron on its own: every upgrade needs the steps in MAINTAINING.md",
+      "matchPackageNames": ["electron"],
+      "groupName": "Electron",
+      "labels": ["electron"],
+      "prBodyNotes": ["Before merging, follow **MAINTAINING.md → Upgrading Electron** (Flatpak sources, FreeBSD port, packaged smoke test)."]
+    },
+    {
+      "description": "Build, lint and test tools: one weekly PR for non-major updates",
+      "matchDepTypes": ["devDependencies"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchPackageNames": ["!electron"],
+      "groupName": "dev tools"
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions"
+    }
+  ]
+}

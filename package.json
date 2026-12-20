@@ -10,6 +10,9 @@
     "start": "electron .",
     "lint": "standard",
     "lint:fix": "standard --fix",
+    "test": "npm run test:unit && npm run test:e2e",
+    "test:unit": "node --test 'test/unit/*.test.js'",
+    "test:e2e": "sh test/run-e2e.sh",
     "pack": "electron-builder --dir",
     "dist": "electron-builder",
     "dist:win": "electron-builder --win",
@@ -17,7 +20,8 @@
     "dist:linux": "electron-builder --linux",
     "dist:unix": "sh packaging/unix/build-app-tarball.sh",
     "dist:snap": "electron-builder --linux snap",
-    "mirror-audio": "node scripts/mirror-audio.js"
+    "mirror-audio": "node scripts/mirror-audio.js",
+    "check:electron": "node scripts/check-electron.js"
   },
   "author": "mn6",
   "contributors": [
@@ -28,8 +32,9 @@
     "node": ">=22"
   },
   "devDependencies": {
-    "electron": "^45.8.1",
+    "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
+    "playwright-core": "^1.66.1",
     "standard": "^17.1.2"
   },
   "dependencies": {

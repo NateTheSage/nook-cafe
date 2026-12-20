@@ -38,6 +38,7 @@ Requires Node.js 22 or newer.
 npm install
 npm start            # run from source
 npm run lint
+npm test             # unit + end-to-end tests (offline; see MAINTAINING.md)
 npm run dist:linux   # AppImage, deb, rpm, pacman, tar.gz (x64 + arm64)
 npm run dist:snap    # snap (core24); needs snapcraft and LXD
 npm run dist:win     # one installer for x64 + arm64, portable exe, zips
@@ -58,6 +59,9 @@ npm run dist:unix    # platform-neutral app + launcher for BSD / system Electron
 
 Electron 45 only ships x64 and arm64, so there are no 32-bit or ARMv7 builds.
 `.github/workflows/build.yml` builds everything on each platform's own runner.
+[MAINTAINING.md](MAINTAINING.md) covers the tests, upgrading Electron and
+releasing.
+
 Before publishing, replace the placeholder maintainer address
 (`maintainer@example.invalid`) in `package.json`, `packaging/arch/PKGBUILD`
 and the FreeBSD Makefile.

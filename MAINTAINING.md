@@ -1,0 +1,102 @@
+# Maintaining Nook Desktop v2
+
+## The routine
+
+| When | What | How |
+| --- | --- | --- |
+| Every push | Lint, unit tests, end-to-end tests | CI (`.github/workflows/build.yml`) |
+| Pull requests, tags | All packages built, packaged app smoke-tested | CI |
+| Mondays | Dependency update PRs | Renovate (`renovate.json`) |
+| Mondays | Is our Electron still supported? | CI (`electron-support.yml`), or `npm run check:electron` |
+| About every 2 months | Upgrade Electron by one major | The checklist below |
+| Each August | New Flatpak runtime branch (e.g. 25.08 → 26.08) | Flathub packaging repo |
+
+Electron supports only its **three newest major versions**, and a new major
+ships about every 8 weeks, so each one gets security fixes for roughly six
+months. Upgrading one major at a time keeps each jump small. The weekly check
+warns once we are on the oldest supported major and fails once we are past
+it.
+
+Renovate works with both GitHub and Gitea. Install the Renovate app on
+whichever host is the main repository (with a push mirror, only the main one).
+
+## Upgrading Electron
+
+1. **Read the breaking changes** for each major you cross:
+   <https://www.electronjs.org/docs/latest/breaking-changes>. The parts of
+   Electron this app depends on most:
+   - `BrowserWindow` (transparent, frameless, `minimize`/`hide`/`setSkipTaskbar`)
+   - `Tray`, `Menu`, `nativeImage` (tray icon and menu)
+   - `net.fetch` and streaming bodies (`src/main/library.js`)
+   - `contextBridge`, `ipcMain.handle`, `webPreferences` (sandboxing)
+   - `app.setLoginItemSettings`, `powerMonitor`, `requestSingleInstanceLock`
+   - the fuses in `package.json` → `build.electronFuses`
+2. **Upgrade:** `npm install --save-dev electron@<major>`. If electron-builder
+   complains, upgrade it too (`npm install --save-dev electron-builder@latest`).
+3. **Test:** `npm run lint && npm test`.
+4. **Packaged build:** `npm run dist:linux`, then
+   `xvfb-run -a sh test/packaged-smoke.sh dist/linux-unpacked/nook-desktop-v2`
+   (drop `xvfb-run -a` on a desktop). It checks that the fused app starts and
+   can't be run as plain Node.js.
+5. **Flatpak:** in the Flathub packaging repo, regenerate the offline npm
+   sources (`./update-lock.sh <path to the Flathub checkout>`; needs
+   [flatpak-node-generator](https://github.com/flatpak/flatpak-builder-tools)).
+   Then point the manifest's source at the new commit, build with
+   `./install.sh <path>` and start it once. If the Electron BaseApp has a newer
+   branch, move `base-version` and `runtime-version` together.
+6. **FreeBSD port:** set `ELECTRON_VER` in
+   `packaging/freebsd/audio/nook-desktop-v2/Makefile` to the newest
+   `devel/electronNN` in the ports tree. The Unix launcher
+   (`packaging/unix/nook-desktop-v2`) runs on any Electron 30 or newer. Update
+   that comment if a new API raises the minimum.
+7. **By hand, on real desktops** (what CI can't see):
+   - tray icon and menu on KDE, on GNOME with the AppIndicator extension, and
+     on Windows; the menu bar icon on macOS
+   - minimize, close to tray / taskbar, Quit, and launching a second time
+   - the window on Wayland and on X11 (transparency, no stray frame)
+   - open on startup actually starting the app, hidden, after logging in
+8. **Note it** in `app/release-log.json` when it changes anything users see.
+
+## Releasing
+
+1. Bump `version` in `package.json` (and `npm install --package-lock-only`).
+2. Add the release to `app/release-log.json` (shown in the app) and to the
+   `<releases>` in the Flathub repo's `camp.nook.nookdesktop.appdata.xml`.
+3. Commit, tag `vX.Y.Z` and push the tag: CI builds every package.
+4. Publish the CI artifacts as a release with a `SHA256SUMS` file (ideally
+   signed, e.g. with minisign).
+5. Downstream:
+   - **Flathub:** point the manifest at the tagged commit, regenerate the npm
+     sources if dependencies changed, and open a PR on the Flathub repo.
+   - **AUR:** bump `pkgver` in `packaging/arch/PKGBUILD`, then `updpkgsums`
+     and `makepkg --printsrcinfo > .SRCINFO`.
+   - **FreeBSD:** bump `DISTVERSION` and run `make makesum`.
+
+## Known follow-ups
+
+- **Replace `electron-json-storage`**, the only runtime dependency. Its old
+  `rimraf` → `glob` chain has moderate advisories with no upstream fix (not
+  reachable from the app, but it will keep showing up in `npm audit`). A small
+  JSON store with atomic writes in `src/main/settings.js` can read the same
+  files, so existing settings would carry over.
+- **Vendored libraries** (`app/main/js/jquery-3.6.1.min.js`,
+  `nanobar.min.js`, `app/hidden/wad.js`) are invisible to `npm audit`. Check
+  them at each release; the UI is small enough to drop jQuery eventually.
+- **`grantFileProtocolExtraPrivileges`** is the one fuse left on, because the
+  pages load from `file://`. Serving them through `protocol.handle` on a
+  private `app://` scheme would let it be turned off, and lets the CSP drop
+  `'unsafe-inline'` for styles.
+
+## Tests
+
+- `npm run test:unit`: sources and the download library, against a local
+  fake music server (`test/helpers/music-server.js`). A few seconds.
+- `npm run test:e2e`: the real app driven by Playwright, against the same fake
+  server, so no network is needed and no real server is touched. About a
+  minute. Needs Xvfb when headless (`xvfb-run`), a D-Bus session
+  (`dbus-run-session`), and Python with PyGObject (`python3-gi`) for the fake
+  tray. `test/run-e2e.sh` starts Xvfb and D-Bus itself when they are missing.
+- `test/packaged-smoke.sh <binary>`: a packaged, fused build (see above).
+
+The app only accepts the fake server address (`NOOK_TEST_MUSIC_SERVER`) when
+running unpackaged, and only as `http://127.0.0.1:<port>`.

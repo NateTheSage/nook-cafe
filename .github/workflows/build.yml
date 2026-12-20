@@ -2,6 +2,7 @@ name: Build
 
 on:
   push:
+    branches: ['**']
     tags: ['v*']
   pull_request:
   workflow_dispatch:
@@ -21,8 +22,31 @@ jobs:
       - run: npm ci
       - run: npm run lint
 
-  build:
+  # Unit tests, then the real app under Xvfb against a local fake music
+  # server (no network needed). See test/.
+  test:
     needs: lint
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb dbus python3-gi
+          # Ubuntu 24.04 blocks the user namespaces Chromium's sandbox uses.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: npm ci
+      - run: npm run test:unit
+      - run: npm run test:e2e
+
+  # Packages: for pull requests, version tags and manual runs (not every push).
+  build:
+    needs: test
+    if: github.event_name != 'push' || startsWith(github.ref, 'refs/tags/')
     strategy:
       fail-fast: false
       matrix:
@@ -46,12 +70,18 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y rpm libarchive-tools squashfs-tools
+          sudo apt-get install -y rpm libarchive-tools squashfs-tools xvfb
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: npm ci
+      # Catches platform differences (paths, file names) on Windows and macOS.
+      - run: npm run test:unit
       - run: npm run ${{ matrix.script }}
         env:
           # Builds are unsigned; don't let electron-builder look for certificates.
           CSC_IDENTITY_AUTO_DISCOVERY: false
+      - name: Smoke-test the packaged app
+        if: matrix.script == 'dist:linux'
+        run: xvfb-run -a sh test/packaged-smoke.sh dist/linux-unpacked/nook-desktop-v2
       - uses: actions/upload-artifact@v4
         with:
           name: nook-desktop-v2-${{ matrix.script }}
@@ -68,7 +98,8 @@ jobs:
 
   # Snap (core24) is built by snapcraft inside an LXD container.
   snap:
-    needs: lint
+    needs: test
+    if: github.event_name != 'push' || startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

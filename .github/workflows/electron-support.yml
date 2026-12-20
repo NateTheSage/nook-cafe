@@ -1,0 +1,22 @@
+name: Electron support
+
+# Weekly: fail (and e-mail the repository's watchers) once our Electron major
+# is about to lose, or has lost, security support. See MAINTAINING.md.
+
+on:
+  schedule:
+    - cron: '17 6 * * 1' # Mondays
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/check-electron.js

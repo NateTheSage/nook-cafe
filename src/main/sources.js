@@ -141,6 +141,16 @@ const allHourlyTracks = () =>
 
 const allRainTracks = () => RAIN_VARIANTS.map(variant => ({ type: 'rain', variant }))
 
+// Tests only: serve both sources from a local fake server. index.js allows
+// this in an unpackaged app alone, and only a loopback http address.
+const useTestServer = (base) => {
+  if (!/^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(base)) {
+    throw new Error('test server must be http://127.0.0.1:<port>')
+  }
+  nook.base = `${base}/nook`
+  acmusicext.base = `${base}/acmusicext/static`
+}
+
 module.exports = {
   HOURS,
   GAMES,
@@ -152,5 +162,6 @@ module.exports = {
   isValidTrack,
   sourceOrder,
   allHourlyTracks,
-  allRainTracks
+  allRainTracks,
+  useTestServer
 }
