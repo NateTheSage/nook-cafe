@@ -6,18 +6,19 @@ const {
   ipcMain,
   net,
   powerMonitor,
+  protocol,
   session,
   shell
 } = require('electron')
 const fs = require('fs')
 const path = require('path')
-const { pathToFileURL } = require('url')
 
 const pkg = require('./package.json')
 const { settings, PLAYER_KEYS } = require('./src/main/settings')
 const { Library } = require('./src/main/library')
 const { TrayController, shareTrayIconDir } = require('./src/main/tray')
 const autostart = require('./src/main/autostart')
+const appProtocol = require('./src/main/app-protocol')
 const sources = require('./src/main/sources')
 
 // The automated tests (test/) serve the music from a local fake server.
@@ -119,7 +120,9 @@ const quit = () => {
 
 // ---- Security -----------------------------------------------------------------
 
-const appRoot = pathToFileURL(path.join(__dirname, 'app')).href + '/'
+// The pages are served from nook://app/ (src/main/app-protocol.js), not file://.
+const appRoot = appProtocol.ORIGIN + '/'
+appProtocol.registerScheme(protocol)
 
 // Only accept IPC from our own two pages.
 const fromWindow = (event, which) => {
@@ -169,7 +172,7 @@ const createWindows = (startHidden) => {
     icon: path.join(iconDir, 'nook.png'),
     webPreferences: securePrefs('ui.js')
   })
-  win.loadFile(path.join(__dirname, 'app', 'main', 'index.html'))
+  win.loadURL(appProtocol.pageUrl('main/index.html'))
 
   // Show the window once its first frame is painted. On Wayland, Chromium
   // doesn't paint a window that has never been mapped, so 'ready-to-show' may
@@ -209,7 +212,7 @@ const createWindows = (startHidden) => {
     webPreferences: securePrefs('player.js')
   })
   playerWin.setSkipTaskbar(true)
-  playerWin.loadFile(path.join(__dirname, 'app', 'hidden', 'index.html'))
+  playerWin.loadURL(appProtocol.pageUrl('hidden/index.html'))
 }
 
 // ---- IPC: main window -------------------------------------------------------
@@ -373,6 +376,7 @@ if (!app.requestSingleInstanceLock()) {
   app.on('second-instance', () => showWindow())
 
   app.whenReady().then(async () => {
+    appProtocol.handleScheme(protocol, path.join(__dirname, 'app'))
     lockDown()
 
     let countsTimer = null

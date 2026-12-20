@@ -32,6 +32,7 @@
     "node": ">=22"
   },
   "devDependencies": {
+    "@electron/fuses": "1.8.0",
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
     "playwright-core": "^1.66.1",
@@ -63,7 +64,7 @@
       "enableCookieEncryption": true,
       "enableEmbeddedAsarIntegrityValidation": true,
       "onlyLoadAppFromAsar": true,
-      "grantFileProtocolExtraPrivileges": true,
+      "grantFileProtocolExtraPrivileges": false,
       "resetAdHocDarwinSignature": true
     },
     "publish": null,

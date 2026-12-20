@@ -4,7 +4,8 @@
 # Packaged builds have Electron's fuses set, which stops Playwright from
 # attaching, so this only checks from the outside that:
 #   1. the app starts and writes its settings (its pages loaded from app.asar),
-#   2. ELECTRON_RUN_AS_NODE is ignored (the RunAsNode fuse is off).
+#   2. ELECTRON_RUN_AS_NODE is ignored (the RunAsNode fuse is off),
+#   3. every fuse matches package.json (test/check-fuses.js).
 # Needs a display (run under xvfb-run on a headless machine).
 set -eu
 
@@ -39,3 +40,6 @@ case $out in
 	*RAN-AS-NODE*) fail "ELECTRON_RUN_AS_NODE is honoured (the RunAsNode fuse is on)" ;;
 esac
 echo "packaged smoke: ELECTRON_RUN_AS_NODE is ignored"
+
+# 3. Its fuses are what package.json asks for.
+node "$(dirname "$0")/check-fuses.js" "$bin" || fail "fuses differ from package.json"

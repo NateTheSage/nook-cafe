@@ -128,3 +128,45 @@ test('focus rings show while navigating by keyboard, not on launch or after a cl
   assert.deepStrictEqual(await ring(), { id: 'home', outline: 'none' })
   await h.goHome(run.ui)
 })
+
+test('the pages are served from nook://app/, with their fonts and images', async () => {
+  // As the pages see it (Node's URL doesn't know this scheme's origins).
+  assert.strictEqual(await run.ui.evaluate(() => window.location.origin), 'nook://app')
+  assert.strictEqual(await run.player.evaluate(() => window.location.origin), 'nook://app')
+  const loaded = await run.ui.evaluate(async () => {
+    const fonts = await Promise.all(['OpenSans', 'FaSolid'].map(async family => {
+      const faces = await document.fonts.load(`12px ${family}`)
+      return faces.length === 1 && faces[0].status === 'loaded'
+    }))
+    const image = (src) => new Promise(resolve => {
+      const img = new window.Image()
+      img.onload = () => resolve(img.naturalWidth > 0)
+      img.onerror = () => resolve(false)
+      img.src = src
+    })
+    return {
+      fonts,
+      // The URLs exactly as the stylesheet resolves them.
+      images: await Promise.all(['.creator', 'select'].map(sel => {
+        const bg = window.getComputedStyle(document.querySelector(sel)).backgroundImage
+        return image(/url\("([^"]+)"\)/.exec(bg)[1])
+      })),
+      localFile: await image('file:///usr/share/pixmaps/debian-logo.png')
+    }
+  })
+  assert.deepStrictEqual(loaded, { fonts: [true, true], images: [true, true], localFile: false })
+})
+
+test('nook://app/ serves nothing outside the app folder', async () => {
+  const statuses = await run.app.evaluate(async ({ net }) => {
+    const status = async (url) => { try { return (await net.fetch(url)).status } catch (err) { return 'error' } }
+    return {
+      page: await status('nook://app/main/index.html'),
+      up: await status('nook://app/../package.json'),
+      encoded: await status('nook://app/main/%2e%2e%2f%2e%2e%2fpackage.json'),
+      otherHost: await status('nook://elsewhere/main/index.html'),
+      missing: await status('nook://app/main/nope.html')
+    }
+  })
+  assert.deepStrictEqual(statuses, { page: 200, up: 404, encoded: 404, otherHost: 404, missing: 404 })
+})

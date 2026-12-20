@@ -6,10 +6,6 @@
     font-family: FaSolid;
     src: url(../font/fa-solid.otf);
 }
-@font-face {
-    font-family: FaBrands;
-    src: url(../font/fa-brands.otf);
-}
 
 html, * {
     font-family: OpenSans;

@@ -36,8 +36,9 @@ whichever host is the main repository (with a push mirror, only the main one).
 3. **Test:** `npm run lint && npm test`.
 4. **Packaged build:** `npm run dist:linux`, then
    `xvfb-run -a sh test/packaged-smoke.sh dist/linux-unpacked/nook-desktop-v2`
-   (drop `xvfb-run -a` on a desktop). It checks that the fused app starts and
-   can't be run as plain Node.js.
+   (drop `xvfb-run -a` on a desktop). It checks that the fused app starts,
+   can't be run as plain Node.js, and has every fuse set as `package.json`
+   asks (`test/check-fuses.js`).
 5. **Flatpak:** in the Flathub packaging repo, regenerate the offline npm
    sources (`./update-lock.sh <path to the Flathub checkout>`; needs
    [flatpak-node-generator](https://github.com/flatpak/flatpak-builder-tools)).
@@ -81,9 +82,6 @@ whichever host is the main repository (with a push mirror, only the main one).
   `dist/jquery.min.js` in under the new version's name, change the `<script>`
   tag in `app/main/index.html`, and run the tests. The UI is small enough to
   drop jQuery eventually.
-- **`grantFileProtocolExtraPrivileges`** is the one fuse left on, because the
-  pages load from `file://`. Serving them through `protocol.handle` on a
-  private `app://` scheme would let it be turned off.
 
 ## Tests
 
