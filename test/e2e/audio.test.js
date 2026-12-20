@@ -1,0 +1,91 @@
+'use strict'
+
+/* global AudioBufferSourceNode, OscillatorNode, chime, playChime, playBeeps, onMessage, soundVol */ // page globals, used in evaluate()
+
+// The hourly chime tune, the tune editor's beeps and the download progress
+// line, which used to come from Wad.js and Nanobar. Audio is checked by
+// recording what reaches Web Audio, since nothing can listen in CI.
+
+const test = require('node:test')
+const assert = require('node:assert')
+const { startMusicServer } = require('../helpers/music-server')
+const h = require('../helpers/app')
+
+let server
+let run
+const cspViolations = []
+
+test.before(async () => {
+  server = await startMusicServer()
+  run = await h.launch({ server })
+  for (const page of [run.ui, run.player]) {
+    page.on('console', msg => { if (/Content Security Policy/i.test(msg.text())) cspViolations.push(msg.text()) })
+  }
+  // Record every note started on the player's audio graph.
+  await run.player.evaluate(() => {
+    window.__started = []
+    const bufferStart = AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start = function (when, offset, duration) {
+      window.__started.push({ kind: 'buffer', offset, duration, seconds: this.buffer && this.buffer.duration })
+      return bufferStart.apply(this, arguments)
+    }
+    const oscStart = OscillatorNode.prototype.start
+    OscillatorNode.prototype.start = function () {
+      window.__started.push({ kind: 'osc', type: this.type, hz: Math.round(this.frequency.value * 100) / 100 })
+      return oscStart.apply(this, arguments)
+    }
+  })
+})
+test.after(async () => {
+  if (run) await run.app.close().catch(() => {})
+  await server.close()
+  if (run) h.removeHome(run.home)
+})
+
+const started = () => run.player.evaluate(() => window.__started.splice(0))
+
+test('the hourly tune plays each note as its own 4-second slice of the chime', async () => {
+  await started()
+  // G0, a rest, then C2 and E2. `tune` is the player's own variable.
+  await run.player.evaluate("tune = ['G0', '-', 'C2', 'E2']")
+  const t0 = Date.now()
+  await run.player.evaluate(() => playChime(true))
+  const elapsed = Date.now() - t0
+  // The fake server serves chime.ogg for music and rain too; those start
+  // without an offset, so keep only sliced notes.
+  const notes = (await started()).filter(n => n.kind === 'buffer' && n.seconds === 52 && typeof n.duration === 'number')
+  assert.deepStrictEqual(notes.map(n => [n.offset, n.duration]), [[0, 4], [40, 4], [48, 4]])
+  assert(elapsed >= 3000, `one note every 0.9 s (${elapsed} ms)`)
+
+  // Volume and stop act on the chime without errors.
+  await run.player.evaluate(() => { chime.setVolume(soundVol); chime.stop() })
+})
+
+test('the tune editor\'s beeps are triangle waves at the right pitches', async () => {
+  await started()
+  // '3' is G4, '10' is G5, '1' stops the previous beep, '2' holds it.
+  await run.player.evaluate(() => playBeeps(['3', '2', '10', '1']))
+  const beeps = (await started()).filter(n => n.kind === 'osc')
+  assert.deepStrictEqual(beeps, [
+    { kind: 'osc', type: 'triangle', hz: 392 },
+    { kind: 'osc', type: 'triangle', hz: 783.99 }
+  ])
+})
+
+test('the download progress line grows, then clears at 100%', async () => {
+  await run.ui.evaluate(() => onMessage(['bar', 40]))
+  const bar = run.ui.locator('.header .progress .progress-bar')
+  assert.strictEqual(await bar.count(), 1)
+  await h.waitFor(async () => (await bar.evaluate(el => el.style.width)) === '40%', { message: 'bar at 40%' })
+  await run.ui.evaluate(() => onMessage(['bar', 100]))
+  await h.waitFor(async () => (await bar.evaluate(el => el.style.width)) === '0%', { message: 'bar reset' })
+  assert.strictEqual(await bar.evaluate(el => el.classList.contains('done')), false)
+  await run.ui.evaluate(() => onMessage(['bar', 10]))
+  await h.waitFor(async () => (await bar.evaluate(el => el.style.width)) === '10%', { message: 'bar restarts' })
+})
+
+test('no content security policy violations on either page', async () => {
+  await h.openSettings(run.ui)
+  await h.goHome(run.ui)
+  assert.deepStrictEqual(cspViolations, [])
+})

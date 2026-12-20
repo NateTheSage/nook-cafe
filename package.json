@@ -216,8 +216,6 @@
   },
   "standard": {
     "ignore": [
-      "app/hidden/howler.min.js",
-      "app/hidden/wad.js",
       "app/main/js/*.min.js"
     ],
     "globals": [

@@ -3,9 +3,8 @@
 // Hidden audio player. Runs sandboxed with no Node.js access: audio files,
 // downloads and settings all go through the global `nook` (src/preload/player.js).
 
-const Wad = window.Wad
+const { chimeKit, beepVoice } = window.NookNotes // app/hidden/notes.js
 const AudioContext = window.AudioContext
-const Blob = window.Blob
 
 let kkSongs = []
 let stored = {}
@@ -472,35 +471,29 @@ const doMain = async () => {
   nook.send('toWindow', ['configs', { soundVol: soundVol * 100, rainVol: rainVol * 100, grandFather, game, lang, ...counts, tune, tuneEnabled, closeToBackground, paused, gameRain, peacefulRain, kkEnabled, kkSaturday, openOnStartup, showChangelog, musicSource }])
   sendState()
 
-  // Wad fetches its source by URL; hand it the bundled chime as a blob.
-  const chimeAudio = await nook.loadChime()
-  const chimeUrl = URL.createObjectURL(new Blob([chimeAudio], { type: 'audio/ogg' }))
-
-  chime = new Wad({
-    source: chimeUrl,
-    sprite: {
-      G0: [0, 4],
-      A1: [4, 8],
-      B1: [8, 12],
-      C1: [12, 16],
-      D1: [16, 20],
-      E1: [20, 24],
-      F1: [24, 28],
-      G1: [28, 32],
-      A2: [32, 36],
-      B2: [36, 40],
-      C2: [40, 44],
-      D2: [44, 48],
-      E2: [48, 52]
-    },
-    volume: soundVol
-  })
-  beep = new Wad({
-    source: 'triangle',
-    env: { hold: -1, release: 0.2, sustain: 0.1 },
-    pitch: 'G4',
-    volume: 0.50
-  })
+  // If the bundled chime can't be decoded, play the hour without it.
+  let chimeBuffer = null
+  try {
+    chimeBuffer = await getContext().decodeAudioData(await nook.loadChime())
+  } catch (err) {
+    console.error(err)
+  }
+  chime = chimeKit(getContext(), chimeBuffer, {
+    G0: [0, 4],
+    A1: [4, 8],
+    B1: [8, 12],
+    C1: [12, 16],
+    D1: [16, 20],
+    E1: [20, 24],
+    F1: [24, 28],
+    G1: [28, 32],
+    A2: [32, 36],
+    B2: [36, 40],
+    C2: [40, 44],
+    D2: [44, 48],
+    E2: [48, 52]
+  }, soundVol)
+  beep = beepVoice(getContext())
 
   setTimeout(async () => {
     await playRain()

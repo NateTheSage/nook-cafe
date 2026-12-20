@@ -74,13 +74,16 @@ whichever host is the main repository (with a push mirror, only the main one).
 
 ## Known follow-ups
 
-- **Vendored libraries** (`app/main/js/jquery-3.6.1.min.js`,
-  `nanobar.min.js`, `app/hidden/wad.js`) are invisible to `npm audit`. Check
-  them at each release; the UI is small enough to drop jQuery eventually.
+- **jQuery** (`app/main/js/jquery-<version>.min.js`) is the one vendored
+  library, so `npm audit` can't see it. Check https://jquery.com/download/ at
+  each release. To update: download the `jquery` tarball from the npm
+  registry, check it against the registry's `dist.integrity` hash, copy
+  `dist/jquery.min.js` in under the new version's name, change the `<script>`
+  tag in `app/main/index.html`, and run the tests. The UI is small enough to
+  drop jQuery eventually.
 - **`grantFileProtocolExtraPrivileges`** is the one fuse left on, because the
   pages load from `file://`. Serving them through `protocol.handle` on a
-  private `app://` scheme would let it be turned off, and lets the CSP drop
-  `'unsafe-inline'` for styles.
+  private `app://` scheme would let it be turned off.
 
 ## Tests
 

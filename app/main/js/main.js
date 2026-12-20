@@ -4,7 +4,6 @@
 // this page goes through the global `nook` (src/preload/ui.js).
 
 const $ = window.jQuery
-const Nanobar = window.Nanobar
 const CustomEvent = window.CustomEvent
 const confirm = window.confirm
 let i18n
@@ -77,7 +76,7 @@ const tunes = [
   '?'
 ]
 
-let nanobar
+let progress
 
 // The minimize button always minimizes to the taskbar. The close button keeps
 // the music playing (in the tray when one is visible, otherwise minimized)
@@ -686,9 +685,41 @@ const showErr = (err) => {
   }, 4000)
 }
 
+// The thin download progress line across the top of the window. Grows to the
+// given percentage; at 100 it fades out and is ready to start again from 0.
+const progressBar = (target) => {
+  const track = document.createElement('div')
+  track.className = 'progress'
+  track.setAttribute('aria-hidden', 'true')
+  const bar = document.createElement('div')
+  bar.className = 'progress-bar'
+  track.appendChild(bar)
+  target.insertBefore(track, target.firstChild)
+  let doneTimer = null
+  return {
+    go (percent) {
+      if (!(percent >= 0)) return
+      clearTimeout(doneTimer)
+      bar.classList.remove('done')
+      bar.style.width = `${Math.min(percent, 100)}%`
+      if (percent >= 100) {
+        doneTimer = setTimeout(() => {
+          bar.classList.add('done') // fade out, then snap back to empty
+          doneTimer = setTimeout(() => {
+            bar.classList.add('reset')
+            bar.style.width = '0%'
+            bar.getBoundingClientRect() // apply the width with transitions off
+            bar.classList.remove('reset', 'done')
+          }, 300)
+        }, 300)
+      }
+    }
+  }
+}
+
 const onMessage = (arg) => {
   if (arg[0] === 'bar') {
-    if (nanobar) nanobar.go(+arg[1])
+    if (progress) progress.go(+arg[1])
   } else if (arg[0] === 'configs') {
     // Sent by the player when it starts; may arrive twice if the window
     // asked for it again (see 'ui:ready'). Only build the page once.
@@ -701,17 +732,12 @@ const onMessage = (arg) => {
       totalKKFiles: arg[1].totalKKFiles
     })
     changeLang(arg[1].lang, false, arg[1])
-    nanobar = new Nanobar({
-      classname: 'nanobar',
-      id: 'nanobar',
-      target: $('.header')[0]
-    })
-    nanobar.go(0)
+    progress = progressBar($('.header')[0])
   } else if (!rendered) {
     // Nothing else can be shown until the page exists.
   } else if (arg[0] === 'error') {
     if (arg[1] === 'failedToDownload') {
-      nanobar.go(100)
+      progress.go(100)
     }
     showErr(i18n(arg[1]))
   } else if (arg[0] === 'libraryCounts') {
