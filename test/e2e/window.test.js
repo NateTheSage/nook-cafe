@@ -81,7 +81,8 @@ test('with "keep playing" off, close quits', async (t) => {
   await h.waitFor(() => (h.readSetting(run.data, 'closeToBackground') || {}).enabled === false, { message: 'setting saved' })
   assert.strictEqual(await run.ui.getAttribute('#exit', 'title'), 'Exit Nook Desktop v2')
   const exited = h.exitCode(run.app)
-  await run.ui.click('#exit')
+  // The app may quit before Playwright finishes the click.
+  await run.ui.click('#exit', { noWaitAfter: true }).catch(() => {})
   assert.strictEqual(await exited, 0)
 })
 
@@ -90,6 +91,6 @@ test('the Quit button in Settings quits even when close keeps playing', async (t
   t.after(() => h.removeHome(run.home))
   await h.openSettings(run.ui)
   const exited = h.exitCode(run.app)
-  await run.ui.click('#quitApp')
+  await run.ui.click('#quitApp', { noWaitAfter: true }).catch(() => {})
   assert.strictEqual(await exited, 0)
 })

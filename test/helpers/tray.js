@@ -27,7 +27,14 @@ const startFakeTray = async () => {
     child.once('exit', code => reject(new Error(`fake tray exited (${code})`)))
     child.stdout.once('data', resolve)
   })
-  return { stop: () => child.kill() }
+  // What a tray host would show for each registered icon: icon properties and
+  // menu labels. See fake-tray-watcher.py --query.
+  const items = () => {
+    const r = spawnSync(python, [SCRIPT, '--query'], { encoding: 'utf8' })
+    if (r.status !== 0) throw new Error(`tray query failed: ${r.stderr}`)
+    return JSON.parse(r.stdout)
+  }
+  return { stop: () => child.kill(), items }
 }
 
 module.exports = { startFakeTray, findPython }

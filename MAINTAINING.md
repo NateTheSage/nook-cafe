@@ -95,7 +95,10 @@ whichever host is the main repository (with a push mirror, only the main one).
   server, so no network is needed and no real server is touched. About a
   minute. Needs Xvfb when headless (`xvfb-run`), a D-Bus session
   (`dbus-run-session`), and Python with PyGObject (`python3-gi`) for the fake
-  tray. `test/run-e2e.sh` starts Xvfb and D-Bus itself when they are missing.
+  tray host, which also reads the tray icon and menu the way a desktop does.
+  The Wayland startup test runs when `weston` is installed and is skipped
+  otherwise. `test/run-e2e.sh` starts Xvfb and D-Bus itself when they are
+  missing.
 - `test/packaged-smoke.sh <binary>`: a packaged, fused build (see above).
 
 The app only accepts the fake server address (`NOOK_TEST_MUSIC_SERVER`) when

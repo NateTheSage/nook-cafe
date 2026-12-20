@@ -1,0 +1,103 @@
+'use strict'
+
+// What the tray shows: its icon (as a desktop's tray host reads it over
+// D-Bus) and a Show/Hide item that matches the window. Also that the window
+// appears at startup on Wayland.
+
+const test = require('node:test')
+const assert = require('node:assert')
+const fs = require('fs')
+const os = require('os')
+const path = require('path')
+const { spawn, spawnSync } = require('child_process')
+const { startMusicServer } = require('../helpers/music-server')
+const { startFakeTray, findPython } = require('../helpers/tray')
+const h = require('../helpers/app')
+
+let server
+test.before(async () => { server = await startMusicServer() })
+test.after(() => server.close())
+
+const toggleLabel = (items) => {
+  const item = items[0] && items[0].menu.find(i => /^(Show|Hide) window$/.test(i.label))
+  return item && item.label
+}
+
+const withTray = async (t, opts = {}) => {
+  // The tray host is up before the app starts, as it is on a desktop.
+  const tray = await startFakeTray()
+  t.after(() => tray.stop())
+  const run = await h.launch({ server, ...opts })
+  t.after(async () => { await run.app.close().catch(() => {}); h.removeHome(run.home) })
+  await h.waitFor(() => tray.items().length === 1, { message: 'tray icon registered' })
+  return { tray, run }
+}
+
+test('the tray menu says "Hide window" while the window is shown, "Show window" once hidden', async (t) => {
+  if (!findPython()) return t.skip('needs Python with PyGObject (python3-gi)')
+  const { tray, run } = await withTray(t)
+
+  await h.waitFor(async () => (await h.windowState(run.app)).visible, { message: 'window shown' })
+  assert.strictEqual(await h.waitFor(() => toggleLabel(tray.items()) === 'Hide window' && 'ok', { message: 'Hide window' }), 'ok')
+  const [item] = tray.items()
+  assert(item.iconPixmapSizes.length > 0 || item.iconName, 'the item has an icon')
+  assert.deepStrictEqual(item.menu.map(i => i.label).slice(-2), ['Pause', 'Quit Nook Desktop v2'])
+
+  await run.ui.click('#exit')
+  await h.waitFor(async () => !(await h.windowState(run.app)).visible, { message: 'hidden to tray' })
+  await h.waitFor(() => toggleLabel(tray.items()) === 'Show window', { message: 'Show window' })
+})
+
+test('started hidden (login autostart) with a tray: the menu says "Show window"', async (t) => {
+  if (!findPython()) return t.skip('needs Python with PyGObject (python3-gi)')
+  const { tray, run } = await withTray(t, { args: ['--hidden'] })
+
+  await new Promise(resolve => setTimeout(resolve, 1500)) // past the first-show fallback
+  assert.strictEqual((await h.windowState(run.app)).visible, false)
+  assert.strictEqual(toggleLabel(tray.items()), 'Show window')
+
+  // Launching from the app menu brings it up.
+  await h.launchSecondInstance({ server, home: run.home })
+  await h.waitFor(async () => (await h.windowState(run.app)).visible, { message: 'shown' })
+  await h.waitFor(() => toggleLabel(tray.items()) === 'Hide window', { message: 'Hide window' })
+})
+
+test('Flatpak on GNOME: the tray icon file is somewhere the desktop can read', async (t) => {
+  if (!findPython()) return t.skip('needs Python with PyGObject (python3-gi)')
+  const runtime = fs.mkdtempSync(path.join(os.tmpdir(), 'nook-test-runtime-'))
+  t.after(() => fs.rmSync(runtime, { recursive: true, force: true }))
+  // GNOME makes Chromium publish the icon as a file instead of pixels.
+  const { tray } = await withTray(t, {
+    env: { XDG_CURRENT_DESKTOP: 'GNOME', FLATPAK_ID: 'camp.nook.nookdesktop', XDG_RUNTIME_DIR: runtime }
+  })
+
+  const [item] = tray.items()
+  const shared = path.join(runtime, 'app', 'camp.nook.nookdesktop')
+  assert(item.iconThemePath.startsWith(shared + path.sep), `${item.iconThemePath} is under ${shared}`)
+  assert(fs.readdirSync(item.iconThemePath).some(f => f.startsWith(item.iconName)), 'the icon file exists')
+})
+
+// ---- Wayland ------------------------------------------------------------------
+
+const hasWeston = () => spawnSync('weston', ['--version'], { stdio: 'ignore' }).status === 0
+
+const startWeston = async (t) => {
+  const runtime = fs.mkdtempSync(path.join(os.tmpdir(), 'nook-test-wayland-'))
+  fs.chmodSync(runtime, 0o700)
+  const socket = 'nook-test-wayland'
+  const child = spawn('weston', ['--backend=headless', `--socket=${socket}`, '--idle-time=0'], {
+    env: { ...process.env, XDG_RUNTIME_DIR: runtime },
+    stdio: 'ignore'
+  })
+  t.after(() => { child.kill(); fs.rmSync(runtime, { recursive: true, force: true }) })
+  await h.waitFor(() => fs.existsSync(path.join(runtime, socket)), { message: 'weston socket' })
+  return { XDG_RUNTIME_DIR: runtime, WAYLAND_DISPLAY: socket, XDG_SESSION_TYPE: 'wayland' }
+}
+
+test('on Wayland the window still appears at startup', async (t) => {
+  if (!hasWeston()) return t.skip('needs weston')
+  const env = await startWeston(t)
+  const run = await h.launch({ server, env, args: ['--ozone-platform=wayland'] })
+  t.after(async () => { await run.app.close().catch(() => {}); h.removeHome(run.home) })
+  await h.waitFor(async () => (await h.windowState(run.app)).visible, { message: 'window shown on Wayland' })
+})

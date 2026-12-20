@@ -16,7 +16,7 @@ const { pathToFileURL } = require('url')
 const pkg = require('./package.json')
 const { settings, PLAYER_KEYS } = require('./src/main/settings')
 const { Library } = require('./src/main/library')
-const { TrayController } = require('./src/main/tray')
+const { TrayController, shareTrayIconDir } = require('./src/main/tray')
 const autostart = require('./src/main/autostart')
 const sources = require('./src/main/sources')
 
@@ -153,6 +153,8 @@ const securePrefs = (preload) => ({
 
 // ---- Windows ----------------------------------------------------------------
 
+const FIRST_SHOW_FALLBACK_MS = 500
+
 const createWindows = (startHidden) => {
   win = new BrowserWindow({
     width: 400,
@@ -169,14 +171,22 @@ const createWindows = (startHidden) => {
   })
   win.loadFile(path.join(__dirname, 'app', 'main', 'index.html'))
 
-  win.once('ready-to-show', async () => {
+  // Show the window once its first frame is painted. On Wayland, Chromium
+  // doesn't paint a window that has never been mapped, so 'ready-to-show' may
+  // never come: fall back to showing it shortly after the page has loaded.
+  let shown = false
+  const firstShow = async () => {
+    if (shown) return
+    shown = true
     if (startHidden && await tray.refresh()) {
       hideToTray()
     } else {
       win.show()
       if (startHidden) win.minimize()
     }
-  })
+  }
+  win.once('ready-to-show', firstShow)
+  win.webContents.once('did-finish-load', () => setTimeout(firstShow, FIRST_SHOW_FALLBACK_MS))
 
   // The window manager's close (Alt+F4, the taskbar's "Close window") acts
   // like the close button. Quitting (tray menu, Cmd+Q, logout) still closes.
@@ -185,8 +195,10 @@ const createWindows = (startHidden) => {
     event.preventDefault()
     closeWindow()
   })
-  win.on('show', () => tray && tray.update({ windowVisible: true }))
-  win.on('hide', () => tray && tray.update({ windowVisible: false }))
+  // Keep the tray's Show/Hide item in step with what's on screen. A minimized
+  // window counts as hidden: clicking the item brings it back.
+  const syncTray = () => tray && tray.update({ windowVisible: win.isVisible() && !win.isMinimized() })
+  for (const event of ['show', 'hide', 'minimize', 'restore']) win.on(event, syncTray)
 
   playerWin = new BrowserWindow({
     width: 500,
@@ -376,6 +388,7 @@ if (!app.requestSingleInstanceLock()) {
       }
     })
 
+    shareTrayIconDir()
     tray = new TrayController({
       appName: APP_NAME,
       iconDir,

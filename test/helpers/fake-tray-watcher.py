@@ -1,9 +1,96 @@
-# Owns org.kde.StatusNotifierWatcher on the session bus, which is how the app
-# decides that a tray (StatusNotifierItem host) is available. Name only: the
-# tests check the app's behaviour, not that an icon is drawn.
+# A minimal tray host for the tests.
+#
+#   fake-tray-watcher.py          own org.kde.StatusNotifierWatcher on the
+#                                 session bus and accept item registrations,
+#                                 which is how the app decides that a tray
+#                                 (StatusNotifierItem host) is available.
+#   fake-tray-watcher.py --query  print, as JSON, what a real host would read
+#                                 from each registered item: its icon
+#                                 properties and its menu's labels.
+import json
+import sys
+
 from gi.repository import Gio, GLib
 
-Gio.bus_own_name(Gio.BusType.SESSION, 'org.kde.StatusNotifierWatcher',
-                 Gio.BusNameOwnerFlags.NONE, None,
-                 lambda *args: print('watcher owned', flush=True), None)
-GLib.MainLoop().run()
+WATCHER = 'org.kde.StatusNotifierWatcher'
+ITEM = 'org.kde.StatusNotifierItem'
+XML = '''<node><interface name="org.kde.StatusNotifierWatcher">
+<method name="RegisterStatusNotifierItem"><arg type="s" direction="in"/></method>
+<method name="RegisterStatusNotifierHost"><arg type="s" direction="in"/></method>
+<property name="RegisteredStatusNotifierItems" type="as" access="read"/>
+<property name="IsStatusNotifierHostRegistered" type="b" access="read"/>
+<property name="ProtocolVersion" type="i" access="read"/>
+<signal name="StatusNotifierItemRegistered"><arg type="s"/></signal>
+</interface></node>'''
+
+
+def serve():
+    items = []
+
+    def call(conn, sender, path, iface, method, params, invocation):
+        if method == 'RegisterStatusNotifierItem':
+            service = params.unpack()[0]
+            # Items register either a bus name or an object path on their own
+            # connection; keep "bus path" so a host can find them.
+            if service.startswith('/'):
+                items.append(sender + service)
+            else:
+                items.append(service + '/StatusNotifierItem')
+        invocation.return_value(None)
+
+    def get_property(conn, sender, path, iface, prop):
+        return {
+            'RegisteredStatusNotifierItems': GLib.Variant('as', items),
+            'IsStatusNotifierHostRegistered': GLib.Variant('b', True),
+            'ProtocolVersion': GLib.Variant('i', 0),
+        }[prop]
+
+    def acquired(conn, name):
+        node = Gio.DBusNodeInfo.new_for_xml(XML)
+        conn.register_object('/StatusNotifierWatcher', node.interfaces[0], call, get_property, None)
+        print('watcher owned', flush=True)
+
+    Gio.bus_own_name(Gio.BusType.SESSION, WATCHER, Gio.BusNameOwnerFlags.NONE,
+                     acquired, None, None)
+    GLib.MainLoop().run()
+
+
+def labels(layout):
+    _id, props, children = layout
+    out = []
+    if props.get('visible', True) and props.get('type') != 'separator' and 'label' in props:
+        out.append({'label': props['label'], 'enabled': props.get('enabled', True)})
+    for child in children:
+        out.extend(labels(child))
+    return out
+
+
+def query():
+    bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+
+    def call(dest, path, iface, method, args, reply):
+        return bus.call_sync(dest, path, iface, method, args, GLib.VariantType(reply),
+                             Gio.DBusCallFlags.NONE, 5000, None).unpack()
+
+    registered = call(WATCHER, '/StatusNotifierWatcher', 'org.freedesktop.DBus.Properties',
+                      'Get', GLib.Variant('(ss)', (WATCHER, 'RegisteredStatusNotifierItems')), '(v)')[0]
+    result = []
+    for entry in registered:
+        dest, _, path = entry.partition('/')
+        path = '/' + path
+        props = call(dest, path, 'org.freedesktop.DBus.Properties', 'GetAll',
+                     GLib.Variant('(s)', (ITEM,)), '(a{sv})')[0]
+        menu = call(dest, props['Menu'], 'com.canonical.dbusmenu', 'GetLayout',
+                    GLib.Variant('(iias)', (0, -1, [])), '(u(ia{sv}av))')[1]
+        result.append({
+            'iconName': props.get('IconName', ''),
+            'iconThemePath': props.get('IconThemePath', ''),
+            'iconPixmapSizes': [[w, h] for w, h, _ in props.get('IconPixmap', [])],
+            'tooltip': props.get('ToolTip', ('', [], '', ''))[2],
+            'menu': labels(menu),
+        })
+    print(json.dumps(result))
+
+
+if __name__ == '__main__':
+    query() if '--query' in sys.argv else serve()

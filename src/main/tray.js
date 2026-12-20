@@ -15,6 +15,30 @@ const dbus = require('./dbus')
 
 const WATCHER = 'org.kde.StatusNotifierWatcher'
 
+// On GNOME, Chromium hands the tray icon to the shell as a PNG in a fresh
+// temporary folder (IconThemePath). Inside a Flatpak or Snap, /tmp is private
+// to the sandbox, so the shell can't read the file and shows "…" instead.
+// Point the temporary folder at one the host can see. Returns the folder used,
+// or null when nothing needed changing. Call before the first Tray is created.
+const shareTrayIconDir = (env = process.env, fs = require('fs')) => {
+  const runtime = env.XDG_RUNTIME_DIR
+  if (!runtime || !path.isAbsolute(runtime)) return null
+  let dir = null
+  if (env.FLATPAK_ID && /^[\w.-]+$/.test(env.FLATPAK_ID)) {
+    dir = path.join(runtime, 'app', env.FLATPAK_ID) // shared with the host
+  } else if (env.SNAP_NAME) {
+    dir = runtime // snapd sets this to /run/user/<uid>/snap.<name>
+  }
+  if (!dir) return null
+  try {
+    fs.mkdirSync(dir, { recursive: true, mode: 0o700 })
+  } catch (e) {
+    return null
+  }
+  env.TMPDIR = dir
+  return dir
+}
+
 const isWayland = () =>
   process.env.XDG_SESSION_TYPE === 'wayland' || !!process.env.WAYLAND_DISPLAY
 
@@ -26,7 +50,7 @@ class TrayController {
     this.onTogglePause = onTogglePause
     this.onQuit = onQuit
     this.tray = null
-    this.state = { playing: `${appName} – playing nothing`, paused: false, windowVisible: true }
+    this.state = { playing: `${appName} – playing nothing`, paused: false, windowVisible: false } // the window starts hidden until it's shown
   }
 
   // Can a tray icon actually be seen right now?
@@ -92,4 +116,4 @@ class TrayController {
   }
 }
 
-module.exports = { TrayController }
+module.exports = { TrayController, shareTrayIconDir }

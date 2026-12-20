@@ -38,12 +38,11 @@ const paths = (home) => {
 }
 
 const childEnv = (home, server, extra = {}) => {
-  const env = { ...process.env, HOME: home, NOOK_TEST_MUSIC_SERVER: server.url, NO_PROXY: '127.0.0.1,localhost', ...extra }
-  delete env.XDG_CONFIG_HOME
-  delete env.APPIMAGE
-  delete env.FLATPAK_ID
-  delete env.NOOK_LAUNCHER
-  return env
+  // Drop anything from the test runner's own session that changes how the app
+  // behaves; a test can still set them through `extra`.
+  const env = { ...process.env }
+  for (const name of ['XDG_CONFIG_HOME', 'APPIMAGE', 'FLATPAK_ID', 'SNAP_NAME', 'NOOK_LAUNCHER']) delete env[name]
+  return { ...env, HOME: home, NOOK_TEST_MUSIC_SERVER: server.url, NO_PROXY: '127.0.0.1,localhost', ...extra }
 }
 
 const waitFor = async (fn, { timeout = 15000, interval = 200, message = 'condition' } = {}) => {
