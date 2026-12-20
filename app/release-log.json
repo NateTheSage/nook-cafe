@@ -1,7 +1,7 @@
 {
     "2.0.0": [
         "Welcome to Nook Desktop v2, a refreshed continuation of mn6's Nook Desktop",
-        "A new leaf icon for the app, taskbar and tray",
+        "A refreshed Tom Nook icon in the app's colours, easier to spot on the taskbar and in the tray",
         "Updated to a current Electron release, with Windows, macOS and Linux (AppImage, deb, Flatpak) builds",
         "New packages: rpm (Fedora/openSUSE), pacman and AUR (Arch), snap, tar.gz, a single Windows installer for x64 and arm64, a Windows portable version, and a generic build for FreeBSD and other Unix systems",
         "Tray icon on Linux via AppIndicator/StatusNotifierItem (KDE, Cinnamon, XFCE, Ubuntu GNOME, waybar and more), with play/pause and show/hide",
