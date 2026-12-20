@@ -717,6 +717,16 @@ const progressBar = (target) => {
   }
 }
 
+// Show focus rings while the user navigates by keyboard, and hide them again
+// once they use the mouse or touch.
+const NAV_KEYS = new Set(['Tab', 'Enter', ' ', 'Escape', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'])
+document.addEventListener('keydown', (e) => {
+  if (NAV_KEYS.has(e.key)) document.documentElement.classList.add('keyboard')
+}, true)
+document.addEventListener('pointerdown', () => {
+  document.documentElement.classList.remove('keyboard')
+}, true)
+
 const onMessage = (arg) => {
   if (arg[0] === 'bar') {
     if (progress) progress.go(+arg[1])

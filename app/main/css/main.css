@@ -337,11 +337,17 @@ select optgroup {
     background-color: #320a28;
 }
 
-*:focus-visible {
+/* Focus rings only while navigating by keyboard (main.js sets .keyboard on
+   <html>), so the focus moved on launch or after a click doesn't show one. */
+html:not(.keyboard) :focus-visible {
+    outline: none;
+}
+
+.keyboard *:focus-visible {
     outline: 2px dashed yellow;
 }
 
-.creator input:focus-visible {
+.keyboard .creator input:focus-visible {
     outline: 2px dashed yellow;
     outline-offset: 15px;
 }
@@ -991,6 +997,6 @@ button#quitApp {
     color: rgba(255, 255, 255, 0.75);
 }
 
-button#clearSettings:focus-visible, button#quitApp:focus-visible {
+.keyboard button#clearSettings:focus-visible, .keyboard button#quitApp:focus-visible {
     outline: 1px dashed currentColor;
 }

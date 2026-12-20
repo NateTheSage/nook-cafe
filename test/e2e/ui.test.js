@@ -3,8 +3,9 @@
 /* global AudioBufferSourceNode, OscillatorNode, chime, playChime, playBeeps, onMessage, soundVol */ // page globals, used in evaluate()
 
 // The hourly chime tune, the tune editor's beeps and the download progress
-// line, which used to come from Wad.js and Nanobar. Audio is checked by
-// recording what reaches Web Audio, since nothing can listen in CI.
+// line (which used to come from Wad.js and Nanobar), the content security
+// policy, and keyboard focus rings. Audio is checked by recording what reaches
+// Web Audio, since nothing can listen in CI.
 
 const test = require('node:test')
 const assert = require('node:assert')
@@ -88,4 +89,42 @@ test('no content security policy violations on either page', async () => {
   await h.openSettings(run.ui)
   await h.goHome(run.ui)
   assert.deepStrictEqual(cspViolations, [])
+})
+
+test('focus rings show while navigating by keyboard, not on launch or after a click', async () => {
+  const ringOn = (page) => page.evaluate(() => {
+    const el = document.activeElement
+    return { id: el.id, outline: window.getComputedStyle(el).outlineStyle }
+  })
+  const ring = () => ringOn(run.ui)
+
+  // A fresh launch opens on the changelog, with focus on the home button.
+  const fresh = await h.launch({ server })
+  try {
+    await h.waitFor(async () => (await ringOn(fresh.ui)).id === 'home', { message: 'focus on home' })
+    assert.deepStrictEqual(await ringOn(fresh.ui), { id: 'home', outline: 'none' })
+  } finally {
+    await fresh.app.close().catch(() => {})
+    h.removeHome(fresh.home)
+  }
+
+  await h.goHome(run.ui)
+  // On launch (and after the click above) focus moves to the visible
+  // home/settings button, without a ring.
+  await run.ui.click('#settings')
+  assert.deepStrictEqual(await ring(), { id: 'home', outline: 'none' })
+
+  await run.ui.keyboard.press('Tab')
+  const tabbed = await ring()
+  assert.strictEqual(tabbed.outline, 'dashed', `ring on ${tabbed.id} after Tab`)
+
+  // Enter on the home button: focus moves to the settings button, still shown.
+  await run.ui.focus('#home')
+  await run.ui.keyboard.press('Enter')
+  assert.deepStrictEqual(await ring(), { id: 'settings', outline: 'dashed' })
+
+  await run.ui.mouse.click(5, 300)
+  await run.ui.click('#settings')
+  assert.deepStrictEqual(await ring(), { id: 'home', outline: 'none' })
+  await h.goHome(run.ui)
 })
