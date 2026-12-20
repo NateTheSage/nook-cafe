@@ -412,6 +412,17 @@ if (!app.requestSingleInstanceLock()) {
     if (tray) tray.destroy()
   })
 
+  // Let settings saves that are still in flight finish (briefly) before exit,
+  // so a change made just before quitting isn't lost. Electron ignores a
+  // second app.quit() once 'will-quit' is cancelled; every quit step has run
+  // by now, so exit directly.
+  app.on('will-quit', (event) => {
+    if (!settings.hasPendingWrites()) return
+    event.preventDefault()
+    const timeout = new Promise(resolve => setTimeout(resolve, 2000))
+    Promise.race([settings.flush(), timeout]).then(() => app.exit(0))
+  })
+
   // Never hold up a logout or shutdown by hiding the window instead.
   app.on('session-end', () => { quitting = true }) // Windows
   app.whenReady().then(() => powerMonitor.on('shutdown', () => { quitting = true })) // Linux, macOS

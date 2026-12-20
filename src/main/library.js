@@ -5,7 +5,7 @@
 //
 // Cache layout (unchanged from earlier versions, so existing downloads keep
 // working): <dataPath>/sound/<cacheKey>.ogg, with metadata stored in
-// electron-json-storage under "meta-<cacheKey>".
+// the settings store (src/main/settings.js) under "meta-<cacheKey>".
 
 const fs = require('fs')
 const fsp = fs.promises

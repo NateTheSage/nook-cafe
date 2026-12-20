@@ -74,11 +74,6 @@ whichever host is the main repository (with a push mirror, only the main one).
 
 ## Known follow-ups
 
-- **Replace `electron-json-storage`**, the only runtime dependency. Its old
-  `rimraf` → `glob` chain has moderate advisories with no upstream fix (not
-  reachable from the app, but it will keep showing up in `npm audit`). A small
-  JSON store with atomic writes in `src/main/settings.js` can read the same
-  files, so existing settings would carry over.
 - **Vendored libraries** (`app/main/js/jquery-3.6.1.min.js`,
   `nanobar.min.js`, `app/hidden/wad.js`) are invisible to `npm audit`. Check
   them at each release; the UI is small enough to drop jQuery eventually.

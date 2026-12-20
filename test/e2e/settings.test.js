@@ -98,3 +98,19 @@ test('the changelog and credits pages render', async (t) => {
   assert.match(credits, /OpenSauce04/)
   assert.deepStrictEqual(run.pageErrors, [])
 })
+
+test('a setting changed just before quitting is saved, and kept on the next start', async (t) => {
+  const run = await h.launch({ server })
+  t.after(() => h.removeHome(run.home))
+  await h.openSettings(run.ui)
+  const exited = h.exitCode(run.app)
+  await run.ui.click('label:has(#closeToBackground)')
+  await run.ui.click('#quitApp', { noWaitAfter: true }).catch(() => {})
+  assert.strictEqual(await exited, 0)
+  assert.deepStrictEqual(h.readSetting(run.data, 'closeToBackground'), { enabled: false })
+
+  const again = await h.launch({ server, home: run.home })
+  t.after(() => again.app.close().catch(() => {}))
+  await h.openSettings(again.ui)
+  assert.strictEqual(await again.ui.isChecked('#closeToBackground'), false)
+})

@@ -16,7 +16,7 @@
         "Loop points from the Animal Crossing Music extension (zlib licence)"
     ],
     "built with": [
-        "Electron, jQuery, Nanobar, Wad.js, electron-json-storage"
+        "Electron, jQuery, Nanobar, Wad.js"
     ],
     "": [
         "Animal Crossing music and K.K. Slider are © Nintendo. Nook Desktop v2 is a fan project and is not affiliated with Nintendo."

@@ -37,9 +37,6 @@
     "playwright-core": "^1.66.1",
     "standard": "^17.1.2"
   },
-  "dependencies": {
-    "electron-json-storage": "^4.6.0"
-  },
   "build": {
     "appId": "camp.nook.nookdesktop",
     "productName": "Nook Desktop v2",
