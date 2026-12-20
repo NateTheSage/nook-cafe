@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <mask id="rib" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#fff"/>
+      <path d="M256 92 C 262 200, 262 320, 256 424" stroke="#000" stroke-width="34" stroke-linecap="round" fill="none"/>
+    </mask>
+  </defs>
+  <g transform="rotate(-38 256 256)">
+    <path d="M256 430 C 256 455, 250 474, 238 490" stroke="#000" stroke-width="34" stroke-linecap="round" fill="none"/>
+    <path d="M256 36 C 150 96, 104 196, 112 286 C 120 368, 184 420, 256 436 C 328 420, 392 368, 400 286 C 408 196, 362 96, 256 36 Z" fill="#000" mask="url(#rib)"/>
+  </g>
+</svg>

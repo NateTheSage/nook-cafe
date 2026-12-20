@@ -41,14 +41,11 @@ class Library {
     this.jobChain = Promise.resolve()
     this.activeJob = null
     this.autoSyncTimer = null
+    this.generation = 0 // bumped by cancelAll() to stop running jobs
   }
 
   preferredSource () {
     return this.settings.get('musicSource').source || sources.DEFAULT_SOURCE
-  }
-
-  noDownload () {
-    return !!this.settings.get('preferNoDownload').preferNoDownload
   }
 
   filePath (key) {
@@ -84,9 +81,9 @@ class Library {
     const keys = this.cachedKeys()
     const hourly = sources.allHourlyTracks()
     return {
-      offlineFiles: hourly.filter(t => this.isCached(t, keys)).length,
+      downloadedFiles: hourly.filter(t => this.isCached(t, keys)).length,
       totalFiles: hourly.length,
-      offlineKKFiles: this.kkSongs.filter(song => this.isCached({ type: 'kk', song }, keys)).length,
+      downloadedKKFiles: this.kkSongs.filter(song => this.isCached({ type: 'kk', song }, keys)).length,
       totalKKFiles: this.kkSongs.length
     }
   }
@@ -184,7 +181,7 @@ class Library {
   // Occasionally check whether a cached file changed upstream; runs in the
   // background and never delays playback.
   maybeRevalidate (src, track, key) {
-    if (this.noDownload() || this.revalidating.has(key)) return
+    if (this.revalidating.has(key)) return
     const meta = this.settings.get(`meta-${key}`)
     if (meta.checkedAt && Date.now() - meta.checkedAt < REVALIDATE_AFTER_MS) return
 
@@ -249,9 +246,7 @@ class Library {
 
   async loadFromNetwork (src, track) {
     try {
-      const buf = this.noDownload()
-        ? (await this.downloadBytes(src.url(track))).buf
-        : await this.saveToCache(src, track)
+      const buf = await this.saveToCache(src, track)
       return { bytes: buf, source: src.id, loop: src.loop(track) }
     } catch (err) {
       this.log(`load ${src.id}: ${err.message}`)
@@ -284,6 +279,7 @@ class Library {
   // onProgress(0..100) is called as files complete.
   runJob (name, tracks, { onProgress = () => {} } = {}) {
     const run = async () => {
+      const generation = this.generation
       const keys = this.cachedKeys()
       const todo = tracks.map(sources.normalize).filter(t => !this.isCached(t, keys))
       this.activeJob = name
@@ -296,7 +292,7 @@ class Library {
 
       const worker = async () => {
         while (todo.length && !aborted && !cancelled) {
-          if (this.noDownload()) { cancelled = true; break }
+          if (generation !== this.generation) { cancelled = true; break }
           const track = todo.shift()
           const result = await this.fetchForSync(track)
           if (result === 'failed') {
@@ -322,20 +318,43 @@ class Library {
     return result
   }
 
-  // Quietly keep what is needed right now available offline: every rain
-  // sound plus the selected game's hourly music. Small (tens of MB), and
-  // nothing is fetched twice. "Random" and K.K. are left to the buttons.
+  // What is needed right now: every rain sound plus the selected game's
+  // hourly music. Small (tens of MB), and nothing is fetched twice.
+  // "Random" and K.K. are downloaded as they play, or with the buttons.
+  essentialTracks () {
+    const game = this.settings.get('game').game || 'new-leaf'
+    const tracks = [...sources.allRainTracks()]
+    if (sources.GAMES.includes(game)) {
+      tracks.push(...sources.hoursForGame(game).map(hour => ({ type: 'hourly', game, hour })))
+    }
+    return tracks
+  }
+
+  // Quietly download the essential tracks in the background.
   scheduleAutoSync (delayMs = 5000) {
     clearTimeout(this.autoSyncTimer)
     this.autoSyncTimer = setTimeout(() => {
-      if (this.noDownload()) return
-      const game = this.settings.get('game').game || 'new-leaf'
-      const tracks = [...sources.allRainTracks()]
-      if (sources.GAMES.includes(game)) {
-        tracks.push(...sources.hoursForGame(game).map(hour => ({ type: 'hourly', game, hour })))
-      }
-      this.runJob('auto', tracks).catch(err => this.log(`auto sync: ${err.message}`))
+      this.runJob('auto', this.essentialTracks()).catch(err => this.log(`auto sync: ${err.message}`))
     }, delayMs)
+  }
+
+  // Stop pending and running downloads, and resolve once they have stopped.
+  async cancelAll () {
+    clearTimeout(this.autoSyncTimer)
+    this.generation++
+    await this.jobChain
+  }
+
+  // Delete every downloaded file (call cancelAll() first).
+  async clearFiles () {
+    await fsp.rm(this.soundDir, { recursive: true, force: true })
+    this.onCountsChanged()
+  }
+
+  // Download the essential tracks now, reporting progress.
+  redownload (onProgress) {
+    clearTimeout(this.autoSyncTimer)
+    return this.runJob('redownload', this.essentialTracks(), { onProgress })
   }
 
   syncAllHourly (onProgress) {

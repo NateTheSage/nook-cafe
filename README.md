@@ -5,7 +5,7 @@ Slider, for Windows, macOS, Linux and FreeBSD.
 
 Nook Desktop v2 is a refreshed continuation of Nook Desktop
 by mn6, built on the Flatpak fork by OpenSauce04: a current Electron, a tray
-icon, automatic offline downloads, a second music source, hardened security
+icon with close-to-tray, automatic music downloads, a second music source, hardened security
 and packages for most platforms. Settings and downloads from earlier Nook
 versions carry over. See [Credits](#credits).
 
@@ -70,7 +70,7 @@ after changing dependencies, regenerate its offline sources with
 ### How it fits together
 
 - `index.js` – main process: windows, tray, IPC, startup.
-- `src/main/library.js` – downloads, offline cache and background sync.
+- `src/main/library.js` – downloads, the local music cache and background sync.
 - `src/main/sources.js` – music sources and what each one provides.
 - `src/main/tray.js` – tray icon (StatusNotifierItem/AppIndicator on Linux).
 - `src/main/autostart.js` – open on startup (login items, XDG autostart, Flatpak portal).
@@ -104,15 +104,25 @@ Nook Desktop v2 does not ship any music. It streams and caches it from:
   (zlib licence) for seamless looping.
 
 The preferred source is chosen in settings; anything it lacks comes from the
-other. Rain and the selected game are cached automatically for offline use;
-"download all" fetches the rest. Both servers are run by volunteers, so the
+other. Everything that plays is kept on disk. Rain and the selected game download
+automatically; "download all" fetches the rest. Both servers are run by volunteers, so the
 downloader is deliberately gentle (two files at a time, never the same file twice).
+
+### Keeping a copy of the music
+
+`npm run mirror-audio -- <folder>` copies every track from mn6's server into
+`<folder>`, with the same paths as the server (`new-leaf/3pm.ogg`,
+`kk-slider-desktop/Agent K.K..ogg`, `rain/rain.ogg`, ...). About 500 files;
+re-run it to resume. `--source acmusicext` copies the other server instead.
+The music is Nintendo's: keep the copy for yourself unless you have the right
+to host it.
 
 ### Tray on GNOME
 
 Stock GNOME has no tray. Install the "AppIndicator and KStatusNotifierItem
 Support" extension (preinstalled on Ubuntu) to get the tray icon. Without it,
-the minimize button simply minimizes the window.
+closing the window minimizes it to the taskbar and the music keeps playing;
+quit from Settings, or turn off "Keep playing when the window is closed".
 
 ## Credits
 

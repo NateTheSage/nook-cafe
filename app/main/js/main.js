@@ -17,6 +17,7 @@ let changelog = {}
 let credits = {}
 let kkSongs = []
 let trayAvailable = false
+let closeToBackground = true
 let rendered = false
 
 const escapeHtml = (text) => String(text)
@@ -37,8 +38,8 @@ const kkHtml = () => {
 }
 
 const replaceDataInit = {
-  offlineKKFiles: 0,
-  offlineFiles: 0,
+  downloadedKKFiles: 0,
+  downloadedFiles: 0,
   totalKKFiles: 0,
   totalFiles: 0
 }
@@ -78,10 +79,18 @@ const tunes = [
 
 let nanobar
 
-// Always offer minimize. Whether it hides to the tray or minimizes normally is
-// decided by the main process, depending on whether a tray is visible.
-const minimizeString = () =>
-  `<button id="close" data-i18n-title="${trayAvailable ? 'Minimize to tray' : 'Minimize'}"></button>`
+// The minimize button always minimizes to the taskbar. The close button keeps
+// the music playing (in the tray when one is visible, otherwise minimized)
+// unless "Keep playing when the window is closed" is off.
+const minimizeString = () => '<button id="close" data-i18n-title="Minimize"></button>'
+
+const closeTitle = () => {
+  if (!closeToBackground) return 'Exit Nook'
+  return trayAvailable ? 'Minimize to tray' : 'closeKeepsPlaying'
+}
+const updateCloseTitle = () => {
+  $('#exit').attr('data-i18n-title', closeTitle()).attr('title', i18n(closeTitle()))
+}
 
 const template = () => `
 <div class="container overlay">
@@ -150,10 +159,6 @@ const template = () => `
               <input class="rains" id="peacefulRain" type="checkbox"/>
               <span data-i18n="Use no-thunder rain sound"></span>
           </label>
-          <label>
-              <input id="preferNoDownload" type="checkbox"/>
-              <span data-i18n="Don't download music"></span> <span class="tiny" data-i18n="(saves space, but no offline)"></span>
-          </label>
           <div class="towntune-setting">
             <label>
                 <input id="townTune" type="checkbox"/>
@@ -167,6 +172,10 @@ const template = () => `
           <label>
               <input id="openOnStartup" type="checkbox"/>
               <span data-i18n="Open on startup"></span>
+          </label>
+          <label>
+              <input id="closeToBackground" type="checkbox"/>
+              <span data-i18n="Keep playing when the window is closed"></span>
           </label>
           <div class="btnContainer">
             <button id="kkCustomize" data-i18n="customize k.k. playlist"></button>
@@ -202,15 +211,16 @@ const template = () => `
                 <option value="acmusicext" data-i18n="sourceAcmusicext"></option>
               </select>
           </label>
-          <p class="offline" data-i18n="offline" role="heading" aria-level="2"></p>
-          <span class="offlineCount" data-i18n="{{offlineFiles}}/{{totalFiles}} offline hourly music files downloaded"></span>
-          <span class="offlineCount" data-i18n="{{offlineKKFiles}}/{{totalKKFiles}} offline k.k. music files downloaded"></span>
+          <p class="library" data-i18n="music library" role="heading" aria-level="2"></p>
+          <span class="libraryCount" data-i18n="{{downloadedFiles}}/{{totalFiles}} hourly music files downloaded"></span>
+          <span class="libraryCount" data-i18n="{{downloadedKKFiles}}/{{totalKKFiles}} k.k. music files downloaded"></span>
           <div class="btnContainer">
             <button class="download" id="downloadHourly" data-i18n="download all hourly music" data-i18n-alt="downloading..."></button>
             <button class="download" id="downloadKK" data-i18n="download all k.k. music" data-i18n-alt="downloading..."></button>
           </div>
           <div class="btnContainer">
-              <button id="clearSettings" data-i18n="clear local files and settings"></button>
+              <button id="clearSettings" data-i18n="reset settings and redownload music"></button>
+              <button id="quitApp" data-i18n="Exit Nook"></button>
           </div>
       </div>
       <div class="kk-customize page hidden">
@@ -397,7 +407,9 @@ const changeLang = (lang, manual, arg) => {
       $('#gameSelect').val(arg.game)
       $('#langSelect').val(arg.lang)
       $('#townTune').prop('checked', arg.tuneEnabled)
-      $('#preferNoDownload').prop('checked', arg.preferNoDownload)
+      closeToBackground = arg.closeToBackground !== false
+      $('#closeToBackground').prop('checked', closeToBackground)
+      updateCloseTitle()
       $('#kkSaturday').prop('checked', arg.kkSaturday)
       $('#openOnStartup').prop('checked', arg.openOnStartup)
       $('#sourceSelect').val(arg.musicSource || 'nook')
@@ -433,6 +445,10 @@ const exec = () => {
 
   $('#exit').on('click', () => {
     nook.send('close')
+  })
+
+  $('.settings #quitApp').on('click', () => {
+    nook.send('quit')
   })
 
   $('#pause').on('click', () => {
@@ -527,8 +543,10 @@ const exec = () => {
     setCooldown()
   })
 
-  $('.settings #preferNoDownload').on('change', (e) => {
-    nook.send('toPlayer', ['preferNoDownload', e.target.checked])
+  $('.settings #closeToBackground').on('change', (e) => {
+    closeToBackground = e.target.checked
+    updateCloseTitle()
+    nook.send('toPlayer', ['closeToBackground', e.target.checked])
     setCooldown()
   })
 
@@ -553,7 +571,7 @@ const exec = () => {
   })
 
   $('.settings #clearSettings').on('click', async (e) => {
-    const r = confirm(`${i18n('Are you sure?')}\n\n${i18n('Click "OK" to proceed and delete all local music files and user settings.')}`)
+    const r = confirm(`${i18n('Are you sure?')}\n\n${i18n('resetConfirm')}`)
     if (r) nook.send('clearSettings')
   })
 
@@ -677,9 +695,9 @@ const onMessage = (arg) => {
     if (rendered) return
     rendered = true
     Object.assign(replaceData, {
-      offlineFiles: arg[1].offlineFiles,
+      downloadedFiles: arg[1].downloadedFiles,
       totalFiles: arg[1].totalFiles,
-      offlineKKFiles: arg[1].offlineKKFiles,
+      downloadedKKFiles: arg[1].downloadedKKFiles,
       totalKKFiles: arg[1].totalKKFiles
     })
     changeLang(arg[1].lang, false, arg[1])
@@ -696,9 +714,9 @@ const onMessage = (arg) => {
       nanobar.go(100)
     }
     showErr(i18n(arg[1]))
-  } else if (arg[0] === 'offlineCounts') {
-    replaceData.offlineFiles = arg[1].offlineFiles
-    replaceData.offlineKKFiles = arg[1].offlineKKFiles
+  } else if (arg[0] === 'libraryCounts') {
+    replaceData.downloadedFiles = arg[1].downloadedFiles
+    replaceData.downloadedKKFiles = arg[1].downloadedKKFiles
   } else if (arg[0] === 'downloadDoneAll') {
     $('.settings .download').removeAttr('disabled')
     $('.settings #downloadHourly').text(i18n($('.settings #downloadHourly').attr('data-i18n')))
@@ -709,7 +727,7 @@ const onMessage = (arg) => {
     $('#openOnStartup').prop('checked', !!arg[1])
   } else if (arg[0] === 'trayAvailable') {
     trayAvailable = !!arg[1]
-    $('#close').attr('title', i18n(trayAvailable ? 'Minimize to tray' : 'Minimize'))
+    updateCloseTitle()
   } else if (arg[0] === 'setPaused') {
     paused = !!arg[1]
     pause(paused)

@@ -30,7 +30,7 @@ const settings = {
 // Settings the player window may read and write, with their stored shape.
 // Anything else (download metadata, internal state) stays in the main process.
 const PLAYER_KEYS = [
-  'soundVol', 'rainVol', 'grandFather', 'game', 'lang', 'tuneEnabled', 'preferNoDownload',
+  'soundVol', 'rainVol', 'grandFather', 'game', 'lang', 'tuneEnabled', 'closeToBackground',
   'tune', 'paused', 'gameRain', 'peacefulRain', 'kkEnabled', 'kkSaturday', 'openOnStartup',
   'latestVersion', 'musicSource'
 ]

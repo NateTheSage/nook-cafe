@@ -136,7 +136,7 @@ button#credits {
     font-size: 10px;
 }
 
-button#clearSettings {
+button#clearSettings, button#quitApp {
     margin-top: 10px;
     font-weight: bold;
     border: none;
@@ -150,7 +150,7 @@ button#clearSettings {
     font-family: OpenSans;
 }
 
-span.offlineCount {
+span.libraryCount {
     font-size: 12px;
     display: block;
     text-align: center;
@@ -168,7 +168,7 @@ span.offlineCount {
     padding-left: 15px;
 }
 
-p.offline {
+p.library {
     margin-top: 25px;
 }
 
@@ -967,4 +967,12 @@ radial-gradient(ellipse at 21px 23px, #ff72d2 0%, #ff72d2 10%, transparent 11%);
     opacity: 0.75;
     vertical-align: super;
     line-height: 0;
+}
+
+button#quitApp {
+    color: rgba(255, 255, 255, 0.75);
+}
+
+button#clearSettings:focus-visible, button#quitApp:focus-visible {
+    outline: 1px dashed currentColor;
 }

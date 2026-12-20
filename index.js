@@ -81,13 +81,22 @@ const hideToTray = () => {
   tray.update({ windowVisible: false })
 }
 
-// The window's "minimize" button: tuck into the tray when one is visible,
-// otherwise minimize normally so the window can always be found again.
-const minimizeWindow = async () => {
+const minimizeWindow = () => {
+  if (win.isMinimized()) return
+  win.minimize()
+}
+
+// Unless the user turned it off, closing the window keeps the music playing:
+// in the tray when one is visible, otherwise minimized to the taskbar, so the
+// window can always be found again. Quit from the tray menu or Settings.
+const keepsPlayingOnClose = () => settings.get('closeToBackground').enabled !== false
+
+const closeWindow = async () => {
+  if (!keepsPlayingOnClose()) return quit()
   const hasTray = await tray.refresh()
   toWindow(['trayAvailable', hasTray]) // keep the button's tooltip accurate
   if (hasTray) hideToTray()
-  else win.minimize()
+  else minimizeWindow()
 }
 
 const toggleWindow = () => {
@@ -162,8 +171,13 @@ const createWindows = (startHidden) => {
     }
   })
 
-  // Closing the window (button, Alt+F4, Cmd+Q) quits Nook.
-  win.on('close', () => { if (!quitting) quit() })
+  // The window manager's close (Alt+F4, the taskbar's "Close window") acts
+  // like the close button. Quitting (tray menu, Cmd+Q, logout) still closes.
+  win.on('close', (event) => {
+    if (quitting) return
+    event.preventDefault()
+    closeWindow()
+  })
   win.on('show', () => tray && tray.update({ windowVisible: true }))
   win.on('hide', () => tray && tray.update({ windowVisible: false }))
 
@@ -210,7 +224,8 @@ const registerUiIpc = () => {
   })
 
   ipcMain.on('min', (event) => { if (fromWindow(event, 'ui')) minimizeWindow() })
-  ipcMain.on('close', (event) => { if (fromWindow(event, 'ui')) quit() })
+  ipcMain.on('close', (event) => { if (fromWindow(event, 'ui')) closeWindow() })
+  ipcMain.on('quit', (event) => { if (fromWindow(event, 'ui')) quit() })
   ipcMain.on('openProject', (event) => {
     if (fromWindow(event, 'ui') && /^https:\/\//.test(PROJECT_URL)) shell.openExternal(PROJECT_URL)
   })
@@ -229,22 +244,37 @@ const registerUiIpc = () => {
     toWindow(['downloadDoneAll'])
   })
 
+  // Reset everything, then download the default game's music and the rain
+  // again straight away. Done in place: relaunching does not work reliably
+  // from an AppImage or the Flatpak.
+  let resetting = false
   ipcMain.on('clearSettings', async (event) => {
-    if (!fromWindow(event, 'ui')) return
-    toWindow(['bar', 1])
-    await settings.clear()
-    toWindow(['bar', 50])
-    await fs.promises.rm(path.join(userSettingsPath, 'sound'), { recursive: true, force: true })
-    toWindow(['bar', 100])
-    app.relaunch()
-    quit()
+    if (!fromWindow(event, 'ui') || resetting) return
+    resetting = true
+    try {
+      await library.cancelAll()
+      await settings.clear()
+      // Not a new install: don't show the changelog again.
+      await settings.set('latestVersion', { version: app.getVersion() })
+      // The setting is now "off"; make the login entry match.
+      await autostart.setOpenOnStartup(false)
+      await library.clearFiles()
+      lastConfigs = null
+      // Restart both pages from the default settings.
+      win.webContents.reload()
+      playerWin.webContents.reload()
+      const result = await library.redownload((n) => toWindow(['bar', n]))
+      if (result === 'failed') toWindow(['error', 'failedToDownload'])
+    } finally {
+      resetting = false
+    }
   })
 }
 
 // ---- IPC: player ------------------------------------------------------------
 
 // Settings changes that affect what should be kept offline.
-const SYNC_TRIGGERS = new Set(['game', 'musicSource', 'preferNoDownload'])
+const SYNC_TRIGGERS = new Set(['game', 'musicSource'])
 
 const registerPlayerIpc = () => {
   ipcMain.handle('player:init', (event) => {
@@ -335,7 +365,7 @@ if (!app.requestSingleInstanceLock()) {
       onLog: log,
       onCountsChanged: () => {
         clearTimeout(countsTimer)
-        countsTimer = setTimeout(() => toWindow(['offlineCounts', library.counts()]), 300)
+        countsTimer = setTimeout(() => toWindow(['libraryCounts', library.counts()]), 300)
       }
     })
 
@@ -361,4 +391,11 @@ if (!app.requestSingleInstanceLock()) {
     quitting = true
     if (tray) tray.destroy()
   })
+
+  // Never hold up a logout or shutdown by hiding the window instead.
+  app.on('session-end', () => { quitting = true }) // Windows
+  app.whenReady().then(() => powerMonitor.on('shutdown', () => { quitting = true })) // Linux, macOS
+
+  // macOS: clicking the Dock icon brings the window back.
+  app.on('activate', () => showWindow())
 }

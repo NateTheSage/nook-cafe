@@ -36,7 +36,7 @@ let peacefulRain
 let kkEnabled
 let kkSaturday
 let openOnStartup
-let preferNoDownload
+let closeToBackground
 let latestVersion
 let currentVersion
 
@@ -334,9 +334,9 @@ const handleIpc = async (event, arg) => {
   } else if (command === 'tuneEnabled') {
     tuneEnabled = arg[0]
     setSetting('tuneEnabled', { tuneEnabled: arg[0] })
-  } else if (command === 'preferNoDownload') {
-    preferNoDownload = arg[0]
-    setSetting('preferNoDownload', { preferNoDownload: arg[0] })
+  } else if (command === 'closeToBackground') {
+    closeToBackground = !!arg[0]
+    setSetting('closeToBackground', { enabled: closeToBackground })
   } else if (command === 'tune') {
     tune = arg[0]
     setSetting('tune', { tune })
@@ -416,7 +416,7 @@ const doMain = async () => {
   game = getStored('game').game
   lang = getStored('lang').lang
   tuneEnabled = getStored('tuneEnabled').tuneEnabled
-  preferNoDownload = getStored('preferNoDownload').preferNoDownload
+  closeToBackground = getStored('closeToBackground').enabled
   tune = getStored('tune').tune
   paused = getStored('paused').paused
   gameRain = getStored('gameRain').enabled
@@ -442,7 +442,7 @@ const doMain = async () => {
   if (game === undefined) game = 'new-leaf'
   if (lang === undefined) lang = 'en'
   if (tuneEnabled === undefined) tuneEnabled = true
-  if (preferNoDownload === undefined) preferNoDownload = false
+  if (closeToBackground === undefined) closeToBackground = true
   if (gameRain === undefined) gameRain = false
   if (peacefulRain === undefined) peacefulRain = false
   if (kkEnabled === undefined) kkEnabled = kkSongs
@@ -469,7 +469,7 @@ const doMain = async () => {
     ]
   }
 
-  nook.send('toWindow', ['configs', { soundVol: soundVol * 100, rainVol: rainVol * 100, grandFather, game, lang, ...counts, tune, tuneEnabled, preferNoDownload, paused, gameRain, peacefulRain, kkEnabled, kkSaturday, openOnStartup, showChangelog, musicSource }])
+  nook.send('toWindow', ['configs', { soundVol: soundVol * 100, rainVol: rainVol * 100, grandFather, game, lang, ...counts, tune, tuneEnabled, closeToBackground, paused, gameRain, peacefulRain, kkEnabled, kkSaturday, openOnStartup, showChangelog, musicSource }])
   sendState()
 
   // Wad fetches its source by URL; hand it the bundled chime as a blob.

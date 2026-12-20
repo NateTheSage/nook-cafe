@@ -5,7 +5,7 @@
 
 const { contextBridge, ipcRenderer } = require('electron')
 
-const SEND = new Set(['toPlayer', 'min', 'close', 'openProject', 'clearSettings', 'library:download', 'ui:ready'])
+const SEND = new Set(['toPlayer', 'min', 'close', 'quit', 'openProject', 'clearSettings', 'library:download', 'ui:ready'])
 
 contextBridge.exposeInMainWorld('nook', {
   init: () => ipcRenderer.invoke('ui:init'),

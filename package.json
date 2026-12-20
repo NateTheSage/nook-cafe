@@ -16,7 +16,8 @@
     "dist:mac": "electron-builder --mac",
     "dist:linux": "electron-builder --linux",
     "dist:unix": "sh packaging/unix/build-app-tarball.sh",
-    "dist:snap": "electron-builder --linux snap"
+    "dist:snap": "electron-builder --linux snap",
+    "mirror-audio": "node scripts/mirror-audio.js"
   },
   "author": "mn6",
   "contributors": [
@@ -41,13 +42,16 @@
       "index.js",
       "src/**",
       "app/**",
-      "icons/**",
+      "icons/*.png",
       "package.json"
     ],
     "extraResources": [
       {
         "from": "icons",
-        "to": "icons"
+        "to": "icons",
+        "filter": [
+          "*.png"
+        ]
       }
     ],
     "electronFuses": {
@@ -88,7 +92,7 @@
       "sign": false
     },
     "win": {
-      "icon": "icons/nook.png",
+      "icon": "icons/nook.ico",
       "artifactName": "nook-desktop-v2-${version}-win-${arch}.${ext}",
       "target": [
         {
