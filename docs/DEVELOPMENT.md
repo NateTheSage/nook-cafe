@@ -27,7 +27,7 @@ npm run dist:unix    # platform-neutral app + launcher for BSD / system Electron
 | Debian, Ubuntu, Mint | `.deb` | |
 | Fedora, RHEL, openSUSE | `.rpm` | Built without `.build-id` links so it can sit beside other Electron apps. |
 | Arch, Manjaro | `.pacman`, AUR recipe in `packaging/arch` | |
-| Any Linux | AppImage, `.tar.gz`, snap, Flatpak | Flatpak is built from the Flathub packaging repo. |
+| Any Linux | AppImage, `.tar.gz`, snap, `.flatpak` bundle | The bundle is built from `packaging/flatpak` by CI. |
 | FreeBSD | Port skeleton in `packaging/freebsd` | Runs `nook-cafe-<version>-unix-app.tar.gz` on the `electronNN` port. |
 | Other Unix | `nook-cafe-<version>-unix-app.tar.gz` | Needs a system Electron 30+. OpenBSD and NetBSD don't package Electron yet. |
 
@@ -36,10 +36,14 @@ Electron 45 only ships x64 and arm64, so there are no 32-bit or ARMv7 builds.
 [MAINTAINING.md](../MAINTAINING.md) covers the tests, upgrading Electron and
 releasing.
 
-The Flatpak is built from its Flathub packaging repo (`io.github.NateTheSage.nook-cafe`,
-not yet submitted; the 1.x app was `camp.nook.nookdesktop`);
-after changing dependencies, regenerate its offline sources with
-`./update-lock.sh <path-to-that-repo>`.
+The Flatpak (`io.github.NateTheSage.nook-cafe`; the 1.x app was
+`camp.nook.nookdesktop`) is built by CI from
+`packaging/flatpak/io.github.NateTheSage.nook-cafe.yml`, which also holds the
+desktop entry and metainfo; the steps are at the top of the manifest. CI
+generates the offline npm sources from `package-lock.json` on every build.
+The Flathub packaging repo (not yet submitted) builds from a release tag
+with its own manifest and committed sources; regenerate those after changing
+dependencies with `./update-lock.sh <path-to-that-repo>`.
 
 ## How it fits together
 

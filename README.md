@@ -79,27 +79,36 @@ from earlier Nook versions carry over. See [Credits](#credits).
 
 ## Installing
 
-Nook Café 2.0 hasn't had a release yet. Until then, the packages built by
-[CI](https://github.com/NateTheSage/nook-cafe/actions/workflows/build.yml)
-(on pull requests, version tags and manual runs) can be downloaded from each
-run's *Artifacts*.
+Download Nook Café from the
+[latest release](https://github.com/NateTheSage/nook-cafe/releases/latest).
+It tells you when a newer version is out.
 
-The Windows and macOS builds are not signed yet, so the first launch needs
-one extra step:
+| System | Download |
+| --- | --- |
+| Windows | `win-setup.exe` (installer), `win-portable.exe`, or a `win-x64` / `win-arm64` zip |
+| macOS | `mac-universal.dmg` (Intel and Apple silicon) |
+| Linux | `.AppImage`, `.deb`, `.rpm`, `.pacman`, `.flatpak`, `.snap` or `.tar.gz`, for x86_64 or arm64 |
+| FreeBSD and other Unix | `unix-app.tar.gz`, which runs on your system's Electron |
+
+`SHA256SUMS` lists every file's checksum.
+
+The Windows and macOS builds aren't signed yet, so the first launch needs one
+extra step:
 
 - **Windows:** if SmartScreen says "Windows protected your PC", choose
   *More info*, then *Run anyway*.
 - **macOS:** open the app once, then go to *System Settings → Privacy &
   Security* and choose *Open Anyway*. If macOS says the app "is damaged",
-  remove the download quarantine with
-  `xattr -dr com.apple.quarantine "/Applications/Nook Café.app"`.
-- **AppImage:** make it executable (`chmod +x nook-cafe-*.AppImage`), then run it.
-- **Snap:** until Nook Café is on the Snap Store, install the downloaded file
-  with `sudo snap install --dangerous nook-cafe*.snap`.
+  run `xattr -dr com.apple.quarantine "/Applications/Nook Café.app"`.
 
-The Flatpak (`io.github.NateTheSage.nook-cafe`) is not on Flathub yet. It is a new app:
-the 1.x Flatpak was `camp.nook.nookdesktop`, and its settings don't move over
-to the new one.
+On Linux:
+
+- **AppImage:** make it executable (`chmod +x nook-cafe-*.AppImage`), then run it.
+- **Flatpak** (attached from 2.0.2 on): `flatpak install --user nook-cafe-*.flatpak`
+  (it fetches its runtime from Flathub). Nook Café isn't on Flathub yet. Settings from the
+  1.x Flatpak (`camp.nook.nookdesktop`) don't carry over to the new app ID.
+- **Snap:** it isn't on the Snap Store yet, so install the file with
+  `sudo snap install --dangerous nook-cafe*.snap`.
 
 ## Tray on GNOME
 

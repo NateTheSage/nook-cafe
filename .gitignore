@@ -3,3 +3,7 @@ dist
 .env
 .flatpak-builder
 .DS_Store
+packaging/flatpak/generated-sources.json
+*.flatpak
+/flatpak-build
+/flatpak-repo

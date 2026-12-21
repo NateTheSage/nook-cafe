@@ -138,11 +138,55 @@ jobs:
           path: dist/*.snap
           if-no-files-found: error
 
+  # Flatpak bundles (.flatpak) from packaging/flatpak, on x86_64 and arm64
+  # runners. Installed from a file, they check GitHub for updates.
+  flatpak:
+    needs: test
+    if: github.event_name != 'push' || startsWith(github.ref, 'refs/tags/')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            arch: x86_64
+          - os: ubuntu-24.04-arm
+            arch: aarch64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Install flatpak-builder
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder pipx
+          # Ubuntu 24.04 blocks the user namespaces the build sandbox uses.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          # flatpak-node-generator, from a fixed commit of flatpak-builder-tools.
+          pipx install "git+https://github.com/flatpak/flatpak-builder-tools.git@9d86d336a39b9af38b86f114b6ce5820fe260f91#subdirectory=node"
+      - name: Offline npm sources
+        run: flatpak-node-generator npm package-lock.json -o packaging/flatpak/generated-sources.json
+      - name: Build
+        run: >-
+          flatpak-builder --user --install-deps-from=flathub --disable-rofiles-fuse
+          --force-clean --repo=flatpak-repo flatpak-build
+          packaging/flatpak/io.github.NateTheSage.nook-cafe.yml
+      - name: Bundle
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          mkdir -p dist
+          flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
+            flatpak-repo "dist/nook-cafe-$version-linux-${{ matrix.arch }}.flatpak" io.github.NateTheSage.nook-cafe
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: nook-cafe-flatpak-${{ matrix.arch }}
+          path: dist/*.flatpak
+          if-no-files-found: error
+
   # A version tag (v2.0.0), or the Release button, becomes a draft GitHub
   # release with every package and a SHA256SUMS file. Check it over, then
   # publish it on GitHub.
   release:
-    needs: [build, snap]
+    needs: [build, snap, flatpak]
     if: startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.release_tag, 'v')
     runs-on: ubuntu-latest
     permissions:

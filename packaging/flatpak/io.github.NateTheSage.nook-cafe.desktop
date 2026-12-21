@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Nook Café
+Comment=Hourly game music on the hour, with rain and town tunes
+Exec=run.sh
+Type=Application
+Icon=io.github.NateTheSage.nook-cafe
+Categories=Audio;Music;Player;AudioVideo;
+Keywords=nook;music;rain;hourly;animal crossing;

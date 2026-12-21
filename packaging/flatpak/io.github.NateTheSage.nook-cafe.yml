@@ -1,0 +1,86 @@
+# Builds Nook Café as a Flatpak from this checkout. CI uses it for the
+# .flatpak bundles attached to each GitHub release (.github/workflows/build.yml):
+#
+#   flatpak-node-generator npm package-lock.json -o packaging/flatpak/generated-sources.json
+#   flatpak-builder --user --install-deps-from=flathub --repo=flatpak-repo \
+#     flatpak-build packaging/flatpak/io.github.NateTheSage.nook-cafe.yml
+#
+# The Flathub build has its own manifest in the Flathub packaging repo; it
+# builds from a release tag and installs the same desktop entry and metainfo
+# from this folder.
+
+app-id: io.github.NateTheSage.nook-cafe
+
+runtime: org.freedesktop.Platform
+runtime-version: '25.08'
+sdk: org.freedesktop.Sdk
+base: org.electronjs.Electron2.BaseApp
+base-version: '25.08'
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.node22
+
+command: run.sh
+separate-locales: false
+
+finish-args:
+  # Wayland, with X11 (+ XShm) as a fallback
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  # Downloads music
+  - --share=network
+  # Audio access
+  - --socket=pulseaudio
+  # Tray icon (StatusNotifierItem / AppIndicator). Electron registers
+  # org.kde.StatusNotifierItem-<pid>-<n>; inside the sandbox the app is pid 2.
+  - --talk-name=org.kde.StatusNotifierWatcher
+  - --own-name=org.kde.StatusNotifierItem-2-1
+  # A bundle installed from a file is never updated by a store, so it checks
+  # GitHub for new versions (src/main/updates.js). Not set on Flathub.
+  - --env=NOOK_FLATPAK_BUNDLE=1
+
+build-options:
+  append-path: /usr/lib/sdk/node22/bin
+
+modules:
+
+  - name: nook-cafe
+    buildsystem: simple
+    subdir: main
+    build-options:
+      env:
+        XDG_CACHE_HOME: /run/build/nook-cafe/flatpak-node/cache
+        npm_config_cache: /run/build/nook-cafe/flatpak-node/npm-cache
+        npm_config_offline: 'true'
+
+    build-commands:
+      - npm install --offline
+      - |
+        . ../flatpak-node/electron-builder-arch-args.sh
+        npm run dist -- $ELECTRON_BUILDER_ARCH_ARGS --linux --dir
+      - cp -a dist/linux*unpacked /app/main
+      - install -Dm644 icons/nook.png /app/share/icons/hicolor/512x512/apps/io.github.NateTheSage.nook-cafe.png
+      - install -Dm644 packaging/flatpak/io.github.NateTheSage.nook-cafe.desktop -t /app/share/applications/
+      - install -Dm644 packaging/flatpak/io.github.NateTheSage.nook-cafe.metainfo.xml -t /app/share/metainfo/
+      - install -Dm755 -t /app/bin/ ../run.sh
+
+    sources:
+      - type: dir
+        path: ../..
+        dest: main
+        skip:
+          - .git
+          - .flatpak-builder
+          - node_modules
+          - dist
+          - flatpak-build
+          - flatpak-repo
+
+      # Generated from package-lock.json (see above); not kept in the repo.
+      - generated-sources.json
+
+      - type: script
+        dest-filename: run.sh
+        commands:
+          - export CHROME_DESKTOP=io.github.NateTheSage.nook-cafe.desktop
+          - zypak-wrapper.sh /app/main/nook-cafe --ozone-platform-hint=auto "$@"

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.NateTheSage.nook-cafe</id>
+  <name>Nook Café</name>
+  <developer id="io.github.natethesage">
+    <name>Nook Café contributors</name>
+  </developer>
+  <project_license>ISC</project_license>
+  <metadata_license>CC0-1.0</metadata_license>
+  <summary>Plays Animal Crossing hourly themes on the hour</summary>
+  <description>
+    <p>Nook Café is a refreshed continuation of Nook Desktop by mn6. It plays the hourly music from the Animal Crossing games on the hour, with rain and town tunes, in a new look called The Perch; the classic Nook Desktop look is one click away in settings. It has a tray icon, keeps the music on your computer for offline use, and offers a second music source.</p>
+
+    <p>Nook Café is a fan project and is not affiliated with Nintendo.</p>
+
+    <p>Nook used to be a browser extension, however with the changes bought in Chrome Manifest v3, it was decided that the browser extension was too difficult to maintain, and Nook was repurposed into a desktop app.</p>
+
+    <p>Features over the browser version include:</p>
+    <ul>
+      <li>New slick interface</li>
+      <li>New rain sounds (in-game, no-thunder)</li>
+      <li>Town tunes (and customization)</li>
+      <li>Multilingual support (English, Spanish, French, German, Italian and Chinese)</li>
+      <li>Offline mode</li>
+      <li>Population growing snowy and cherry blossom themes</li>
+      <li>New horizons rainy and snowy themes</li>
+      <li>Pocket camp themes</li>
+      <li>Random mode</li>
+      <li>All K.K. Slider songs</li>
+    </ul>
+  </description>
+  <url type="homepage">https://github.com/NateTheSage/nook-cafe</url>
+  <url type="bugtracker">https://github.com/NateTheSage/nook-cafe/issues</url>
+  <url type="vcs-browser">https://github.com/NateTheSage/nook-cafe</url>
+  <launchable type="desktop-id">io.github.NateTheSage.nook-cafe.desktop</launchable>
+  <screenshots>
+    <screenshot type="default">
+      <!-- TODO: replace with screenshots of The Perch look, hosted by this project. -->
+      <caption>The main window and settings</caption>
+      <image>https://github-production-user-asset-6210df.s3.amazonaws.com/48618519/240965032-dff9d5b9-a99d-421d-b5fe-eba5a5a7686d.png</image>
+    </screenshot>
+  </screenshots>
+  <releases>
+
+    <release version="2.0.1" date="2026-12-21">
+      <description>
+        <ul>
+          <li>The first Nook Café release with downloads; the app is otherwise the same as 2.0.0</li>
+          <li>A button to download just the rain sounds, with its own count in the music library</li>
+          <li>Downloaded copies tell you when a new version is out, with a link to its download page; Flathub installs are updated by Flathub instead</li>
+        </ul>
+      </description>
+    </release>
+    <release version="2.0.0" date="2026-12-21">
+      <description>
+        <ul>
+          <li>Now called Nook Café, with a new look, The Perch, and a matching icon; the classic Nook Desktop look can be picked in settings</li>
+          <li>Replaces camp.nook.nookdesktop</li>
+          <li>Updated to a current Electron release, with native Wayland support</li>
+          <li>Tray icon via AppIndicator/StatusNotifierItem, with play/pause and show/hide</li>
+          <li>Closing the window keeps the music playing, in the tray or minimized to the taskbar (can be turned off)</li>
+          <li>Open on startup now works through the Background portal</li>
+          <li>Music is always kept on your computer: rain and the selected game download automatically, and on first run you can choose to download all of it at once</li>
+          <li>Reset settings now downloads the music again straight away</li>
+          <li>Optional AC Music Extension music source with seamless loops</li>
+          <li>Security hardening of the app windows</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.0.10-f1" date="2023-06-10">
+      <description>
+        <p>- Fixed New Leaf 9am and 5pm loops</p>
+        <p>- Added Population Growing - Rainy Day, will always play the same tune</p>
+        <p>- Added label when minimized to tray to view the current tune's game and name</p>
+        <p>- Fixed total download file count</p>
+        <p>- Added Italian translations (thanks albanobattistella!)</p>
+        <p>- Minor bug fixes</p>
+      </description>
+    </release>
+
+    <release version="1.0.9-f2" date="2023-06-05">
+      <description>
+        <p>- When running on the Gnome desktop environment, the minimize to tray button is no longer visible</p>
+      </description>
+    </release>
+
+    <release version="1.0.9-f1" date="2023-05-25"/>
+
+  </releases>
+  <keywords>
+    <keyword>nook</keyword>
+    <keyword>cafe</keyword>
+    <keyword>animal crossing</keyword>
+    <keyword>music</keyword>
+  </keywords>
+  <content_rating type="oars-1.0" />
+</component>

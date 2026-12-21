@@ -5,9 +5,10 @@
 // is downloaded or installed; the notice opens the release page in the
 // browser. Sends nothing about the user beyond the request itself.
 //
-// Flatpak and Snap Store builds are updated by their stores and don't check.
-// A snap installed from a downloaded file (revision "x1", "x2"...) never
-// updates itself, so it does.
+// Flathub and Snap Store builds are updated by their stores and don't check.
+// A snap installed from a downloaded file (revision "x1", "x2"...) or the
+// .flatpak bundle from a GitHub release (NOOK_FLATPAK_BUNDLE, set by
+// packaging/flatpak) never updates itself, so it does.
 
 const CHECK_EVERY_MS = 24 * 60 * 60 * 1000
 const WAKE_EVERY_MS = 60 * 60 * 1000 // look whether a check is due this often
@@ -34,7 +35,8 @@ const isNewer = (a, b) => {
 
 // Is this a build that a store updates for the user?
 const updatedByStore = (env = process.env) =>
-  !!env.FLATPAK_ID || (!!env.SNAP && !/^x\d+$/.test(env.SNAP_REVISION || ''))
+  (!!env.FLATPAK_ID && env.NOOK_FLATPAK_BUNDLE !== '1') ||
+  (!!env.SNAP && !/^x\d+$/.test(env.SNAP_REVISION || ''))
 
 // https://github.com/<owner>/<repo> -> its latest-release API URL.
 const latestReleaseApi = (projectUrl) => {

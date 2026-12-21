@@ -9,7 +9,7 @@
 | Mondays | Dependency update PRs | Renovate (`renovate.json`) |
 | Mondays | Is our Electron still supported? | CI (`electron-support.yml`), or `npm run check:electron` |
 | About every 2 months | Upgrade Electron by one major | The checklist below |
-| Each August | New Flatpak runtime branch (e.g. 25.08 → 26.08) | Flathub packaging repo |
+| Each August | New Flatpak runtime branch (e.g. 25.08 → 26.08) | `packaging/flatpak` and the Flathub packaging repo |
 
 Electron supports only its **three newest major versions**, and a new major
 ships about every 8 weeks, so each one gets security fixes for roughly six
@@ -44,7 +44,8 @@ whichever host is the main repository (with a push mirror, only the main one).
    [flatpak-node-generator](https://github.com/flatpak/flatpak-builder-tools)).
    Then point the manifest's source at the new commit, build with
    `./install.sh <path>` and start it once. If the Electron BaseApp has a newer
-   branch, move `base-version` and `runtime-version` together.
+   branch, move `base-version` and `runtime-version` together, in
+   `packaging/flatpak` too (CI builds the release bundles from it).
 6. **FreeBSD port:** set `ELECTRON_VER` in
    `packaging/freebsd/audio/nook-cafe/Makefile` to the newest
    `devel/electronNN` in the ports tree. The Unix launcher
@@ -62,7 +63,7 @@ whichever host is the main repository (with a push mirror, only the main one).
 
 1. Bump `version` in `package.json` (and `npm install --package-lock-only`).
 2. Add the release to `app/release-log.json` (shown in the app) and to the
-   `<releases>` in the Flathub repo's `io.github.NateTheSage.nook-cafe.metainfo.xml`.
+   `<releases>` in `packaging/flatpak/io.github.NateTheSage.nook-cafe.metainfo.xml`.
 3. Commit and push to `main`. Then, on GitHub, open **Actions → Release →
    Run workflow**, enter the version and run it. It builds and tests every
    package, and only if all of them succeed does it tag the commit `vX.Y.Z`
