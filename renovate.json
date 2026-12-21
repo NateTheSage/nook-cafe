@@ -21,6 +21,12 @@
     {
       "matchManagers": ["github-actions"],
       "groupName": "GitHub Actions"
+    },
+    {
+      "description": "Keep @electron/fuses on the major electron-builder uses (see MAINTAINING.md)",
+      "matchPackageNames": ["@electron/fuses"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
     }
   ]
 }

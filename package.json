@@ -8,8 +8,8 @@
   "desktopName": "nook-cafe.desktop",
   "scripts": {
     "start": "electron .",
-    "lint": "standard",
-    "lint:fix": "standard --fix",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "node --test 'test/unit/*.test.js'",
     "test:e2e": "sh test/run-e2e.sh",
@@ -35,8 +35,9 @@
     "@electron/fuses": "1.8.0",
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
-    "playwright-core": "^1.66.1",
-    "standard": "^17.1.2"
+    "eslint": "^10.17.0",
+    "neostandard": "^0.14.2",
+    "playwright-core": "^1.66.1"
   },
   "build": {
     "appId": "io.github.NateTheSage.nook-cafe",
@@ -218,12 +219,9 @@
       }
     }
   },
-  "standard": {
-    "ignore": [
-      "app/main/js/*.min.js"
-    ],
-    "globals": [
-      "nook"
-    ]
+  "overrides": {
+    "minimatch@>=7.0.0 <11.0.8": "^11.0.20",
+    "tar@<8.0.2": "^8.1.12",
+    "semver@>=7.0.0 <7.8.6": "^7.8.6"
   }
 }

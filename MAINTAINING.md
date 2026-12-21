@@ -94,6 +94,17 @@ whichever host is the main repository (with a push mirror, only the main one).
   tag in `app/main/index.html`, and run the tests. The UI is small enough to
   drop jQuery eventually.
 
+- **Build tool overrides.** electron-builder 26 depends on versions of
+  `tar`, `minimatch` and `semver` with known advisories, and only
+  electron-builder 27 (still in alpha) moves past them. `overrides` in
+  `package.json` replaces just those vulnerable ranges with the versions 27
+  uses, which keep the same API. When upgrading to electron-builder 27, delete
+  the `overrides` block, reinstall, and check that `npm audit` stays clean.
+  None of these packages ship inside the app.
+- **`@electron/fuses`** stays on the same 1.x version electron-builder uses,
+  so `test/check-fuses.js` reads the fuses with the code that wrote them.
+  Move it to 2.x together with electron-builder 27.
+
 ## Tests
 
 - `npm run test:unit`: sources and the download library, against a local
