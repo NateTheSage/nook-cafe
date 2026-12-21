@@ -12,7 +12,7 @@ CATEGORIES=	audio
 MASTER_SITES=	https://github.com/NateTheSage/nook-cafe/releases/download/v${DISTVERSION}/
 DISTNAME=	nook-cafe-${DISTVERSION}-unix-app
 
-MAINTAINER=	maintainer@example.invalid
+MAINTAINER=	42617513+NateTheSage@users.noreply.github.com
 COMMENT=	Plays Animal Crossing hourly music on the hour
 WWW=		https://github.com/NateTheSage/nook-cafe
 

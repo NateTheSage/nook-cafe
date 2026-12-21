@@ -131,7 +131,7 @@
     "linux": {
       "icon": "icons/nook.png",
       "executableName": "nook-cafe",
-      "maintainer": "Nook Café contributors <maintainer@example.invalid>",
+      "maintainer": "Nook Café contributors <42617513+NateTheSage@users.noreply.github.com>",
       "vendor": "Nook Café contributors",
       "synopsis": "Animal Crossing hourly music on the hour",
       "description": "Plays Animal Crossing hourly music on the hour, with rain sounds, town tunes and K.K. Slider.",

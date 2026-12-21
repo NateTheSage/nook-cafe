@@ -1,7 +1,7 @@
 # Skeleton AUR package (nook-cafe-bin) built from the release tarballs.
 # Before publishing: set the maintainer and source URL, then run
 # `updpkgsums` and `makepkg --printsrcinfo > .SRCINFO`.
-# Maintainer: Nook Café contributors <maintainer@example.invalid>
+# Maintainer: Nook Café contributors <42617513+NateTheSage@users.noreply.github.com>
 
 pkgname=nook-cafe-bin
 _pkgname=nook-cafe

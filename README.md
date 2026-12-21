@@ -124,10 +124,6 @@ Electron 45 only ships x64 and arm64, so there are no 32-bit or ARMv7 builds.
 [MAINTAINING.md](MAINTAINING.md) covers the tests, upgrading Electron and
 releasing.
 
-Before publishing, replace the placeholder maintainer address
-(`maintainer@example.invalid`) in `package.json`, `packaging/arch/PKGBUILD`
-and the FreeBSD Makefile.
-
 The Flatpak is built from its Flathub packaging repo (`cafe.nook.NookCafe`,
 not yet submitted; the 1.x app was `camp.nook.nookdesktop`);
 after changing dependencies, regenerate its offline sources with
