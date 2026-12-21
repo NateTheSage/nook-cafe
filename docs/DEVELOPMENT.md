@@ -1,0 +1,100 @@
+# Developing Nook Café
+
+How to build and test Nook Café, how it fits together, and where its music
+comes from. For upgrading Electron and making a release, see
+[MAINTAINING.md](../MAINTAINING.md).
+
+## Building and testing
+
+Requires Node.js 22 or newer.
+
+```sh
+npm install
+npm start            # run from source
+npm run lint
+npm test             # unit + end-to-end tests (offline; see MAINTAINING.md)
+npm run dist:linux   # AppImage, deb, rpm, pacman, tar.gz (x64 + arm64)
+npm run dist:snap    # snap (core24); needs snapcraft and LXD
+npm run dist:win     # one installer for x64 + arm64, portable exe, zips
+npm run dist:mac     # universal (Intel + Apple Silicon) dmg and zip; run on macOS
+npm run dist:unix    # platform-neutral app + launcher for BSD / system Electron
+```
+
+| Platform | Packages | Notes |
+| --- | --- | --- |
+| Windows | NSIS installer (x64 + arm64 in one), portable exe, zip | Unsigned. Build on Windows (or Linux with a working Wine). |
+| macOS | Universal dmg and zip | Unsigned; build on macOS. |
+| Debian, Ubuntu, Mint | `.deb` | |
+| Fedora, RHEL, openSUSE | `.rpm` | Built without `.build-id` links so it can sit beside other Electron apps. |
+| Arch, Manjaro | `.pacman`, AUR recipe in `packaging/arch` | |
+| Any Linux | AppImage, `.tar.gz`, snap, Flatpak | Flatpak is built from the Flathub packaging repo. |
+| FreeBSD | Port skeleton in `packaging/freebsd` | Runs `nook-cafe-<version>-unix-app.tar.gz` on the `electronNN` port. |
+| Other Unix | `nook-cafe-<version>-unix-app.tar.gz` | Needs a system Electron 30+. OpenBSD and NetBSD don't package Electron yet. |
+
+Electron 45 only ships x64 and arm64, so there are no 32-bit or ARMv7 builds.
+`.github/workflows/build.yml` builds everything on each platform's own runner.
+[MAINTAINING.md](../MAINTAINING.md) covers the tests, upgrading Electron and
+releasing.
+
+The Flatpak is built from its Flathub packaging repo (`io.github.NateTheSage.nook-cafe`,
+not yet submitted; the 1.x app was `camp.nook.nookdesktop`);
+after changing dependencies, regenerate its offline sources with
+`./update-lock.sh <path-to-that-repo>`.
+
+## How it fits together
+
+- `index.js` – main process: windows, tray, IPC, startup.
+- `src/main/library.js` – downloads, the local music cache and background sync.
+- `src/main/settings.js` – settings, one small JSON file per key, written atomically.
+- `src/main/sources.js` – music sources and what each one provides.
+- `src/main/tray.js` – tray icon (StatusNotifierItem/AppIndicator on Linux).
+- `src/main/autostart.js` – open on startup (login items, XDG autostart, Flatpak portal).
+- `src/preload/` – the only bridge between the windows and the rest of the app.
+  Both windows run sandboxed with context isolation and no Node.js access.
+- `src/main/app-protocol.js` – serves the pages from `nook://app/`, read-only
+  and limited to the `app/` folder.
+- `app/main` – the window you see (both looks are in `app/main/css/main.css`);
+  `app/hidden` – the audio player, with the town tune and beeps in `notes.js`.
+
+## Security notes
+
+- Both windows are sandboxed with context isolation and no Node.js access;
+  `src/preload/` is the only bridge, and the main process only accepts
+  messages from Nook's own pages.
+- Packaged builds flip Electron fuses ("electronFuses" in `package.json`): no
+  `ELECTRON_RUN_AS_NODE`, no `NODE_OPTIONS`, no `--inspect`, app code only from
+  the packaged archive (with integrity checks on macOS and Windows), cookie
+  encryption on, and no extra privileges for `file://`
+  (`grantFileProtocolExtraPrivileges` off). The pages load from a private
+  `nook://app/` scheme instead of `file://`; it serves only the files in
+  `app/`, read-only, and nothing else on disk is reachable from the windows.
+- Downloads give up when a transfer stalls (not after a fixed time, so slow
+  connections work), are capped at 64 MB, and must be real Ogg audio.
+- There is no auto-updater, so security fixes reach users through new
+  packages; keep Electron current.
+
+## Music sources
+
+Nook Café does not ship any music. It streams and caches it from:
+
+- **Nook** (mn6's server) – every game, the rain sounds and all K.K. songs.
+- **AC Music Extension** (acmusicext.com) – the four main games, with loop
+  points from the [Animal Crossing Music extension](https://github.com/animal-crossing-music-extension/ac-music-extension)
+  (zlib licence) for seamless looping.
+
+The preferred source is chosen in settings; anything it lacks comes from the
+other. Everything that plays is kept on disk. Rain and the selected game
+download automatically; the rest downloads as it plays, or all at once if you
+accept the first-run offer or press "download all" in settings. Both servers
+are run by volunteers, so the downloader is deliberately gentle (two files at
+a time, never the same file twice).
+
+## Keeping a copy of the music
+
+`npm run mirror-audio -- <folder>` copies every track from mn6's server into
+`<folder>` (`--source acmusicext` copies the other server instead), so the
+collection survives if a server goes away. Re-run it to resume.
+
+The music is Nintendo's copyright. A copy is for your own use, as a backup;
+don't publish or host it unless you have the right to. Please run it rarely:
+both servers are run by volunteers.
