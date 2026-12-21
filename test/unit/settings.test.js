@@ -77,9 +77,14 @@ test('a failed save keeps the previous file intact', async (t) => {
   // Make the folder read-only so the temporary file can't be created.
   if (process.platform === 'win32' || process.getuid() === 0) return t.skip('needs a non-root POSIX user')
   fs.chmodSync(dir, 0o500)
-  t.after(() => fs.chmodSync(dir, 0o700))
-  await assert.rejects(settings.set('game', { game: 'wild-world' }))
-  assert.strictEqual(fs.readFileSync(file, 'utf8'), '{"game":"new-leaf"}')
+  // Restored here rather than in t.after: those hooks run in the order they
+  // were added, so the folder's removal (from freshDir) would come first.
+  try {
+    await assert.rejects(settings.set('game', { game: 'wild-world' }))
+    assert.strictEqual(fs.readFileSync(file, 'utf8'), '{"game":"new-leaf"}')
+  } finally {
+    fs.chmodSync(dir, 0o700)
+  }
 })
 
 test('values that are not JSON are refused', async (t) => {
