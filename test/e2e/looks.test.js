@@ -190,3 +190,27 @@ for (const look of ['cafe', 'classic']) {
     assert.deepStrictEqual(low, {})
   })
 }
+
+// The header buttons sit the same distance after the wordmark's "|" in both
+// looks (the café wordmark is wider, so its buttons move along with it).
+test('the header gap after the wordmark is the same in both looks', async (t) => {
+  const gaps = {}
+  for (const look of ['cafe', 'classic']) {
+    const home = h.makeHome()
+    const { data } = h.paths(home)
+    fs.mkdirSync(data, { recursive: true })
+    fs.writeFileSync(path.join(data, 'look.json'), JSON.stringify({ look }))
+    const run = await withApp(t, { home })
+    await h.goHome(run.ui)
+    gaps[look] = await run.ui.evaluate(() => {
+      const bar = [...document.querySelector('.title').childNodes].find(n => n.nodeType === 3 && n.textContent.includes('|'))
+      const range = document.createRange()
+      const i = bar.textContent.indexOf('|')
+      range.setStart(bar, i)
+      range.setEnd(bar, i + 1)
+      return document.querySelector('#settings').getBoundingClientRect().left - range.getBoundingClientRect().right
+    })
+    await run.app.close()
+  }
+  assert(Math.abs(gaps.cafe - gaps.classic) <= 2, `café ${gaps.cafe.toFixed(1)}px, classic ${gaps.classic.toFixed(1)}px`)
+})

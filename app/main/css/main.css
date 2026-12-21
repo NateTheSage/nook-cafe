@@ -26,7 +26,7 @@
 :root,
 html[data-look="cafe"] {
     --font: Nunito, OpenSans, sans-serif;
-    --title-shift: 26px; /* room for the "café" in the wordmark */
+    --title-shift: 16px; /* room for the "café" in the wordmark, keeping the classic gap */
     --bg: #fff8e8;
     --header-bg: #f1dfbf;
     --header-text: #6b4c32;
