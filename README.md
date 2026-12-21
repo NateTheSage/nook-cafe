@@ -92,13 +92,6 @@ The Flatpak (`io.github.NateTheSage.nook-cafe`) is not on Flathub yet. It is a n
 the 1.x Flatpak was `camp.nook.nookdesktop`, and its settings don't move over
 to the new one.
 
-## Where the music comes from
-
-Nook Café doesn't include any music. It downloads the tracks from two
-community-run servers (mn6's Nook server and the Animal Crossing Music
-extension's), keeps them on your computer, and plays them from there. You
-choose the preferred one under *music source* in settings.
-
 ## Tray on GNOME
 
 Stock GNOME has no tray. Install the "AppIndicator and KStatusNotifierItem
