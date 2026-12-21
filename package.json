@@ -94,7 +94,8 @@
       ]
     },
     "dmg": {
-      "sign": false
+      "sign": false,
+      "backgroundColor": "#fff8e8"
     },
     "win": {
       "icon": "icons/nook.ico",
