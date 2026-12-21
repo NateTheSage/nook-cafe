@@ -7,7 +7,7 @@
         "Tray icon on Linux via AppIndicator/StatusNotifierItem (KDE, Cinnamon, XFCE, Ubuntu GNOME, waybar and more), with play/pause and show/hide",
         "Closing the window keeps the music playing: in the tray when there is one, otherwise minimized to the taskbar (turn this off in settings). Minimize works on every desktop, including GNOME",
         "Opening Nook Café again brings back the existing window",
-        "Nook Café lets you know when a new version is out, in the window and the tray, with a link to its download page. It asks GitHub once a day and downloads nothing; turn it off with \"Check for updates\" in settings. Flatpak and Snap are updated by their stores instead",
+        "Nook Café lets you know when a new version is out, in the window and the tray, with a link to its download page. It asks GitHub once a day and downloads nothing; turn it off with \"Check for updates\" in settings. Flathub and Snap Store installs are updated by their stores instead",
         "Open on startup now works on Linux and in the Flatpak",
         "Music is always kept on your computer: rain and your selected game download automatically, everything else as it plays. On first run you can choose to download all the music at once (about 650 MB), or do it later from settings",
         "Faster, more reliable \"download all\" that resumes and includes rain, a button to download just the rain sounds, and a reset button that downloads the music again straight away",

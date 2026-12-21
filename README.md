@@ -51,8 +51,8 @@ from earlier Nook versions carry over. See [Credits](#credits).
   Flatpak.
 - A note in the window and the tray when a new version is out, linking to its
   download page. Nook Café asks GitHub once a day and installs nothing itself;
-  turn it off with *Check for updates* in settings. The Flatpak and Snap leave
-  updates to their stores.
+  turn it off with *Check for updates* in settings. Flathub and Snap Store
+  installs leave updates to their stores.
 
 **Under the hood**
 - A current Electron, with sandboxed windows and nothing loaded from remote
@@ -96,6 +96,8 @@ one extra step:
   remove the download quarantine with
   `xattr -dr com.apple.quarantine "/Applications/Nook Café.app"`.
 - **AppImage:** make it executable (`chmod +x nook-cafe-*.AppImage`), then run it.
+- **Snap:** until Nook Café is on the Snap Store, install the downloaded file
+  with `sudo snap install --dangerous nook-cafe*.snap`.
 
 The Flatpak (`io.github.NateTheSage.nook-cafe`) is not on Flathub yet. It is a new app:
 the 1.x Flatpak was `camp.nook.nookdesktop`, and its settings don't move over

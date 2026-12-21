@@ -109,9 +109,9 @@ test('the tray menu offers the new version too', async (t) => {
   assert.strictEqual(await h.waitFor(label, { message: 'tray item' }), 'Get Nook Café 9.1.0…')
 })
 
-test('Flatpak and Snap builds never check, and have no setting for it', async (t) => {
+test('Flatpak and Snap Store builds never check, and have no setting for it', async (t) => {
   server.state.release = { tag_name: 'v9.1.0' }
-  const run = await withApp(t, { env: { SNAP: '/snap/nook-cafe/x1' } })
+  const run = await withApp(t, { env: { SNAP: '/snap/nook-cafe/12', SNAP_REVISION: '12' } })
   t.after(() => h.removeHome(run.home))
   await h.sleep(1500)
   assert.strictEqual(server.updateChecks(), 0)

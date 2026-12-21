@@ -61,7 +61,9 @@ test('versions: plain x.y.z with an optional v, compared number by number', () =
 
 test('Flatpak and Snap builds are left to their stores', () => {
   assert.ok(updatedByStore({ FLATPAK_ID: 'io.github.NateTheSage.nook-cafe' }))
-  assert.ok(updatedByStore({ SNAP: '/snap/nook-cafe/1' }))
+  assert.ok(updatedByStore({ SNAP: '/snap/nook-cafe/12', SNAP_REVISION: '12' }))
+  // Installed from a downloaded .snap: nothing updates it.
+  assert.ok(!updatedByStore({ SNAP: '/snap/nook-cafe/x1', SNAP_REVISION: 'x1' }))
   assert.ok(!updatedByStore({}))
 })
 

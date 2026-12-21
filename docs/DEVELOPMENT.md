@@ -77,7 +77,8 @@ after changing dependencies, regenerate its offline sources with
   (no data about the user beyond the request; drafts and pre-releases are
   ignored) and offers a link to the release page, which it builds from the
   version number rather than taking a URL from the response. Flatpak and Snap
-  builds don't check, and users can turn it off in settings.
+  Store builds don't check (a snap installed from a file, revision `x<n>`,
+  does), and users can turn it off in settings.
 - Publishing a GitHub release (not a draft or pre-release) is what makes
   installed copies show the notice, so publish only once its packages are
   attached.
