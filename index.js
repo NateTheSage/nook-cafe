@@ -23,9 +23,8 @@ const sources = require('./src/main/sources')
 
 // The automated tests (test/) serve the music from a local fake server.
 // Never honoured in a packaged build.
-if (!app.isPackaged && process.env.NOOK_TEST_MUSIC_SERVER) {
-  sources.useTestServer(process.env.NOOK_TEST_MUSIC_SERVER)
-}
+const TESTING = !app.isPackaged && !!process.env.NOOK_TEST_MUSIC_SERVER
+if (TESTING) sources.useTestServer(process.env.NOOK_TEST_MUSIC_SERVER)
 
 const PROJECT_URL = pkg.homepage
 const APP_NAME = pkg.productName // "Nook Café"
@@ -257,6 +256,7 @@ const registerUiIpc = () => {
       version: app.getVersion(),
       platform: process.platform,
       look: currentLook(),
+      musicOfferAnswered: !!settings.get('musicOffer').answer,
       trayAvailable: await tray.refresh()
     }
   })
@@ -285,14 +285,28 @@ const registerUiIpc = () => {
     if (fromWindow(event, 'ui') && Array.isArray(args)) toPlayer(args)
   })
 
-  ipcMain.on('library:download', async (event, kind) => {
-    if (!fromWindow(event, 'ui')) return
+  const downloadLibrary = async (kind) => {
     const progress = (n) => toWindow(['bar', n])
-    const result = kind === 'kk'
-      ? await library.syncAllKK(progress)
-      : await library.syncAllHourly(progress)
+    const result = kind === 'all'
+      ? await library.syncAll(progress)
+      : kind === 'kk'
+        ? await library.syncAllKK(progress)
+        : await library.syncAllHourly(progress)
     if (result === 'failed') toWindow(['error', 'failedToDownload'])
     toWindow(['downloadDoneAll'])
+  }
+
+  ipcMain.on('library:download', (event, kind) => {
+    if (fromWindow(event, 'ui')) downloadLibrary(kind)
+  })
+
+  // The first-run offer to download all the music: "all" starts it now,
+  // "later" leaves it to the buttons in settings. Asked once either way.
+  ipcMain.handle('ui:musicOffer', async (event, answer) => {
+    if (!fromWindow(event, 'ui') || !['all', 'later'].includes(answer)) return false
+    await settings.set('musicOffer', { answer })
+    if (answer === 'all') downloadLibrary('all')
+    return true
   })
 
   // Reset everything, then download the default game's music and the rain
@@ -304,9 +318,12 @@ const registerUiIpc = () => {
     resetting = true
     try {
       await library.cancelAll()
+      const musicOffer = settings.get('musicOffer')
       await settings.clear()
-      // Not a new install: don't show the changelog again.
+      // Not a new install: don't show the changelog, or ask about
+      // downloading all the music, again.
       await settings.set('latestVersion', { version: app.getVersion() })
+      if (musicOffer.answer) await settings.set('musicOffer', musicOffer)
       // The setting is now "off"; make the login entry match.
       await autostart.setOpenOnStartup(false)
       await library.clearFiles()
@@ -416,6 +433,8 @@ if (!app.requestSingleInstanceLock()) {
       kkSongs,
       fetch: (url, opts) => net.fetch(url, opts),
       onLog: log,
+      // The local test server needs no pause between downloads.
+      syncSpacingMs: TESTING ? 0 : undefined,
       onCountsChanged: () => {
         clearTimeout(countsTimer)
         countsTimer = setTimeout(() => toWindow(['libraryCounts', library.counts()]), 300)

@@ -18,10 +18,16 @@ const startMusicServer = async () => {
     requests: [], // { method, path }
     offline: false, // drop every connection
     missing: new Set(), // decoded paths answered with 404
+    delayMs: 0, // wait this long before answering each track
     body: FIXTURE
   }
 
   const server = http.createServer((req, res) => {
+    if (state.delayMs) setTimeout(() => answer(req, res), state.delayMs)
+    else answer(req, res)
+  })
+
+  const answer = (req, res) => {
     const urlPath = decodeURIComponent(req.url)
     state.requests.push({ method: req.method, path: urlPath })
     if (state.offline) return req.socket.destroy()
@@ -35,7 +41,7 @@ const startMusicServer = async () => {
       'Last-Modified': LAST_MODIFIED
     })
     res.end(req.method === 'HEAD' ? undefined : state.body)
-  })
+  }
 
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   const url = `http://127.0.0.1:${server.address().port}`

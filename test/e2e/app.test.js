@@ -29,7 +29,7 @@ test('both windows are sandboxed, without Node.js', async () => {
     process: typeof process,
     bridge: Object.keys(window.nook || {}).sort()
   }))
-  assert.deepStrictEqual(await env(run.ui), { require: 'undefined', process: 'undefined', bridge: ['init', 'onMessage', 'send', 'setLook'] })
+  assert.deepStrictEqual(await env(run.ui), { require: 'undefined', process: 'undefined', bridge: ['answerMusicOffer', 'init', 'onMessage', 'send', 'setLook'] })
   assert.deepStrictEqual(await env(run.player), {
     require: 'undefined',
     process: 'undefined',

@@ -1,0 +1,123 @@
+'use strict'
+
+// The first-run offer to download all the music: shown above the changelog
+// on a new install (or the first run of a new version) until answered,
+// opt-in only, and the "download all" buttons in settings stay for later.
+
+const test = require('node:test')
+const assert = require('node:assert')
+const fs = require('fs')
+const path = require('path')
+const { startMusicServer } = require('../helpers/music-server')
+const h = require('../helpers/app')
+
+const ALL_FILES = 3 + 293 + 193 // rain, hourly, K.K.
+
+let server
+test.before(async () => { server = await startMusicServer() })
+test.after(() => server.close())
+test.afterEach(() => { server.state.delayMs = 0 })
+
+const withApp = async (t, opts = {}) => {
+  const run = await h.launch({ server, ...opts })
+  t.after(async () => { await run.app.close().catch(() => {}); h.removeHome(run.home) })
+  return run
+}
+
+const offerShown = (ui) => ui.isVisible('.music-offer')
+const kkFiles = (run) => h.soundFiles(run.sound).filter(f => f.startsWith('kk-')).length
+
+test('a new install offers to download all the music, above the changelog', async (t) => {
+  const run = await withApp(t)
+  assert.strictEqual(await run.ui.isVisible('.changelog.page'), true)
+  assert.strictEqual(await offerShown(run.ui), true)
+  const text = await run.ui.$eval('.music-offer', e => e.textContent)
+  assert.match(text, /about 650 MB/)
+  assert.match(text, /later in settings, under music library/)
+  assert.deepStrictEqual(await run.ui.$$eval('.music-offer button', bs => bs.map(b => b.textContent)), ['download all music', 'not now'])
+  assert.strictEqual(h.readSetting(run.data, 'musicOffer'), null, 'nothing is decided until a button is pressed')
+})
+
+test('"not now" keeps to the usual downloads and is not asked again', async (t) => {
+  const run = await h.launch({ server })
+  t.after(() => h.removeHome(run.home))
+  await run.ui.click('#offerNotNow')
+  await h.waitFor(async () => !(await offerShown(run.ui)), { message: 'offer hidden' })
+  assert.deepStrictEqual(h.readSetting(run.data, 'musicOffer'), { answer: 'later' })
+
+  // Only rain and the selected game come down on their own.
+  await h.waitFor(() => h.soundFiles(run.sound).length === 27, { timeout: 60000, interval: 500, message: 'auto-sync' })
+  await h.sleep(1500)
+  assert.strictEqual(h.soundFiles(run.sound).length, 27)
+  assert.strictEqual(kkFiles(run), 0)
+
+  // The buttons in settings are still there for later.
+  await h.openSettings(run.ui)
+  assert.strictEqual(await run.ui.isEnabled('#downloadHourly'), true)
+  assert.strictEqual(await run.ui.isEnabled('#downloadKK'), true)
+  await run.app.close()
+
+  const again = await h.launch({ server, home: run.home })
+  t.after(() => again.app.close().catch(() => {}))
+  assert.strictEqual(await offerShown(again.ui), false)
+})
+
+test('"download all music" downloads every track, with the settings buttons busy until done', async (t) => {
+  const run = await withApp(t)
+  server.state.delayMs = 5
+  await run.ui.click('#offerDownloadAll')
+  await h.waitFor(async () => !(await offerShown(run.ui)), { message: 'offer hidden' })
+  assert.deepStrictEqual(h.readSetting(run.data, 'musicOffer'), { answer: 'all' })
+
+  await h.openSettings(run.ui)
+  // Still busy after the settings page's own short cooldown has passed.
+  await h.sleep(600)
+  assert.strictEqual(await run.ui.isDisabled('#downloadHourly'), true)
+  assert.strictEqual(await run.ui.isDisabled('#downloadKK'), true)
+  assert.strictEqual(await run.ui.textContent('#downloadKK'), 'downloading...')
+
+  await h.waitFor(() => h.soundFiles(run.sound).length === ALL_FILES, { timeout: 120000, interval: 500, message: 'every track' })
+  assert.strictEqual(kkFiles(run), 193)
+  await h.waitFor(() => run.ui.isEnabled('#downloadHourly'), { message: 'buttons back' })
+  assert.strictEqual(await run.ui.textContent('#downloadKK'), 'download all k.k. music')
+  assert.deepStrictEqual(run.pageErrors, [])
+})
+
+test('a settings "download all" button stays busy past the cooldown', async (t) => {
+  const run = await withApp(t)
+  await run.ui.click('#offerNotNow')
+  server.state.delayMs = 40
+  await h.openSettings(run.ui)
+  await run.ui.click('#downloadKK')
+  await h.sleep(600)
+  assert.strictEqual(await run.ui.isDisabled('#downloadKK'), true)
+  assert.strictEqual(await run.ui.isDisabled('#downloadHourly'), true)
+  assert.strictEqual(await run.ui.isEnabled('#openOnStartup'), true, 'other settings come back')
+})
+
+test('upgrading from an earlier version asks too; reset does not ask again', async (t) => {
+  const home = h.makeHome()
+  const { data } = h.paths(home)
+  fs.mkdirSync(data, { recursive: true })
+  fs.writeFileSync(path.join(data, 'latestVersion.json'), JSON.stringify({ version: '1.0.10' }))
+  const run = await withApp(t, { home })
+  assert.strictEqual(await offerShown(run.ui), true)
+  await run.ui.click('#offerNotNow')
+  await h.waitFor(() => h.readSetting(run.data, 'musicOffer'), { message: 'answer saved' })
+
+  await h.goHome(run.ui)
+  await h.openSettings(run.ui)
+  run.ui.once('dialog', d => d.accept())
+  await run.ui.click('#clearSettings')
+  const ui = await h.waitFor(() => run.app.windows().find(p => /app\/main\/index\.html$/.test(p.url())))
+  await ui.waitForSelector('.container.visible')
+  await h.sleep(500)
+  assert.strictEqual(await offerShown(ui), false)
+  assert.deepStrictEqual(h.readSetting(run.data, 'musicOffer'), { answer: 'later' })
+})
+
+test('the offer only takes "all" or "later"', async (t) => {
+  const run = await withApp(t)
+  assert.strictEqual(await run.ui.evaluate(() => window.nook.answerMusicOffer('everything')), false)
+  assert.strictEqual(h.readSetting(run.data, 'musicOffer'), null)
+})

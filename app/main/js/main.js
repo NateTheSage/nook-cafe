@@ -18,6 +18,8 @@ let kkSongs = []
 let trayAvailable = false
 let closeToBackground = true
 let rendered = false
+let musicOfferAnswered = true
+let downloading = false // a "download all" is running
 
 const escapeHtml = (text) => String(text)
   .replace(/&/g, '&amp;')
@@ -325,6 +327,15 @@ const template = () => `
           <div class="log"></div>
       </div>
       <div class="changelog page hidden">
+          <section class="music-offer hidden" aria-labelledby="musicOfferTitle">
+              <p id="musicOfferTitle" data-i18n="musicOfferTitle" role="heading" aria-level="2"></p>
+              <p data-i18n="musicOfferText"></p>
+              <div class="btnContainer">
+                  <button id="offerDownloadAll" data-i18n="download all music"></button>
+                  <button id="offerNotNow" data-i18n="not now"></button>
+              </div>
+              <p class="music-offer-note" data-i18n="musicOfferLater"></p>
+          </section>
           <p data-i18n="changelog" role="heading" aria-level="1"></p>
           <div class="log"></div>
       </div>
@@ -348,8 +359,17 @@ const pause = (state) => {
 const setCooldown = () => {
   $('.settings').find('input, button, select').attr('disabled', true)
   setTimeout(() => {
-    $('.settings').find('input, button, select').removeAttr('disabled')
+    // The download buttons stay off until a running download finishes.
+    $('.settings').find('input, button, select').filter((i, e) => !(downloading && $(e).hasClass('download'))).removeAttr('disabled')
   }, 300)
+}
+
+// Show the download buttons as busy until 'downloadDoneAll'.
+const startDownload = (button) => {
+  downloading = true
+  $('.settings .download').attr('disabled', 'true')
+  const buttons = button ? $(button) : $('.settings .download')
+  buttons.each((i, e) => $(e).text(i18n($(e).attr('data-i18n-alt'))))
 }
 
 const changeLang = (lang, manual, arg) => {
@@ -435,6 +455,9 @@ const changeLang = (lang, manual, arg) => {
       })
 
       if (arg.showChangelog) {
+        // First run (of this version): offer to download all the music,
+        // unless that was answered before.
+        if (!musicOfferAnswered) $('.music-offer').removeClass('hidden')
         showChangelog()
       }
     }, 0)
@@ -587,18 +610,27 @@ const exec = () => {
   })
 
   $('.settings #downloadHourly').on('click', async (e) => {
-    $(e.currentTarget).text(i18n($(e.currentTarget).attr('data-i18n-alt')))
-    $('.settings .download').attr('disabled', 'true')
+    startDownload(e.currentTarget)
     nook.send('library:download', 'hourly')
     setCooldown()
   })
 
   $('.settings #downloadKK').on('click', async (e) => {
-    $(e.currentTarget).text(i18n($(e.currentTarget).attr('data-i18n-alt')))
-    $('.settings .download').attr('disabled', 'true')
+    startDownload(e.currentTarget)
     nook.send('library:download', 'kk')
     setCooldown()
   })
+
+  const answerMusicOffer = async (answer) => {
+    $('.music-offer button').attr('disabled', 'true')
+    if (answer === 'all') startDownload()
+    await nook.answerMusicOffer(answer)
+    musicOfferAnswered = true
+    $('.music-offer').addClass('hidden')
+    $('#home').focus()
+  }
+  $('#offerDownloadAll').on('click', () => answerMusicOffer('all'))
+  $('#offerNotNow').on('click', () => answerMusicOffer('later'))
 
   $('.kk-customize #save_kk').on('click', (e) => {
     const list = []
@@ -775,6 +807,7 @@ const onMessage = (arg) => {
     replaceData.downloadedFiles = arg[1].downloadedFiles
     replaceData.downloadedKKFiles = arg[1].downloadedKKFiles
   } else if (arg[0] === 'downloadDoneAll') {
+    downloading = false
     $('.settings .download').removeAttr('disabled')
     $('.settings #downloadHourly').text(i18n($('.settings #downloadHourly').attr('data-i18n')))
     $('.settings #downloadKK').text(i18n($('.settings #downloadKK').attr('data-i18n')))
@@ -798,6 +831,7 @@ $(document).ready(async () => {
   credits = data.credits
   kkSongs = data.kkSongs
   trayAvailable = data.trayAvailable
+  musicOfferAnswered = !!data.musicOfferAnswered
   showLook(data.look)
   nook.onMessage(onMessage)
   nook.send('ui:ready')

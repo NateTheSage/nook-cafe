@@ -10,6 +10,7 @@ const SEND = new Set(['toPlayer', 'min', 'close', 'quit', 'openProject', 'clearS
 contextBridge.exposeInMainWorld('nook', {
   init: () => ipcRenderer.invoke('ui:init'),
   setLook: (look) => ipcRenderer.invoke('ui:setLook', look),
+  answerMusicOffer: (answer) => ipcRenderer.invoke('ui:musicOffer', answer),
   send: (channel, arg) => {
     if (SEND.has(channel)) ipcRenderer.send(channel, arg)
   },

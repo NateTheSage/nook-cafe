@@ -28,7 +28,7 @@ const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms))
 const isOgg = (buf) => buf.length > 4 && buf.toString('latin1', 0, 4) === 'OggS'
 
 class Library {
-  constructor ({ dataPath, settings, kkSongs, fetch, onCountsChanged, onLog }) {
+  constructor ({ dataPath, settings, kkSongs, fetch, onCountsChanged, onLog, syncSpacingMs = SYNC_SPACING_MS }) {
     this.dataPath = dataPath
     this.soundDir = path.join(dataPath, 'sound')
     this.settings = settings
@@ -36,6 +36,7 @@ class Library {
     this.fetch = fetch
     this.onCountsChanged = onCountsChanged || (() => {})
     this.log = onLog || (() => {})
+    this.syncSpacingMs = syncSpacingMs
     this.inFlight = new Map() // cacheKey -> Promise<Buffer|null>
     this.revalidating = new Set()
     this.jobChain = Promise.resolve()
@@ -302,7 +303,7 @@ class Library {
           }
           done++
           onProgress(Math.max(1, Math.round((done / total) * 100)))
-          await sleep(SYNC_SPACING_MS)
+          await sleep(this.syncSpacingMs)
         }
       }
 
@@ -363,6 +364,12 @@ class Library {
 
   syncAllKK (onProgress) {
     return this.runJob('kk', this.kkSongs.map(song => ({ type: 'kk', song })), { onProgress })
+  }
+
+  // Everything: rain, every game's hourly music and every K.K. song.
+  syncAll (onProgress) {
+    const tracks = [...sources.allRainTracks(), ...sources.allHourlyTracks(), ...this.kkSongs.map(song => ({ type: 'kk', song }))]
+    return this.runJob('all', tracks, { onProgress })
   }
 }
 
