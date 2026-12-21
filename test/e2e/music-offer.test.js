@@ -121,3 +121,18 @@ test('the offer only takes "all" or "later"', async (t) => {
   assert.strictEqual(await run.ui.evaluate(() => window.nook.answerMusicOffer('everything')), false)
   assert.strictEqual(h.readSetting(run.data, 'musicOffer'), null)
 })
+
+test('"download all music" while offline says so and gives the buttons back', async (t) => {
+  const run = await withApp(t)
+  server.state.offline = true
+  t.after(() => { server.state.offline = false })
+  await run.ui.click('#offerDownloadAll')
+  // (The hour's music can't load either; wait for the download's own error.)
+  await h.waitFor(async () => {
+    const shown = await run.ui.$$eval('.error div', es => es.map(e => e.textContent))
+    return shown.some(text => /download/i.test(text))
+  }, { timeout: 60000, message: 'download error shown' })
+  await h.openSettings(run.ui)
+  await h.waitFor(() => run.ui.isEnabled('#downloadHourly'), { timeout: 30000, message: 'buttons back' })
+  assert.strictEqual(await run.ui.textContent('#downloadHourly'), 'download all hourly music')
+})
