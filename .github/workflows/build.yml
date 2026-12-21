@@ -162,4 +162,21 @@ jobs:
             console.log(items.map(i => "- " + i).join("\n"))
             console.log("\nThe Windows and macOS builds are not signed yet; see the README for how to open them.")
           ' > notes.md
-          gh release create "$TAG" packages/* --draft --verify-tag --title "Nook Café ${TAG#v}" --notes-file notes.md
+          # The tag must match the version the packages were built as.
+          version=$(node -p 'require("./package.json").version')
+          if [ "${TAG#v}" != "$version" ]; then
+            echo "::error::Tag $TAG does not match package.json version $version"
+            exit 1
+          fi
+          # A draft made by hand (say, to write the notes first) gets the
+          # packages. A published release can't: immutable releases lock
+          # their files, so release a new version instead.
+          if draft=$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null); then
+            if [ "$draft" != true ]; then
+              echo "::error::$TAG is already published, so its files can't be added. Release a new version."
+              exit 1
+            fi
+            gh release upload "$TAG" packages/* --clobber
+          else
+            gh release create "$TAG" packages/* --draft --verify-tag --title "Nook Café ${TAG#v}" --notes-file notes.md
+          fi

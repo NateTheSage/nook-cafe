@@ -63,9 +63,14 @@ whichever host is the main repository (with a push mirror, only the main one).
 1. Bump `version` in `package.json` (and `npm install --package-lock-only`).
 2. Add the release to `app/release-log.json` (shown in the app) and to the
    `<releases>` in the Flathub repo's `io.github.NateTheSage.nook-cafe.metainfo.xml`.
-3. Commit, tag `vX.Y.Z` and push the tag: CI builds every package.
-4. Publish the CI artifacts as a release with a `SHA256SUMS` file (ideally
-   signed, e.g. with minisign).
+3. Commit, tag `vX.Y.Z` and push the tag: CI builds every package and
+   makes a **draft** release with them, a `SHA256SUMS` file and the notes
+   from `app/release-log.json`. (If you made the draft yourself first, CI
+   attaches the packages to it.)
+4. Edit the draft's title and notes, try the downloads, then publish.
+   Releases are immutable: once published, files can't be added or
+   replaced and the tag can't be reused, so never publish before CI has
+   attached the packages. A mistake means a new version.
 5. Downstream:
    - **Flathub:** point the manifest at the tagged commit, regenerate the npm
      sources if dependencies changed, and open a PR on the Flathub repo.

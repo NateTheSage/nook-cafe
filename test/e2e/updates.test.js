@@ -56,7 +56,7 @@ test('a newer release shows "update available", which opens its release page', a
 })
 
 test('the same version shows nothing, and the next start does not ask again that day', async (t) => {
-  server.state.release = { tag_name: 'v2.0.0' }
+  server.state.release = { tag_name: `v${require('../../package.json').version}` }
   const run = await withApp(t)
   await h.waitFor(() => server.updateChecks() === 1, { message: 'update check' })
   await h.sleep(500)
