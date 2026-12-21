@@ -27,6 +27,7 @@ chmod 755 "$stage/bin/nook-cafe"
 cp packaging/unix/nook-cafe.desktop "$stage/share/applications/"
 cp icons/nook.png "$stage/share/icons/hicolor/512x512/apps/nook-cafe.png"
 cp packaging/unix/README.md "$stage/README.md"
+cp LICENSE "$stage/LICENSE"
 
 tar -C "$out" -czf "dist/nook-cafe-$version-unix-app.tar.gz" "nook-cafe-$version"
 rm -rf "$out"

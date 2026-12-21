@@ -58,6 +58,10 @@
           "*.png",
           "classic/*.png"
         ]
+      },
+      {
+        "from": "LICENSE",
+        "to": "LICENSE"
       }
     ],
     "electronFuses": {

@@ -48,4 +48,4 @@ the value. To add a language, open an issue first, then copy
   music and the daily update check.
 
 By contributing, you agree that your work is shared under the project's
-license (ISC, as `package.json` states).
+[ISC license](LICENSE).

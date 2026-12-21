@@ -136,6 +136,13 @@ The same list appears in the app under "credits". Animal Crossing music and
 K.K. Slider are © Nintendo. Nook Café is a fan project and is not affiliated
 with Nintendo.
 
+## License
+
+Nook Café is shared under the [ISC license](LICENSE), the license mn6 chose
+for Nook Desktop. It keeps the copyright notice of mn6, OpenSauce04 and the
+other Nook Desktop contributors in every copy. It covers the app's code only,
+not the music it plays or the games' names and artwork.
+
 ## Contributing
 
 Building, testing and how the app fits together are in

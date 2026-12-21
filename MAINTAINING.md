@@ -81,7 +81,9 @@ whichever host is the main repository (with a push mirror, only the main one).
    - **Flathub:** point the manifest at the tagged commit, regenerate the npm
      sources if dependencies changed, and open a PR on the Flathub repo.
    - **AUR:** bump `pkgver` in `packaging/arch/PKGBUILD`, then `updpkgsums`
-     and `makepkg --printsrcinfo > .SRCINFO`.
+     and `makepkg --printsrcinfo > .SRCINFO`. From 2.0.3 on, the packages
+     carry `resources/LICENSE`: at that bump, also install it as
+     `/usr/share/licenses/nook-cafe/LICENSE`, as Arch asks for ISC.
    - **FreeBSD:** bump `DISTVERSION` and run `make makesum`.
 
 ## Known follow-ups
