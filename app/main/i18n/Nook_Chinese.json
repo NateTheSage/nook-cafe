@@ -46,6 +46,7 @@
     "music library": "音乐库",
     "{{downloadedFiles}}/{{totalFiles}} hourly music files downloaded": "{{downloadedFiles}}/{{totalFiles}} 首每小时的音乐已下载",
     "{{downloadedKKFiles}}/{{totalKKFiles}} k.k. music files downloaded": "{{downloadedKKFiles}}/{{totalKKFiles}} 首 k.k. 音乐已下载",
+    "{{downloadedRainFiles}}/{{totalRainFiles}} rain sound files downloaded": "{{downloadedRainFiles}}/{{totalRainFiles}} 个雨声已下载",
     "download all hourly music": "下载所有的每小时音乐",
     "download all k.k. music": "下载所有的 k.k. 音乐",
     "download rain sounds": "下载雨声",

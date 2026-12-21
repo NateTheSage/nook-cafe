@@ -85,7 +85,9 @@ class Library {
       downloadedFiles: hourly.filter(t => this.isCached(t, keys)).length,
       totalFiles: hourly.length,
       downloadedKKFiles: this.kkSongs.filter(song => this.isCached({ type: 'kk', song }, keys)).length,
-      totalKKFiles: this.kkSongs.length
+      totalKKFiles: this.kkSongs.length,
+      downloadedRainFiles: sources.allRainTracks().filter(t => this.isCached(t, keys)).length,
+      totalRainFiles: sources.allRainTracks().length
     }
   }
 

@@ -148,6 +148,8 @@ test('background jobs download what is missing and report progress', async (t) =
   assert.strictEqual(c.totalFiles, 293)
   assert.strictEqual(c.totalKKFiles, 193)
   assert.strictEqual(c.downloadedFiles, 1)
+  assert.strictEqual(c.totalRainFiles, 3)
+  assert.strictEqual(c.downloadedRainFiles, 3)
 })
 
 test('a job gives up after repeated failures', async (t) => {

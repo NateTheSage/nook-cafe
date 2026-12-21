@@ -46,6 +46,7 @@
     "music library": "music library",
     "{{downloadedFiles}}/{{totalFiles}} hourly music files downloaded": "{{downloadedFiles}}/{{totalFiles}} hourly music files downloaded",
     "{{downloadedKKFiles}}/{{totalKKFiles}} k.k. music files downloaded": "{{downloadedKKFiles}}/{{totalKKFiles}} k.k. music files downloaded",
+    "{{downloadedRainFiles}}/{{totalRainFiles}} rain sound files downloaded": "{{downloadedRainFiles}}/{{totalRainFiles}} rain sound files downloaded",
     "download all hourly music": "download all hourly music",
     "download all k.k. music": "download all k.k. music",
     "download rain sounds": "download rain sounds",

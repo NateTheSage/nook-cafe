@@ -46,6 +46,7 @@
     "music library": "libreria musicale",
     "{{downloadedFiles}}/{{totalFiles}} hourly music files downloaded": "{{downloadedFiles}}/{{totalFiles}} file musicali orari scaricati",
     "{{downloadedKKFiles}}/{{totalKKFiles}} k.k. music files downloaded": "{{downloadedKKFiles}}/{{totalKKFiles}} file musicali k.k. scaricati",
+    "{{downloadedRainFiles}}/{{totalRainFiles}} rain sound files downloaded": "{{downloadedRainFiles}}/{{totalRainFiles}} suoni della pioggia scaricati",
     "download all hourly music": "scarica tutta la musica oraria",
     "download all k.k. music": "scarica tutta la musica k.k.",
     "download rain sounds": "scarica i suoni della pioggia",

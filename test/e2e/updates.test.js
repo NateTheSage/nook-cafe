@@ -126,6 +126,8 @@ test('"download rain sounds" downloads just the rain', async (t) => {
   await run.ui.click('#downloadRain')
   await h.waitFor(() => h.soundFiles(run.sound).filter(f => f.startsWith('rain-')).length === 3, { message: 'rain files' })
   await h.waitFor(async () => await run.ui.isEnabled('#downloadRain') && await run.ui.textContent('#downloadRain') === 'download rain sounds', { message: 'button back' })
+  await h.waitFor(async () => (await run.ui.$$eval('.libraryCount', els => els.map(e => e.textContent)))[2] === '3/3 rain sound files downloaded',
+    { message: 'rain count' })
   // Nothing else, apart from the hour's tune the player is playing.
   const others = h.soundFiles(run.sound).filter(f => !f.startsWith('rain-'))
   assert.ok(others.length <= 1, others.join(', '))

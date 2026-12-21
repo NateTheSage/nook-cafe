@@ -79,7 +79,7 @@ test('rain and the selected game download in the background', async () => {
     const c = await run.ui.$$eval('.libraryCount', els => els.map(e => e.textContent))
     return c[0] && c[0].startsWith('24/293') ? c : null
   }, { message: 'library counters' })
-  assert.deepStrictEqual(counts, ['24/293 hourly music files downloaded', '0/193 k.k. music files downloaded'])
+  assert.deepStrictEqual(counts, ['24/293 hourly music files downloaded', '0/193 k.k. music files downloaded', '3/3 rain sound files downloaded'])
 })
 
 test('switching to AC Music Extension plays from it', async () => {

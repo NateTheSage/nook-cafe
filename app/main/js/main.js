@@ -44,7 +44,9 @@ const replaceDataInit = {
   downloadedKKFiles: 0,
   downloadedFiles: 0,
   totalKKFiles: 0,
-  totalFiles: 0
+  totalFiles: 0,
+  downloadedRainFiles: 0,
+  totalRainFiles: 0
 }
 
 const replaceDataObs = {
@@ -230,6 +232,7 @@ const template = () => `
           <p class="library" data-i18n="music library" role="heading" aria-level="2"></p>
           <span class="libraryCount" data-i18n="{{downloadedFiles}}/{{totalFiles}} hourly music files downloaded"></span>
           <span class="libraryCount" data-i18n="{{downloadedKKFiles}}/{{totalKKFiles}} k.k. music files downloaded"></span>
+          <span class="libraryCount" data-i18n="{{downloadedRainFiles}}/{{totalRainFiles}} rain sound files downloaded"></span>
           <div class="btnContainer">
             <button class="download" id="downloadHourly" data-i18n="download all hourly music" data-i18n-alt="downloading..."></button>
             <button class="download" id="downloadKK" data-i18n="download all k.k. music" data-i18n-alt="downloading..."></button>
@@ -826,7 +829,9 @@ const onMessage = (arg) => {
       downloadedFiles: arg[1].downloadedFiles,
       totalFiles: arg[1].totalFiles,
       downloadedKKFiles: arg[1].downloadedKKFiles,
-      totalKKFiles: arg[1].totalKKFiles
+      totalKKFiles: arg[1].totalKKFiles,
+      downloadedRainFiles: arg[1].downloadedRainFiles,
+      totalRainFiles: arg[1].totalRainFiles
     })
     changeLang(arg[1].lang, false, arg[1])
     progress = progressBar($('.header')[0])
@@ -843,6 +848,7 @@ const onMessage = (arg) => {
   } else if (arg[0] === 'libraryCounts') {
     replaceData.downloadedFiles = arg[1].downloadedFiles
     replaceData.downloadedKKFiles = arg[1].downloadedKKFiles
+    replaceData.downloadedRainFiles = arg[1].downloadedRainFiles
   } else if (arg[0] === 'downloadDoneAll') {
     downloading = false
     $('.settings .download').removeAttr('disabled')
