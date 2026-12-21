@@ -6,6 +6,12 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+  # The Release button (release.yml) runs this with the tag to create.
+  workflow_call:
+    inputs:
+      release_tag:
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -132,11 +138,12 @@ jobs:
           path: dist/*.snap
           if-no-files-found: error
 
-  # A version tag (v2.0.0) becomes a draft GitHub release with every package
-  # and a SHA256SUMS file. Check it over, then publish it on GitHub.
+  # A version tag (v2.0.0), or the Release button, becomes a draft GitHub
+  # release with every package and a SHA256SUMS file. Check it over, then
+  # publish it on GitHub.
   release:
     needs: [build, snap]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.release_tag, 'v')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -153,7 +160,7 @@ jobs:
       - name: Draft release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ inputs.release_tag || github.ref_name }}
         run: |
           # Notes: this version's entries from app/release-log.json.
           node -e '
@@ -167,6 +174,12 @@ jobs:
           if [ "${TAG#v}" != "$version" ]; then
             echo "::error::Tag $TAG does not match package.json version $version"
             exit 1
+          fi
+          # From the Release button: tag the commit that was just built. (A tag
+          # made with this workflow's token starts no other workflow.)
+          if ! gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" >/dev/null 2>&1; then
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" >/dev/null
+            echo "Tagged $GITHUB_SHA as $TAG"
           fi
           # A draft made by hand (say, to write the notes first) gets the
           # packages. A published release can't: immutable releases lock

@@ -1,0 +1,55 @@
+name: Release
+
+# The Release button: Actions > Release > Run workflow, on main. Builds and
+# tests every package, then tags the commit vX.Y.Z (the version in
+# package.json) and makes a draft release with the packages, a SHA256SUMS
+# file and the notes from app/release-log.json. Nothing is tagged if a build
+# fails. Edit the draft's title and notes, try the downloads, then publish.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, as in package.json (e.g. 2.0.1)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WANTED: ${{ inputs.version }}
+        run: |
+          fail() { echo "::error::$*"; exit 1; }
+          [ "$GITHUB_REF" = refs/heads/main ] || fail "Run the release from main, not $GITHUB_REF_NAME."
+          version=$(node -p 'require("./package.json").version')
+          [ "${WANTED#v}" = "$version" ] || fail "package.json says $version, not $WANTED. Bump the version first."
+          tag="v$version"
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1; then
+            fail "$tag already exists. Releases are immutable, so bump the version for a new release."
+          fi
+          node -e 'const log = require("./app/release-log.json"); if (!log[process.argv[1]]) process.exit(1)' "$version" ||
+            fail "app/release-log.json has no entry for $version."
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Releasing $tag from $GITHUB_SHA"
+
+  build:
+    needs: check
+    uses: ./.github/workflows/build.yml
+    with:
+      release_tag: ${{ needs.check.outputs.tag }}
+    permissions:
+      contents: write
