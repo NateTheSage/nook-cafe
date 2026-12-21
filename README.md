@@ -11,8 +11,10 @@ mn6, built on the Flatpak fork by OpenSauce04. Settings and downloaded music
 from earlier Nook versions carry over. See [Credits](#credits).
 
 <p align="center">
-  <img alt="Nook Café's home, settings, K.K. playlist and town tune windows in The Perch look" src="docs/screenshots/promo.png" width="500" />
+  <img alt="Nook Café's home, settings, K.K. playlist and town tune windows in the new look, The Perch" src="docs/screenshots/promo.png" width="400" />
+  <img alt="The same windows in the original look, Classic Nook Desktop" src="docs/screenshots/promo-classic.png" width="400" />
 </p>
+<p align="center"><em>The new look, The Perch (left), and the original, Classic Nook Desktop (right).</em></p>
 
 ## What's new in Nook Café
 
@@ -24,10 +26,6 @@ from earlier Nook versions carry over. See [Credits](#credits).
   *look* in settings. The window and tray icons change with it.
 - Text and controls meet WCAG AA contrast, and focus rings appear when you
   move around with the keyboard (not on every click).
-
-<p align="center">
-  <img alt="Nook Café in The Perch look (left) and the Classic Nook Desktop look (right)" src="docs/screenshots/looks.png" width="560" />
-</p>
 
 **Music**
 - On first run, Nook Café offers to download all the music at once (about
