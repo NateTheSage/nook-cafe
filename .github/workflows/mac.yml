@@ -1,0 +1,49 @@
+name: macOS build
+
+# The universal macOS build (Intel and Apple silicon in one app), on the
+# runner given. build.yml calls it on Apple-silicon runners first and, if
+# that doesn't succeed (usually because GitHub had no free Mac runner), on
+# the Intel runner. Run it by hand from the Actions tab to try a runner.
+
+on:
+  workflow_call:
+    inputs:
+      runner:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: macOS runner
+        type: choice
+        options:
+          - macos-latest
+          - macos-15-intel
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    name: mac (${{ inputs.runner }})
+    runs-on: ${{ inputs.runner }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Catches platform differences (paths, file names).
+      - run: npm run test:unit
+      - run: npm run dist:mac
+        env:
+          # Builds are unsigned; don't let electron-builder look for certificates.
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: nook-cafe-mac
+          path: |
+            dist/*.zip
+            dist/*.dmg
+          if-no-files-found: error
