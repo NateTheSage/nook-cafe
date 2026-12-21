@@ -168,12 +168,20 @@ jobs:
           - os: ubuntu-24.04-arm
             arch: aarch64
     runs-on: ${{ matrix.os }}
+    # A normal build takes about 10 minutes; don't let a stuck one hold up a release.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Install flatpak-builder
+        timeout-minutes: 20
         run: |
-          sudo apt-get update
-          sudo apt-get install -y flatpak flatpak-builder pipx
+          # The package mirror sometimes stalls: give each try 5 minutes.
+          for attempt in 1 2 3; do
+            timeout 300 sh -c 'sudo apt-get update && sudo apt-get install -y flatpak flatpak-builder pipx' && break
+            [ "$attempt" = 3 ] && exit 1
+            echo "::warning::apt-get stalled or failed (attempt $attempt), retrying"
+            sudo dpkg --configure -a || true
+          done
           # Ubuntu 24.04 blocks the user namespaces the build sandbox uses.
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo

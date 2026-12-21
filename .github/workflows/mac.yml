@@ -27,6 +27,7 @@ jobs:
   mac:
     name: mac (${{ inputs.runner }})
     runs-on: ${{ inputs.runner }}
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -36,10 +37,21 @@ jobs:
       - run: npm ci
       # Catches platform differences (paths, file names).
       - run: npm run test:unit
-      - run: npm run dist:mac
+      - name: Build
         env:
           # Builds are unsigned; don't let electron-builder look for certificates.
           CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: |
+          # Spotlight indexing the new disk image can stop hdiutil ejecting it
+          # ("Resource busy"), so turn it off, and try again if it still happens.
+          sudo mdutil -a -i off || true
+          for attempt in 1 2 3; do
+            npm run dist:mac && exit 0
+            echo "::warning::dist:mac failed (attempt $attempt), retrying"
+            rm -rf dist
+            sleep 20
+          done
+          exit 1
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: nook-cafe-mac
