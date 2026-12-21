@@ -68,11 +68,11 @@ test('Flatpak on GNOME: the tray icon file is somewhere the desktop can read', a
   t.after(() => fs.rmSync(runtime, { recursive: true, force: true }))
   // GNOME makes Chromium publish the icon as a file instead of pixels.
   const { tray } = await withTray(t, {
-    env: { XDG_CURRENT_DESKTOP: 'GNOME', FLATPAK_ID: 'cafe.nook.NookCafe', XDG_RUNTIME_DIR: runtime }
+    env: { XDG_CURRENT_DESKTOP: 'GNOME', FLATPAK_ID: 'io.github.NateTheSage.nook-cafe', XDG_RUNTIME_DIR: runtime }
   })
 
   const [item] = tray.items()
-  const shared = path.join(runtime, 'app', 'cafe.nook.NookCafe')
+  const shared = path.join(runtime, 'app', 'io.github.NateTheSage.nook-cafe')
   assert(item.iconThemePath.startsWith(shared + path.sep), `${item.iconThemePath} is under ${shared}`)
   assert(fs.readdirSync(item.iconThemePath).some(f => f.startsWith(item.iconName)), 'the icon file exists')
 })

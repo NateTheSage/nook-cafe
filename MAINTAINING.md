@@ -62,7 +62,7 @@ whichever host is the main repository (with a push mirror, only the main one).
 
 1. Bump `version` in `package.json` (and `npm install --package-lock-only`).
 2. Add the release to `app/release-log.json` (shown in the app) and to the
-   `<releases>` in the Flathub repo's `cafe.nook.NookCafe.metainfo.xml`.
+   `<releases>` in the Flathub repo's `io.github.NateTheSage.nook-cafe.metainfo.xml`.
 3. Commit, tag `vX.Y.Z` and push the tag: CI builds every package.
 4. Publish the CI artifacts as a release with a `SHA256SUMS` file (ideally
    signed, e.g. with minisign).

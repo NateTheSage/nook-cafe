@@ -88,7 +88,7 @@ one extra step:
   `xattr -dr com.apple.quarantine "/Applications/Nook Café.app"`.
 - **AppImage:** make it executable (`chmod +x nook-cafe-*.AppImage`), then run it.
 
-The Flatpak (`cafe.nook.NookCafe`) is not on Flathub yet. It is a new app:
+The Flatpak (`io.github.NateTheSage.nook-cafe`) is not on Flathub yet. It is a new app:
 the 1.x Flatpak was `camp.nook.nookdesktop`, and its settings don't move over
 to the new one.
 
@@ -124,7 +124,7 @@ Electron 45 only ships x64 and arm64, so there are no 32-bit or ARMv7 builds.
 [MAINTAINING.md](MAINTAINING.md) covers the tests, upgrading Electron and
 releasing.
 
-The Flatpak is built from its Flathub packaging repo (`cafe.nook.NookCafe`,
+The Flatpak is built from its Flathub packaging repo (`io.github.NateTheSage.nook-cafe`,
 not yet submitted; the 1.x app was `camp.nook.nookdesktop`);
 after changing dependencies, regenerate its offline sources with
 `./update-lock.sh <path-to-that-repo>`.

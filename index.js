@@ -414,7 +414,7 @@ app.disableHardwareAcceleration()
 // must use its app ID.
 if (process.env.FLATPAK_ID) app.setDesktopName(`${process.env.FLATPAK_ID}.desktop`)
 
-if (process.platform === 'win32') app.setAppUserModelId('cafe.nook.NookCafe')
+if (process.platform === 'win32') app.setAppUserModelId('io.github.NateTheSage.nook-cafe')
 
 if (!app.requestSingleInstanceLock()) {
   app.quit()

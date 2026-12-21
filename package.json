@@ -39,7 +39,7 @@
     "standard": "^17.1.2"
   },
   "build": {
-    "appId": "cafe.nook.NookCafe",
+    "appId": "io.github.NateTheSage.nook-cafe",
     "productName": "Nook Café",
     "files": [
       "index.js",
