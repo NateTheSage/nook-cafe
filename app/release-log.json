@@ -1,4 +1,8 @@
 {
+    "2.0.2": [
+        "Flatpak downloads for x86_64 and arm64. Install with \"flatpak install --user\" and the file; Nook Café will tell you when a new version is out",
+        "Clearer install steps in the README for each system"
+    ],
     "2.0.1": [
         "Downloads for every platform: 2.0.0 was published without them. Everything new in Nook Café is listed under 2.0.0"
     ],

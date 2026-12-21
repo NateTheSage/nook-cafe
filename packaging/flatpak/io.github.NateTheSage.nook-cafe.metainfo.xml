@@ -42,6 +42,13 @@
   </screenshots>
   <releases>
 
+    <release version="2.0.2" date="2026-12-21">
+      <description>
+        <ul>
+          <li>Flatpak downloads for x86_64 and arm64 on GitHub; installed from a file, Nook Café tells you when a new version is out</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.0.1" date="2026-12-21">
       <description>
         <ul>

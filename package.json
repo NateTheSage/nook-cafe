@@ -1,7 +1,7 @@
 {
   "name": "nook-cafe",
   "productName": "Nook Café",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Plays Animal Crossing hourly music on the hour",
   "homepage": "https://github.com/NateTheSage/nook-cafe",
   "main": "index.js",
