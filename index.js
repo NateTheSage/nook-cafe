@@ -20,6 +20,7 @@ const { TrayController, shareTrayIconDir } = require('./src/main/tray')
 const autostart = require('./src/main/autostart')
 const appProtocol = require('./src/main/app-protocol')
 const sources = require('./src/main/sources')
+const { UpdateChecker, updatedByStore } = require('./src/main/updates')
 
 // The automated tests (test/) serve the music from a local fake server.
 // Never honoured in a packaged build.
@@ -27,6 +28,13 @@ const TESTING = !app.isPackaged && !!process.env.NOOK_TEST_MUSIC_SERVER
 if (TESTING) sources.useTestServer(process.env.NOOK_TEST_MUSIC_SERVER)
 
 const PROJECT_URL = pkg.homepage
+
+// The tests answer the update check from a local server too, given as
+// http://127.0.0.1:<port>/...; without one, tests never check.
+const testUpdateApi = () => {
+  const url = process.env.NOOK_TEST_UPDATE_API || ''
+  return /^http:\/\/127\.0\.0\.1:\d+\//.test(url) ? url : null
+}
 const APP_NAME = pkg.productName // "Nook Café"
 
 // ---- Paths ------------------------------------------------------------------
@@ -77,6 +85,7 @@ let win = null
 let playerWin = null
 let tray = null
 let library = null
+let updates = null
 let lastConfigs = null
 let quitting = false
 let playerPaused = false
@@ -136,6 +145,19 @@ const quit = () => {
   quitting = true
   if (tray) tray.destroy()
   app.quit()
+}
+
+// ---- Updates ------------------------------------------------------------------
+
+// Tell the page and the tray whether a newer version is out.
+const showUpdateState = (state) => {
+  toWindow(['updates', state])
+  if (tray) tray.update({ update: state.available })
+}
+
+const openUpdatePage = () => {
+  const url = updates && updates.releaseUrl()
+  if (url && url.startsWith(PROJECT_URL + '/releases/tag/v')) shell.openExternal(url)
 }
 
 // ---- Security -----------------------------------------------------------------
@@ -257,8 +279,20 @@ const registerUiIpc = () => {
       platform: process.platform,
       look: currentLook(),
       musicOfferAnswered: !!settings.get('musicOffer').answer,
+      updates: updates.state(),
       trayAvailable: await tray.refresh()
     }
+  })
+
+  ipcMain.handle('ui:setUpdateCheck', async (event, enabled) => {
+    if (!fromWindow(event, 'ui') || typeof enabled !== 'boolean') return updates.state()
+    await updates.setEnabled(enabled)
+    return updates.state()
+  })
+
+  // Open the release page of the newer version found, in the browser.
+  ipcMain.on('ui:openUpdate', (event) => {
+    if (fromWindow(event, 'ui')) openUpdatePage()
   })
 
   ipcMain.handle('ui:setLook', async (event, look) => {
@@ -291,13 +325,15 @@ const registerUiIpc = () => {
       ? await library.syncAll(progress)
       : kind === 'kk'
         ? await library.syncAllKK(progress)
-        : await library.syncAllHourly(progress)
+        : kind === 'rain'
+          ? await library.syncRain(progress)
+          : await library.syncAllHourly(progress)
     if (result === 'failed') toWindow(['error', 'failedToDownload'])
     toWindow(['downloadDoneAll'])
   }
 
   ipcMain.on('library:download', (event, kind) => {
-    if (fromWindow(event, 'ui')) downloadLibrary(kind)
+    if (fromWindow(event, 'ui') && ['hourly', 'kk', 'rain'].includes(kind)) downloadLibrary(kind)
   })
 
   // The first-run offer to download all the music: "all" starts it now,
@@ -329,6 +365,7 @@ const registerUiIpc = () => {
       await library.clearFiles()
       lastConfigs = null
       applyLook(DEFAULT_LOOK)
+      showUpdateState(updates.state()) // checks are back on by default
       // Restart both pages from the default settings.
       win.webContents.reload()
       playerWin.webContents.reload()
@@ -448,9 +485,25 @@ if (!app.requestSingleInstanceLock()) {
       trayIconDir: lookIconDir(currentLook()),
       onToggleWindow: toggleWindow,
       onTogglePause: () => toPlayer(['paused', !playerPaused]),
+      onOpenUpdate: () => openUpdatePage(),
       onQuit: quit
     })
     await tray.refresh()
+
+    updates = new UpdateChecker({
+      fetch: (url, opts) => net.fetch(url, opts),
+      settings,
+      currentVersion: app.getVersion(),
+      projectUrl: PROJECT_URL,
+      apiUrl: TESTING ? testUpdateApi() : undefined,
+      supported: !updatedByStore() && (!TESTING || !!testUpdateApi()),
+      // The tests don't wait 15 s for the first check.
+      firstCheckDelayMs: TESTING ? 500 : undefined,
+      onLog: log,
+      onChange: showUpdateState
+    })
+    showUpdateState(updates.state())
+    updates.start()
 
     registerUiIpc()
     registerPlayerIpc()

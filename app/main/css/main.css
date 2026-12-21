@@ -214,7 +214,8 @@ button#patreon {
 }
 
 button#changelog,
-button#credits {
+button#credits,
+button#getUpdate {
     margin-top: 10px;
     font-weight: bold;
     border: none;
@@ -230,6 +231,11 @@ button#credits {
 .footer-sep {
     color: var(--text-faint);
     font-size: 10px;
+}
+
+/* "update available": in the tip colour, so it stands out from its neighbours. */
+button#getUpdate {
+    color: var(--tip);
 }
 
 button#clearSettings, button#quitApp {

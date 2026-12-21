@@ -4,6 +4,9 @@
 // can ask for (under /nook/ or /acmusicext/static/) is answered with the
 // app's own chime, a real Ogg file the player can decode. Tests never touch
 // mn6's or anyone else's server.
+//
+// It also stands in for GitHub's latest-release API at /github/releases/latest,
+// answering with state.release (404 when null).
 
 const fs = require('fs')
 const http = require('http')
@@ -19,6 +22,7 @@ const startMusicServer = async () => {
     offline: false, // drop every connection
     missing: new Set(), // decoded paths answered with 404
     delayMs: 0, // wait this long before answering each track
+    release: null, // e.g. { tag_name: 'v2.1.0' } for the update check
     body: FIXTURE
   }
 
@@ -31,6 +35,10 @@ const startMusicServer = async () => {
     const urlPath = decodeURIComponent(req.url)
     state.requests.push({ method: req.method, path: urlPath })
     if (state.offline) return req.socket.destroy()
+    if (urlPath === '/github/releases/latest') {
+      if (!state.release) return res.writeHead(404).end()
+      return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(state.release))
+    }
     if (!TRACK_PATH.test(urlPath) || state.missing.has(urlPath)) {
       res.writeHead(404).end()
       return
@@ -49,6 +57,7 @@ const startMusicServer = async () => {
   return {
     url,
     state,
+    updateChecks: () => state.requests.filter(r => r.path === '/github/releases/latest').length,
     // Paths requested with GET, e.g. "/nook/new-leaf/3pm.ogg".
     fetched: () => state.requests.filter(r => r.method === 'GET').map(r => r.path),
     close: () => new Promise(resolve => {

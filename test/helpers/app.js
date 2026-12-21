@@ -41,7 +41,7 @@ const childEnv = (home, server, extra = {}) => {
   // Drop anything from the test runner's own session that changes how the app
   // behaves; a test can still set them through `extra`.
   const env = { ...process.env }
-  for (const name of ['XDG_CONFIG_HOME', 'APPIMAGE', 'FLATPAK_ID', 'SNAP_NAME', 'NOOK_LAUNCHER']) delete env[name]
+  for (const name of ['XDG_CONFIG_HOME', 'APPIMAGE', 'FLATPAK_ID', 'SNAP', 'SNAP_NAME', 'NOOK_LAUNCHER', 'NOOK_TEST_UPDATE_API']) delete env[name]
   return { ...env, HOME: home, NOOK_TEST_MUSIC_SERVER: server.url, NO_PROXY: '127.0.0.1,localhost', ...extra }
 }
 

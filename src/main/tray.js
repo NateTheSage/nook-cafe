@@ -45,15 +45,16 @@ const isWayland = () =>
 class TrayController {
   // iconDir holds the macOS template icon; trayIconDir the current look's
   // tray icon (see setIconDir).
-  constructor ({ appName = 'Nook Café', iconDir, trayIconDir = iconDir, onToggleWindow, onTogglePause, onQuit }) {
+  constructor ({ appName = 'Nook Café', iconDir, trayIconDir = iconDir, onToggleWindow, onTogglePause, onOpenUpdate = () => {}, onQuit }) {
     this.appName = appName
     this.iconDir = iconDir
     this.trayIconDir = trayIconDir
     this.onToggleWindow = onToggleWindow
     this.onTogglePause = onTogglePause
+    this.onOpenUpdate = onOpenUpdate
     this.onQuit = onQuit
     this.tray = null
-    this.state = { playing: `${appName} – playing nothing`, paused: false, windowVisible: false } // the window starts hidden until it's shown
+    this.state = { playing: `${appName} – playing nothing`, paused: false, windowVisible: false, update: null } // the window starts hidden until it's shown
   }
 
   // Can a tray icon actually be seen right now?
@@ -102,7 +103,7 @@ class TrayController {
 
   render () {
     if (!this.tray || this.tray.isDestroyed()) return
-    const { playing, paused, windowVisible } = this.state
+    const { playing, paused, windowVisible, update } = this.state
     this.tray.setToolTip(playing)
     // On Linux the menu must be set again whenever it changes.
     this.tray.setContextMenu(Menu.buildFromTemplate([
@@ -110,6 +111,8 @@ class TrayController {
       { type: 'separator' },
       { label: windowVisible ? 'Hide window' : 'Show window', click: () => this.onToggleWindow() },
       { label: paused ? 'Play' : 'Pause', click: () => this.onTogglePause() },
+      // A newer version is out: open its release page.
+      ...(update ? [{ type: 'separator' }, { label: `Get ${this.appName} ${update}…`, click: () => this.onOpenUpdate() }] : []),
       { type: 'separator' },
       { label: `Quit ${this.appName}`, click: () => this.onQuit() }
     ]))

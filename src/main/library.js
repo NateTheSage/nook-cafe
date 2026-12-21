@@ -362,6 +362,11 @@ class Library {
     return this.runJob('hourly', [...sources.allRainTracks(), ...sources.allHourlyTracks()], { onProgress })
   }
 
+  // Just the rain sounds (they also download on their own at startup).
+  syncRain (onProgress) {
+    return this.runJob('rain', sources.allRainTracks(), { onProgress })
+  }
+
   syncAllKK (onProgress) {
     return this.runJob('kk', this.kkSongs.map(song => ({ type: 'kk', song })), { onProgress })
   }

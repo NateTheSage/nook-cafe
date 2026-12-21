@@ -48,6 +48,7 @@
     "{{downloadedKKFiles}}/{{totalKKFiles}} k.k. music files downloaded": "{{downloadedKKFiles}}/{{totalKKFiles}} des chansons de Kéké téléchargé(s)",
     "download all hourly music": "télécharger les thèmes horaires",
     "download all k.k. music": "télécharger les chansons de Kéké",
+    "download rain sounds": "télécharger les sons de pluie",
     "save": "sauvegarder",
     "play": "jouer",
     "failedToLoadSound": "le chargement des thèmes horaires a échoué",
@@ -74,5 +75,8 @@
     "Nook GitHub": "Nook GitHub",
     "saved!": "enregistré!",
     "Keep playing when the window is closed": "Continuer la lecture quand la fenêtre est fermée",
+    "Check for updates": "Rechercher des mises à jour",
+    "update available": "mise à jour disponible",
+    "updateAvailableTitle": "Nook Café {{version}} est sorti. Ouvrir sa page de téléchargement.",
     "closeKeepsPlaying": "Fermer (la musique continue)"
 }

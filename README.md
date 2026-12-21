@@ -34,7 +34,8 @@ from earlier Nook versions carry over. See [Credits](#credits).
 - A second music source, AC Music Extension, with seamless loops for the main
   four games.
 - Faster, more reliable downloads that resume, include the rain, and give up
-  cleanly on a stalled connection.
+  cleanly on a stalled connection. A *download rain sounds* button gets just
+  the rain.
 
 **Desktop**
 - A tray icon on Linux (StatusNotifierItem/AppIndicator: KDE, Cinnamon, XFCE,
@@ -44,10 +45,14 @@ from earlier Nook versions carry over. See [Credits](#credits).
   the existing window.
 - Native Wayland support, and open on startup works on Linux and in the
   Flatpak.
+- A note in the window and the tray when a new version is out, linking to its
+  download page. Nook Café asks GitHub once a day and installs nothing itself;
+  turn it off with *Check for updates* in settings. The Flatpak and Snap leave
+  updates to their stores.
 
 **Under the hood**
 - A current Electron, with sandboxed windows and nothing loaded from remote
-  servers except music (see [security notes](docs/DEVELOPMENT.md#security-notes)).
+  servers except music and the daily update check (see [security notes](docs/DEVELOPMENT.md#security-notes)).
 - Packages for most platforms (see the table below).
 - Unit and end-to-end tests run on every push.
 

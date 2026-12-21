@@ -48,6 +48,7 @@ after changing dependencies, regenerate its offline sources with
 - `src/main/settings.js` – settings, one small JSON file per key, written atomically.
 - `src/main/sources.js` – music sources and what each one provides.
 - `src/main/tray.js` – tray icon (StatusNotifierItem/AppIndicator on Linux).
+- `src/main/updates.js` – the daily "a new version is out" check.
 - `src/main/autostart.js` – open on startup (login items, XDG autostart, Flatpak portal).
 - `src/preload/` – the only bridge between the windows and the rest of the app.
   Both windows run sandboxed with context isolation and no Node.js access.
@@ -71,7 +72,15 @@ after changing dependencies, regenerate its offline sources with
 - Downloads give up when a transfer stalls (not after a fixed time, so slow
   connections work), are capped at 64 MB, and must be real Ogg audio.
 - There is no auto-updater, so security fixes reach users through new
-  packages; keep Electron current.
+  packages; keep Electron current. `src/main/updates.js` only tells users a
+  new version is out: once a day it asks GitHub's API for the latest release
+  (no data about the user beyond the request; drafts and pre-releases are
+  ignored) and offers a link to the release page, which it builds from the
+  version number rather than taking a URL from the response. Flatpak and Snap
+  builds don't check, and users can turn it off in settings.
+- Publishing a GitHub release (not a draft or pre-release) is what makes
+  installed copies show the notice, so publish only once its packages are
+  attached.
 
 ## Music sources
 

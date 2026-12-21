@@ -20,6 +20,8 @@ let closeToBackground = true
 let rendered = false
 let musicOfferAnswered = true
 let downloading = false // a "download all" is running
+// Update notices (src/main/updates.js): { supported, enabled, available }.
+let updateState = { supported: false, enabled: false, available: null }
 
 const escapeHtml = (text) => String(text)
   .replace(/&/g, '&amp;')
@@ -144,6 +146,8 @@ const template = () => `
             <button id="changelog" data-i18n="changelog" data-i18n-title="changelog"></button>
             <span class="footer-sep" aria-hidden="true">·</span>
             <button id="credits" data-i18n="credits" data-i18n-title="credits"></button>
+            <span class="footer-sep update-link hidden" aria-hidden="true">·</span>
+            <button id="getUpdate" class="update-link hidden" data-i18n="update available"></button>
           </div>
       </div>
       <div class="settings page hidden">
@@ -177,6 +181,10 @@ const template = () => `
           <label>
               <input id="closeToBackground" type="checkbox"/>
               <span data-i18n="Keep playing when the window is closed"></span>
+          </label>
+          <label class="update-setting hidden">
+              <input id="updateCheck" type="checkbox"/>
+              <span data-i18n="Check for updates"></span>
           </label>
           <div class="btnContainer">
             <button id="kkCustomize" data-i18n="customize k.k. playlist"></button>
@@ -225,6 +233,7 @@ const template = () => `
           <div class="btnContainer">
             <button class="download" id="downloadHourly" data-i18n="download all hourly music" data-i18n-alt="downloading..."></button>
             <button class="download" id="downloadKK" data-i18n="download all k.k. music" data-i18n-alt="downloading..."></button>
+            <button class="download" id="downloadRain" data-i18n="download rain sounds" data-i18n-alt="downloading..."></button>
           </div>
           <div class="btnContainer">
               <button id="clearSettings" data-i18n="reset settings and redownload music"></button>
@@ -416,6 +425,7 @@ const changeLang = (lang, manual, arg) => {
     creditsHtml += `<ul${cls}><li>${credits[section].map(escapeHtml).join('</li><li>')}</li></ul>`
   })
   obj.find('.credits .log').html(creditsHtml)
+  if (manual) showUpdates()
 
   if (!manual) $('body').append(obj)
 
@@ -440,6 +450,7 @@ const changeLang = (lang, manual, arg) => {
       $('#kkSaturday').prop('checked', arg.kkSaturday)
       $('#openOnStartup').prop('checked', arg.openOnStartup)
       $('#sourceSelect').val(arg.musicSource || 'nook')
+      showUpdates()
 
       arg.kkEnabled.forEach((song) => {
         $(`.kk-customize input[data-title="${song}"]`).prop('checked', true)
@@ -462,6 +473,16 @@ const changeLang = (lang, manual, arg) => {
       }
     }, 0)
   }
+}
+
+// Show the "update available" link and the settings checkbox to match.
+const showUpdates = () => {
+  if (!i18n) return
+  $('.update-setting').toggleClass('hidden', !updateState.supported)
+  $('#updateCheck').prop('checked', !!updateState.enabled)
+  const version = updateState.available
+  $('.update-link').toggleClass('hidden', !version)
+  $('#getUpdate').attr('title', version ? i18n('updateAvailableTitle').replace('{{version}}', version) : '')
 }
 
 const showChangelog = () => {
@@ -620,6 +641,19 @@ const exec = () => {
     nook.send('library:download', 'kk')
     setCooldown()
   })
+
+  $('.settings #downloadRain').on('click', async (e) => {
+    startDownload(e.currentTarget)
+    nook.send('library:download', 'rain')
+    setCooldown()
+  })
+
+  $('.settings #updateCheck').on('change', async (e) => {
+    updateState = await nook.setUpdateCheck(e.target.checked)
+    showUpdates()
+  })
+
+  $('#getUpdate').on('click', () => nook.send('ui:openUpdate'))
 
   const answerMusicOffer = async (answer) => {
     $('.music-offer button').attr('disabled', 'true')
@@ -796,6 +830,9 @@ const onMessage = (arg) => {
     })
     changeLang(arg[1].lang, false, arg[1])
     progress = progressBar($('.header')[0])
+  } else if (arg[0] === 'updates') {
+    updateState = arg[1] || updateState
+    showUpdates() // or once the page is built
   } else if (!rendered) {
     // Nothing else can be shown until the page exists.
   } else if (arg[0] === 'error') {
@@ -809,8 +846,7 @@ const onMessage = (arg) => {
   } else if (arg[0] === 'downloadDoneAll') {
     downloading = false
     $('.settings .download').removeAttr('disabled')
-    $('.settings #downloadHourly').text(i18n($('.settings #downloadHourly').attr('data-i18n')))
-    $('.settings #downloadKK').text(i18n($('.settings #downloadKK').attr('data-i18n')))
+    $('.settings .download').each((i, e) => $(e).text(i18n($(e).attr('data-i18n'))))
   } else if (arg[0] === 'updateGame') {
     $('#gameSelect').val(arg[1])
   } else if (arg[0] === 'setStartup') {
@@ -832,6 +868,7 @@ $(document).ready(async () => {
   kkSongs = data.kkSongs
   trayAvailable = data.trayAvailable
   musicOfferAnswered = !!data.musicOfferAnswered
+  if (data.updates) updateState = data.updates
   showLook(data.look)
   nook.onMessage(onMessage)
   nook.send('ui:ready')

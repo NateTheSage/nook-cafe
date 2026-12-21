@@ -48,6 +48,7 @@
     "{{downloadedKKFiles}}/{{totalKKFiles}} k.k. music files downloaded": "{{downloadedKKFiles}}/{{totalKKFiles}} k.k. music files downloaded",
     "download all hourly music": "download all hourly music",
     "download all k.k. music": "download all k.k. music",
+    "download rain sounds": "download rain sounds",
     "save": "save",
     "play": "play",
     "failedToLoadSound": "failed to load hourly music.",
@@ -88,5 +89,8 @@
     "music": "music",
     "built with": "built with",
     "Keep playing when the window is closed": "Keep playing when the window is closed",
+    "Check for updates": "Check for updates",
+    "update available": "update available",
+    "updateAvailableTitle": "Nook Café {{version}} is out. Open its download page.",
     "closeKeepsPlaying": "Close (the music keeps playing)"
 }

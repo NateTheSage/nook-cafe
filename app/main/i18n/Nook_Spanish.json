@@ -48,6 +48,7 @@
     "{{downloadedKKFiles}}/{{totalKKFiles}} k.k. music files downloaded": "{{downloadedKKFiles}}/{{totalKKFiles}} archivos de música k.k. descargados",
     "download all hourly music": "descargar toda la música horária",
     "download all k.k. music": "descargar toda la música k.k.",
+    "download rain sounds": "descargar sonidos de lluvia",
     "save": "guardar",
     "play": "reproducir",
     "failedToLoadSound": "no se pudo cargar la música horária.",
@@ -74,5 +75,8 @@
     "Nook GitHub": "Nook GitHub",
     "saved!": "guardado!",
     "Keep playing when the window is closed": "Seguir reproduciendo al cerrar la ventana",
+    "Check for updates": "Buscar actualizaciones",
+    "update available": "actualización disponible",
+    "updateAvailableTitle": "Ya está disponible Nook Café {{version}}. Abrir su página de descarga.",
     "closeKeepsPlaying": "Cerrar (la música sigue sonando)"
 }
