@@ -142,3 +142,5 @@ Building, testing and how the app fits together are in
 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md); upgrading Electron and releasing
 are in [MAINTAINING.md](MAINTAINING.md).
 What might come next is in [docs/ROADMAP.md](docs/ROADMAP.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, and
+report security problems privately as described in [SECURITY.md](SECURITY.md).

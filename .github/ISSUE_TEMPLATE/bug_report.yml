@@ -1,0 +1,91 @@
+name: Bug report
+description: Something in Nook Café doesn't work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please check that you're on the
+        [latest release](https://github.com/NateTheSage/nook-cafe/releases/latest)
+        first. Security problems go [here instead](https://github.com/NateTheSage/nook-cafe/security/advisories/new).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: And what did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open settings
+        2. Choose ...
+        3. ...
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: Nook Café version
+      description: The top entry under *changelog* at the bottom of the window, or the version in the file name you downloaded.
+      placeholder: 2.0.2
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - FreeBSD or another Unix
+    validations:
+      required: true
+  - type: input
+    id: os-version
+    attributes:
+      label: System version and desktop
+      description: For example "Windows 11 24H2", "macOS 15.2 (Apple silicon)" or "Fedora 43, GNOME, Wayland". On Linux, the desktop and Wayland or X11 matter for tray and window problems.
+    validations:
+      required: true
+  - type: dropdown
+    id: package
+    attributes:
+      label: How did you install it?
+      options:
+        - Windows installer (Setup .exe)
+        - Windows portable .exe or zip
+        - macOS dmg or zip
+        - AppImage
+        - .deb
+        - .rpm
+        - .pacman or AUR
+        - Flatpak (.flatpak file from the releases)
+        - Snap (.snap file from the releases)
+        - .tar.gz
+        - FreeBSD port or Unix app tarball
+        - Run from source (npm start)
+        - Other (say below)
+    validations:
+      required: true
+  - type: dropdown
+    id: look
+    attributes:
+      label: Look
+      description: Settings → look. Only matters for display problems.
+      options:
+        - The Perch (default)
+        - Classic Nook Desktop
+        - Not sure
+    validations:
+      required: false
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Screenshots, which game or hour was playing, whether it happens every time, and so on.
+    validations:
+      required: false

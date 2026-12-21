@@ -27,12 +27,14 @@ Small releases that fix what 2.0.0 turns up.
 - [ ] **Snap Store.** Register the name and publish, so snaps update on their
       own. Check that the store listing stays clear of trademarks.
 - [ ] **AUR.** Publish the PKGBUILD in `packaging/arch`.
-- [ ] **Build tools.** Update the electron-builder chain and the lint tools
-      (all 19 `npm audit` findings are in tools that don't ship with the
-      app), and move the GitHub actions to their current major versions.
-- [ ] **Project health.** Add a `SECURITY.md` and turn on private vulnerability
-      reporting, issue templates (bug report with OS and package type), and a
-      short `CONTRIBUTING.md`.
+- [x] **Build tools.** The GitHub actions are on their current major
+      versions, linting moved from `standard` to its maintained successor
+      `neostandard` (ESLint 10), and `npm audit` is clean: the remaining
+      findings were in electron-builder's own dependencies, which are
+      overridden until electron-builder 27 is out (see `MAINTAINING.md`).
+- [x] **Project health.** `SECURITY.md` with private vulnerability
+      reporting, issue forms (bug reports ask for the OS and package type),
+      and a short `CONTRIBUTING.md`.
 
 ## 2.1: trust and polish
 
