@@ -729,7 +729,8 @@ const progressBar = (target) => {
   }
 }
 
-// The page's look ("cafe" or "classic"); main.css styles from data-look.
+// The page's look: "cafe" (shown as The Perch) or "classic"; main.css styles
+// from data-look. The setting keeps the value "cafe".
 let look = 'cafe'
 const showLook = (value) => {
   look = value === 'classic' ? 'classic' : 'cafe'

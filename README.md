@@ -4,7 +4,7 @@ Animal Crossing hourly music on the hour, with rain, town tunes and K.K.
 Slider, for Windows, macOS, Linux and FreeBSD.
 
 Nook Café is a refreshed continuation of Nook Desktop by mn6, built on the
-Flatpak fork by OpenSauce04. It has a new café look (the classic Nook Desktop
+Flatpak fork by OpenSauce04. It has a new look, The Perch (the classic Nook Desktop
 look is one click away in settings), a current Electron, a tray icon with
 close-to-tray, automatic music downloads, a second music source, hardened
 security and packages for most platforms. Settings and downloads from earlier

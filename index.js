@@ -53,6 +53,7 @@ const iconDir = app.isPackaged
 // "cafe" is Nook Café's own look; "classic" is the purple Nook Desktop look.
 // The page styles itself from the setting; the main process swaps the window
 // and tray icons to match.
+// "cafe" is the look shown as The Perch; "classic" is the original Nook Desktop look.
 const LOOKS = ['cafe', 'classic']
 const DEFAULT_LOOK = 'cafe'
 const currentLook = () => {

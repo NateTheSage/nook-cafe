@@ -1,6 +1,6 @@
 'use strict'
 
-// Looks: the café look by default, and the classic Nook Desktop look as an
+// Looks: the café look (shown as The Perch) by default, and the classic Nook Desktop look as an
 // option in settings that changes the page, the window icon and the tray
 // icon, is kept across restarts and goes back to café on reset.
 
@@ -51,7 +51,7 @@ test('a fresh start uses the café look', async (t) => {
   assert.strictEqual(look.bg, 'rgb(255, 248, 232)')
   assert.strictEqual(await run.ui.title(), 'Nook Café')
   const options = await run.ui.$$eval('#lookSelect option', os => os.map(o => o.textContent))
-  assert.deepStrictEqual(options, ['Café', 'Classic Nook Desktop'])
+  assert.deepStrictEqual(options, ['The Perch', 'Classic Nook Desktop'])
   assert.deepStrictEqual(run.pageErrors, [])
 })
 
@@ -191,9 +191,9 @@ for (const look of ['cafe', 'classic']) {
   })
 }
 
-// The header buttons sit the same distance after the wordmark's "|" in both
+// The header buttons sit snugly after the wordmark's "|", the same in both
 // looks (the café wordmark is wider, so its buttons move along with it).
-test('the header gap after the wordmark is the same in both looks', async (t) => {
+test('the header buttons sit snugly after the wordmark, the same in both looks', async (t) => {
   const gaps = {}
   for (const look of ['cafe', 'classic']) {
     const home = h.makeHome()
@@ -212,5 +212,8 @@ test('the header gap after the wordmark is the same in both looks', async (t) =>
     })
     await run.app.close()
   }
-  assert(Math.abs(gaps.cafe - gaps.classic) <= 2, `café ${gaps.cafe.toFixed(1)}px, classic ${gaps.classic.toFixed(1)}px`)
+  // Measured from the gear button's edge; its glyph starts a few pixels in.
+  const where = `café ${gaps.cafe.toFixed(1)}px, classic ${gaps.classic.toFixed(1)}px`
+  assert(gaps.cafe >= 1 && gaps.cafe <= 7, where)
+  assert(Math.abs(gaps.cafe - gaps.classic) <= 2, where)
 })

@@ -26,7 +26,7 @@
 :root,
 html[data-look="cafe"] {
     --font: Nunito, OpenSans, sans-serif;
-    --title-shift: 16px; /* room for the "café" in the wordmark, keeping the classic gap */
+    --title-shift: 16px; /* room for the "café" in the wordmark */
     --bg: #fff8e8;
     --header-bg: #f1dfbf;
     --header-text: #6b4c32;
@@ -330,21 +330,21 @@ button.download {
 }
 
 .title button#settings {
-    left: calc(66px + var(--title-shift));
+    left: calc(54px + var(--title-shift));
     top: 11px;
     position:absolute;
     font-size: 22px;
 }
 
 .title button#pause {
-    left: calc(94px + var(--title-shift));
+    left: calc(82px + var(--title-shift));
     top: 11px;
     position: absolute;
     font-size: 21px;
 }
 
 .title button#home {
-    left: calc(66px + var(--title-shift));
+    left: calc(54px + var(--title-shift));
     top: 10px;
     position:absolute;
     font-size: 20px;
