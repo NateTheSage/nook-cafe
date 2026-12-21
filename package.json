@@ -3,7 +3,7 @@
   "productName": "Nook Café",
   "version": "2.0.0",
   "description": "Plays Animal Crossing hourly music on the hour",
-  "homepage": "https://github.com/OpenSauce04/nook-desktop",
+  "homepage": "https://github.com/NateTheSage/nook-cafe",
   "main": "index.js",
   "desktopName": "nook-cafe.desktop",
   "scripts": {

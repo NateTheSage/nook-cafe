@@ -9,12 +9,12 @@
 PORTNAME=	nook-cafe
 DISTVERSION=	2.0.0
 CATEGORIES=	audio
-MASTER_SITES=	https://github.com/OpenSauce04/nook-desktop/releases/download/v${DISTVERSION}/
+MASTER_SITES=	https://github.com/NateTheSage/nook-cafe/releases/download/v${DISTVERSION}/
 DISTNAME=	nook-cafe-${DISTVERSION}-unix-app
 
 MAINTAINER=	maintainer@example.invalid
 COMMENT=	Plays Animal Crossing hourly music on the hour
-WWW=		https://github.com/OpenSauce04/nook-desktop
+WWW=		https://github.com/NateTheSage/nook-cafe
 
 LICENSE=	ISC
 
