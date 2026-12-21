@@ -1,0 +1,82 @@
+# Roadmap
+
+What Nook Café might do next, roughly in order. Nothing here is promised;
+suggestions are welcome in the issues.
+
+Some things stay the same whatever is on this list:
+
+- Nook Café ships no music. It plays music from the existing music servers
+  and keeps a copy for the person using it (see
+  [Music sources](DEVELOPMENT.md#music-sources)).
+- No analytics, accounts or tracking. The only requests are for music and
+  the daily update check, which can be turned off.
+- No Nintendo names or artwork in the app's own branding.
+
+## 2.0.x: after the release
+
+Small releases that fix what 2.0.0 turns up.
+
+- [ ] **Windows and macOS on real machines.** Both are built by CI but haven't
+      been run on real hardware. Check install, the tray or menu bar, open on
+      startup, close to tray and the update notice.
+- [ ] **Translations.** Have native speakers review the newer strings (the
+      first-run download offer, update notices, rain sounds) in Spanish,
+      German, Italian, French and Chinese.
+- [ ] **Flathub.** Pin the packaging repo to the release tag, add screenshots
+      to the metainfo, and submit `io.github.NateTheSage.nook-cafe`.
+- [ ] **Snap Store.** Register the name and publish, so snaps update on their
+      own. Check that the store listing stays clear of trademarks.
+- [ ] **AUR.** Publish the PKGBUILD in `packaging/arch`.
+- [ ] **Build tools.** Update the electron-builder chain and the lint tools
+      (all 19 `npm audit` findings are in tools that don't ship with the
+      app), and move the GitHub actions to their current major versions.
+- [ ] **Project health.** Add a `SECURITY.md` and turn on private vulnerability
+      reporting, issue templates (bug report with OS and package type), and a
+      short `CONTRIBUTING.md`.
+
+## 2.1: trust and polish
+
+- [ ] **Signed Windows builds,** so SmartScreen stops warning. Free signing
+      for open-source projects is available (for example the SignPath
+      Foundation); Azure Trusted Signing is a low-cost option.
+- [ ] **Notarized macOS builds,** so macOS opens the app without the
+      Privacy & Security step. Needs an Apple Developer account.
+- [ ] **Media keys and the desktop's media controls:** play and pause from
+      the keyboard, the Windows media overlay, macOS Now Playing and Linux
+      MPRIS widgets, with the game and hour shown.
+- [ ] **Volume and mute in the tray menu.**
+- [ ] **Seasons by date:** an option to switch to the snowy or cherry
+      blossom version of a game automatically at the right time of year
+      (no network needed).
+- [ ] **Accessibility pass:** screen reader labels for the sliders and the
+      tune editor, and a check with NVDA, VoiceOver and Orca.
+- [ ] **Screenshots in CI:** move the README and promo image scripts into
+      `scripts/` so they can be regenerated after UI changes.
+
+## 2.2 and later: ideas
+
+- **Automatic updates** for the builds that can do it safely (Windows and
+  macOS once signed, the AppImage), using signed update files. The update
+  notice stays for every other package.
+- **Weather mode:** choose the rainy or snowy version from the local weather.
+  Opt-in only, because it means another network request.
+- **Town tune sharing:** copy a tune as a short code and paste one in.
+- **Sleep timer** and **quiet hours** (no chime at night).
+- **More K.K. options:** pick the days and times K.K. plays, not only
+  Saturday nights.
+- **More languages,** contributed by the community (Japanese, Korean,
+  Portuguese and Dutch have come up most).
+- **Music source health:** if a server goes away, say so clearly and fall back
+  to another source, instead of failing track by track.
+
+## Under the hood
+
+Work that makes the rest easier.
+
+- **Settings in one place.** Settings still travel through the hidden player
+  window, a leftover from the original design. Moving them to the main process
+  would make new settings simpler and safer to add.
+- **Drop jQuery.** It's the last vendored library, and the UI is small
+  enough to manage without it (see `MAINTAINING.md`).
+- **Smaller download.** Look into whether a lighter runtime than Electron
+  could keep every platform and the tray working; research only for now.
