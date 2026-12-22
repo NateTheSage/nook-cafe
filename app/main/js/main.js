@@ -25,6 +25,7 @@ let translations = {}
 let changelog = {}
 let credits = {}
 let kkSongs = []
+let languages = [] // [{ code, name }], from app/main/i18n/languages.json
 let trayAvailable = false
 // The settings, from the main process (src/main/preferences.js).
 let settings = {}
@@ -45,6 +46,10 @@ const kkHtml = () => kkSongs.map(song => {
   const safe = escapeHtml(song)
   return `<label><input type="checkbox" class="kkSong" data-title="${safe}" />${safe}</label>`
 }).join('')
+
+const languageOptions = () => languages
+  .map(({ code, name }) => `<option value="${escapeHtml(code)}">${escapeHtml(name)}</option>`)
+  .join('')
 
 const replaceDataInit = {
   downloadedKKFiles: 0,
@@ -210,26 +215,7 @@ const template = () => `
           </label>
           <label class="lang-label">
             <p data-i18n="language"></p>
-              <select id="langSelect">
-                <option value="en">
-                    English (US)
-                </option>
-                <option value="es">
-                    Spanish/Español (ES)
-                </option>
-                <option value="de">
-                    German/Deutsch (DE)
-                </option>
-                <option value="it">
-                    Italian/Italiano (IT)
-                </option>
-                <option value="fr">
-                    French/Français (FR)
-                </option>
-                <option value="cn">
-                    Chinese/中文 (CN)
-                </option>
-              </select>
+              <select id="langSelect">${languageOptions()}</select>
           </label>
           <label class="lang-label">
             <p data-i18n="music source"></p>
@@ -340,7 +326,7 @@ const template = () => `
           </div>
           <div class="save-tune-btn btnContainer">
             <button id="save_tune" data-i18n="save" data-i18n-alt="saved!"></button>
-            <button id="play_tune" data-i18n="play" data-i18n-alt="playing..."></button>
+            <button id="play_tune" data-i18n="play"></button>
           </div>
       </div>
       <div class="credits page hidden">
@@ -430,7 +416,8 @@ const changeLang = (lang, manual, arg) => {
   }
 
   for (const el of $$('[data-i18n-title]', root)) el.title = i18n(el.getAttribute('data-i18n-title'))
-  for (const el of $$('[data-i18n]', root)) el.innerHTML = i18n(el.getAttribute('data-i18n'))
+  // Translations are plain text, never markup.
+  for (const el of $$('[data-i18n]', root)) el.textContent = i18n(el.getAttribute('data-i18n'))
 
   let changelogHtml = ''
   Object.keys(changelog).forEach(e => {
@@ -773,6 +760,7 @@ const start = async () => {
   changelog = data.changelog
   credits = data.credits
   kkSongs = data.kkSongs
+  languages = data.languages
   trayAvailable = data.trayAvailable
   musicOfferAnswered = !!data.musicOfferAnswered
   if (data.updates) updateState = data.updates

@@ -13,7 +13,8 @@
 const sources = require('./sources')
 
 const GAMES = [...sources.GAMES, 'kk-slider-desktop', 'random']
-const LANGUAGES = ['en', 'es', 'de', 'it', 'fr', 'cn']
+// app/main/i18n/languages.json lists the languages; English is the fallback.
+const LANGUAGES = require('../../app/main/i18n/languages.json').map(l => l.code)
 const LOOKS = ['cafe', 'classic'] // "cafe" is the look shown as The Perch
 const TUNE_NOTES = ['zZz', '-', 'G0', 'A1', 'B1', 'C1', 'D1', 'E1', 'F1', 'G1', 'A2', 'B2', 'C2', 'D2', 'E2', '?']
 const TUNE_LENGTH = 16

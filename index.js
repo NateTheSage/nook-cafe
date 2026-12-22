@@ -73,6 +73,7 @@ const applyLook = (look) => {
 
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(__dirname, rel), 'utf8'))
 const kkSongs = readJson('app/kk.json')
+const languages = readJson('app/main/i18n/languages.json')
 
 // The user's settings (src/main/preferences.js), kept here and handed to
 // both pages, which send changes back through settings:set.
@@ -318,15 +319,11 @@ const createWindows = (startHidden) => {
 const registerUiIpc = () => {
   ipcMain.handle('ui:init', async (event) => {
     if (!fromWindow(event, 'ui')) return null
-    const translations = {
-      en: readJson('app/main/i18n/Nook_English.json'),
-      es: readJson('app/main/i18n/Nook_Spanish.json'),
-      de: readJson('app/main/i18n/Nook_German.json'),
-      it: readJson('app/main/i18n/Nook_Italian.json'),
-      fr: readJson('app/main/i18n/Nook_French.json'),
-      cn: readJson('app/main/i18n/Nook_Chinese.json')
-    }
+    // Every language in app/main/i18n/languages.json, by its code.
+    const translations = {}
+    for (const { code, file } of languages) translations[code] = readJson(`app/main/i18n/${path.basename(file)}`)
     return {
+      languages: languages.map(({ code, name }) => ({ code, name })),
       translations,
       changelog: readJson('app/release-log.json'),
       credits: readJson('app/credits.json'),

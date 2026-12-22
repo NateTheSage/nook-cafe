@@ -87,7 +87,10 @@ Small releases that fix what 2.0.0 turns up.
 - **More K.K. options:** pick the days and times K.K. plays, not only
   Saturday nights.
 - **More languages,** contributed by the community (Japanese, Korean,
-  Portuguese and Dutch have come up most).
+  Portuguese and Dutch have come up most). Adding one is a translation file
+  and a line in `app/main/i18n/languages.json` (see `CONTRIBUTING.md`). The
+  existing five still miss 14 newer strings each, which show in English
+  until native speakers fill them in; `npm run test:unit` lists them.
 - **Music source health:** if a server goes away, say so clearly and fall back
   to another source, instead of failing track by track.
 

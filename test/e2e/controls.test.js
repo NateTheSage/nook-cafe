@@ -102,6 +102,8 @@ test('the remaining checkboxes are saved and reach the player', async () => {
 })
 
 test('choosing a language translates the window and is saved', async () => {
+  const listed = require('../../app/main/i18n/languages.json').map(({ code, name }) => [code, name])
+  assert.deepStrictEqual(await run.ui.$$eval('#langSelect option', options => options.map(o => [o.value, o.textContent])), listed, 'the list comes from languages.json')
   await run.ui.waitForSelector('#langSelect:not([disabled])')
   await run.ui.selectOption('#langSelect', 'de')
   await h.waitFor(async () => (await run.ui.textContent('.settings [data-i18n="player settings"]')) === 'Audioeinstellungen', { message: 'German' })

@@ -1,0 +1,8 @@
+[
+  { "code": "en", "file": "Nook_English.json", "name": "English (US)" },
+  { "code": "es", "file": "Nook_Spanish.json", "name": "Spanish/Español (ES)" },
+  { "code": "de", "file": "Nook_German.json", "name": "German/Deutsch (DE)" },
+  { "code": "it", "file": "Nook_Italian.json", "name": "Italian/Italiano (IT)" },
+  { "code": "fr", "file": "Nook_French.json", "name": "French/Français (FR)" },
+  { "code": "cn", "file": "Nook_Chinese.json", "name": "Chinese/中文 (CN)" }
+]
