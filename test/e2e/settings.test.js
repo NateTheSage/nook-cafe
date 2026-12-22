@@ -91,7 +91,8 @@ test('the changelog and credits pages render', async (t) => {
   const run = await withApp(t)
   // First run opens on the changelog for this version.
   const version = require('../../package.json').version
-  assert.match(await run.ui.$eval('.changelog', e => e.textContent), new RegExp(version.replace(/\./g, '\\.')))
+  const changelog = await run.ui.$eval('.changelog', e => e.textContent)
+  assert.ok(changelog.includes(version), `the changelog shows ${version}`)
   await h.goHome(run.ui)
   await run.ui.click('#credits')
   const credits = await h.waitFor(() => run.ui.$eval('.credits', e => e.offsetParent && e.textContent), { message: 'credits page' })
