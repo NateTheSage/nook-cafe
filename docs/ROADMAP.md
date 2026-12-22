@@ -98,7 +98,7 @@ Work that makes the rest easier.
 - [x] **Settings in one place.** The main process owns the settings
       (`src/main/preferences.js`) and checks every change; they no longer
       travel through the hidden player window.
-- **Drop jQuery.** It's the last vendored library, and the UI is small
-  enough to manage without it (see `MAINTAINING.md`).
+- [x] **Drop jQuery.** The window's script uses the DOM directly, so the
+      app has no vendored libraries left.
 - **Smaller download.** Look into whether a lighter runtime than Electron
   could keep every platform and the tray working; research only for now.

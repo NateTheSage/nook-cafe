@@ -3,9 +3,19 @@
 // Main window UI. Runs sandboxed with no Node.js access; everything outside
 // this page goes through the global `nook` (src/preload/ui.js).
 
-const $ = window.jQuery
 const CustomEvent = window.CustomEvent
 const confirm = window.confirm
+
+// Small DOM helpers.
+const $ = (selector, root = document) => root.querySelector(selector)
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)]
+const on = (selector, event, handler, options) => {
+  for (const el of $$(selector)) el.addEventListener(event, handler, options)
+}
+const setValue = (selector, value) => { const el = $(selector); if (el) el.value = value }
+const setChecked = (selector, checked) => { const el = $(selector); if (el) el.checked = !!checked }
+const setHidden = (selector, hidden) => { for (const el of $$(selector)) el.classList.toggle('hidden', !!hidden) }
+
 let i18n
 let blinkers
 let paused = false
@@ -31,15 +41,10 @@ const escapeHtml = (text) => String(text)
   .replace(/"/g, '&quot;')
   .replace(/'/g, '&#39;')
 
-const kkHtml = () => {
-  let res = ''
-  kkSongs.forEach(song => {
-    const safe = escapeHtml(song)
-    res += `<label><input type="checkbox" class="kkSong" data-title="${safe}" />${safe}</label>`
-  })
-
-  return res
-}
+const kkHtml = () => kkSongs.map(song => {
+  const safe = escapeHtml(song)
+  return `<label><input type="checkbox" class="kkSong" data-title="${safe}" />${safe}</label>`
+}).join('')
 
 const replaceDataInit = {
   downloadedKKFiles: 0,
@@ -55,9 +60,9 @@ const replaceDataObs = {
     obj[prop] = value
     if (!i18n) return true // page not built yet; values are used when it is
 
-    $(`[data-i18n*="${prop}"]`).each((_, e) => {
-      $(e).text(i18n($(e).attr('data-i18n')).replace(prop, value))
-    })
+    for (const el of $$(`[data-i18n*="${prop}"]`)) {
+      el.textContent = i18n(el.getAttribute('data-i18n')).replace(prop, value)
+    }
     return true
   }
 }
@@ -88,14 +93,17 @@ let progress
 // The minimize button always minimizes to the taskbar. The close button keeps
 // the music playing (in the tray when one is visible, otherwise minimized)
 // unless "Keep playing when the window is closed" is off.
-const minimizeString = () => '<button id="close" data-i18n-title="Minimize"></button>'
+const minimizeString = () => '<button id="close" data-i18n-title="Minimize"></button>'
 
 const closeTitle = () => {
   if (!settings.closeToBackground) return 'Exit Nook'
   return trayAvailable ? 'Minimize to tray' : 'closeKeepsPlaying'
 }
 const updateCloseTitle = () => {
-  $('#exit').attr('data-i18n-title', closeTitle()).attr('title', i18n(closeTitle()))
+  const exit = $('#exit')
+  if (!exit) return
+  exit.setAttribute('data-i18n-title', closeTitle())
+  exit.title = i18n(closeTitle())
 }
 
 const template = () => `
@@ -358,31 +366,36 @@ const template = () => `
 
 const pause = (state) => {
   const btn = $('#pause')
-  if (!state) {
-    btn.removeClass('paused')
-    btn.text('')
-    btn.attr('title', i18n(btn.attr('data-i18n-title')))
-  } else {
-    btn.addClass('paused')
-    btn.text('')
-    btn.attr('title', i18n(btn.attr('data-i18n-title-alt')))
-  }
+  if (!btn) return
+  btn.classList.toggle('paused', !!state)
+  btn.textContent = ''
+  btn.title = i18n(btn.getAttribute(state ? 'data-i18n-title-alt' : 'data-i18n-title'))
 }
 
+const settingsControls = () => $$('.settings input, .settings button, .settings select')
+
 const setCooldown = () => {
-  $('.settings').find('input, button, select').attr('disabled', true)
+  for (const el of settingsControls()) el.disabled = true
   setTimeout(() => {
     // The download buttons stay off until a running download finishes.
-    $('.settings').find('input, button, select').filter((i, e) => !(downloading && $(e).hasClass('download'))).removeAttr('disabled')
+    for (const el of settingsControls()) {
+      if (!(downloading && el.classList.contains('download'))) el.disabled = false
+    }
   }, 300)
 }
 
 // Show the download buttons as busy until 'downloadDoneAll'.
 const startDownload = (button) => {
   downloading = true
-  $('.settings .download').attr('disabled', 'true')
-  const buttons = button ? $(button) : $('.settings .download')
-  buttons.each((i, e) => $(e).text(i18n($(e).attr('data-i18n-alt'))))
+  const buttons = $$('.settings .download')
+  for (const el of buttons) el.disabled = true
+  for (const el of button ? [button] : buttons) el.textContent = i18n(el.getAttribute('data-i18n-alt'))
+}
+
+// Show a button's "done" text (data-i18n-alt) for a second.
+const flash = (button) => {
+  button.textContent = i18n(button.getAttribute('data-i18n-alt'))
+  setTimeout(() => { button.textContent = i18n(button.getAttribute('data-i18n')) }, 1000)
 }
 
 const changeLang = (lang, manual, arg) => {
@@ -404,22 +417,22 @@ const changeLang = (lang, manual, arg) => {
     return t
   }
 
-  let obj
-  if (manual) obj = $('body')
-  else obj = $(template())
+  let root
+  if (manual) {
+    root = document.body
+  } else {
+    root = document.createElement('div')
+    root.innerHTML = template()
+  }
 
-  obj.find('[data-i18n-title]').each((i, e) => {
-    $(e).attr('title', i18n($(e).attr('data-i18n-title')))
-  })
-  obj.find('[data-i18n]').each((i, e) => {
-    $(e).html(i18n($(e).attr('data-i18n')))
-  })
+  for (const el of $$('[data-i18n-title]', root)) el.title = i18n(el.getAttribute('data-i18n-title'))
+  for (const el of $$('[data-i18n]', root)) el.innerHTML = i18n(el.getAttribute('data-i18n'))
 
   let changelogHtml = ''
   Object.keys(changelog).forEach(e => {
     changelogHtml += `<p>${e}</p><ul><li>${changelog[e].join('</li><li>')}</li></ul>`
   })
-  obj.find('.changelog .log').html(changelogHtml)
+  $('.changelog .log', root).innerHTML = changelogHtml
 
   // Names come from app/credits.json; escaped like any other text.
   let creditsHtml = ''
@@ -428,58 +441,56 @@ const changeLang = (lang, manual, arg) => {
     const cls = section ? '' : ' class="footnote"'
     creditsHtml += `<ul${cls}><li>${credits[section].map(escapeHtml).join('</li><li>')}</li></ul>`
   })
-  obj.find('.credits .log').html(creditsHtml)
-  if (manual) showUpdates()
+  $('.credits .log', root).innerHTML = creditsHtml
 
-  if (!manual) $('body').append(obj)
-
-  if (!manual) {
-    setTimeout(() => {
-      exec()
-
-      $('.container').addClass('visible')
-      showSettings(settings)
-      showUpdates()
-
-      if (arg.showChangelog) {
-        // First run (of this version): offer to download all the music,
-        // unless that was answered before.
-        if (!musicOfferAnswered) $('.music-offer').removeClass('hidden')
-        showChangelog()
-      }
-    }, 0)
+  if (manual) {
+    showUpdates()
+    return
   }
+
+  document.body.append(...root.childNodes)
+  setTimeout(() => {
+    exec()
+
+    $('.container').classList.add('visible')
+    showSettings(settings)
+    showUpdates()
+
+    if (arg.showChangelog) {
+      // First run (of this version): offer to download all the music,
+      // unless that was answered before.
+      if (!musicOfferAnswered) setHidden('.music-offer', false)
+      showPage('changelog', '#home')
+    }
+  }, 0)
 }
 
 // Show settings on their controls: all of them when the page is built, then
 // each change, wherever it was made.
 const showSettings = (changes) => {
   const has = (name) => Object.hasOwn(changes, name)
-  if (has('soundVol')) $('#music').val(changes.soundVol)
-  if (has('rainVol')) $('#rain').val(changes.rainVol)
-  if (has('game')) $('#gameSelect').val(changes.game)
+  if (has('soundVol')) setValue('#music', changes.soundVol)
+  if (has('rainVol')) setValue('#rain', changes.rainVol)
+  if (has('game')) setValue('#gameSelect', changes.game)
   for (const id of ['grandFather', 'gameRain', 'peacefulRain', 'kkSaturday', 'openOnStartup', 'closeToBackground']) {
-    if (has(id)) $(`#${id}`).prop('checked', changes[id])
+    if (has(id)) setChecked(`#${id}`, changes[id])
   }
-  if (has('tuneEnabled')) $('#townTune').prop('checked', changes.tuneEnabled)
+  if (has('tuneEnabled')) setChecked('#townTune', changes.tuneEnabled)
   if (has('closeToBackground')) updateCloseTitle()
-  if (has('lang')) $('#langSelect').val(changes.lang)
-  if (has('musicSource')) $('#sourceSelect').val(changes.musicSource)
+  if (has('lang')) setValue('#langSelect', changes.lang)
+  if (has('musicSource')) setValue('#sourceSelect', changes.musicSource)
   if (has('look')) showLook(changes.look)
   if (has('paused')) {
     paused = changes.paused
     pause(paused)
   }
   if (has('kkEnabled')) {
-    $('.kk-customize input').each((i, e) => {
-      $(e).prop('checked', changes.kkEnabled.includes($(e).attr('data-title')))
-    })
+    for (const input of $$('.kk-customize input')) input.checked = changes.kkEnabled.includes(input.dataset.title)
   }
   if (has('tune')) {
-    $('.creator .inputs label').each((i, e) => {
-      const input = $(e).find('input')
-      input.val(TUNES.indexOf(changes.tune[i]) + 1)
-      input.attr('c', input.val())
+    $$('.creator .inputs input').forEach((input, i) => {
+      input.value = TUNES.indexOf(changes.tune[i]) + 1
+      input.setAttribute('c', input.value)
     })
   }
 }
@@ -508,283 +519,165 @@ const setSetting = async (name, value) => {
 // Show the "update available" link and the settings checkbox to match.
 const showUpdates = () => {
   if (!i18n) return
-  $('.update-setting').toggleClass('hidden', !updateState.supported)
-  $('#updateCheck').prop('checked', !!updateState.enabled)
+  setHidden('.update-setting', !updateState.supported)
+  setChecked('#updateCheck', updateState.enabled)
   const version = updateState.available
-  $('.update-link').toggleClass('hidden', !version)
-  $('#getUpdate').attr('title', version ? i18n('updateAvailableTitle').replace('{{version}}', version) : '')
+  setHidden('.update-link', !version)
+  const link = $('#getUpdate')
+  if (link) link.title = version ? i18n('updateAvailableTitle').replace('{{version}}', version) : ''
 }
 
-const showChangelog = () => {
-  $('#changelog').click()
+// Show one page. The header shows Home on every page that leads back home,
+// and Settings on home and on the two editors, which lead back to settings.
+const showPage = (name, backButton) => {
+  for (const page of $$('.page')) page.classList.add('hidden')
+  $(`.${name}.page`).classList.remove('hidden')
+  $(backButton === '#home' ? '#settings' : '#home').classList.add('hidden')
+  const back = $(backButton)
+  back.classList.remove('hidden')
+  back.focus()
+}
+
+// Changing a checkbox or list in settings saves it, then pauses the controls
+// briefly.
+const onSettingChange = (selector, name, valueOf = (el) => el.checked) => {
+  on(selector, 'change', (e) => {
+    setSetting(name, valueOf(e.currentTarget))
+    setCooldown()
+  })
 }
 
 const exec = () => {
-  $('#close').on('click', () => {
-    nook.send('min')
-  })
+  on('#close', 'click', () => nook.send('min'))
+  on('#exit', 'click', () => nook.send('close'))
+  on('.settings #quitApp', 'click', () => nook.send('quit'))
 
-  $('#exit').on('click', () => {
-    nook.send('close')
-  })
-
-  $('.settings #quitApp').on('click', () => {
-    nook.send('quit')
-  })
-
-  $('#pause').on('click', () => {
+  on('#pause', 'click', () => {
     paused = !paused
     pause(paused)
     setSetting('paused', paused)
   })
 
-  $('.title #openGithub').on('click', (e) => {
-    nook.send('openProject')
+  on('.title #openGithub', 'click', () => nook.send('openProject'))
+
+  on('#credits', 'click', () => showPage('credits', '#home'))
+  on('#changelog', 'click', () => showPage('changelog', '#home'))
+  on('#settings', 'click', () => showPage('settings', '#home'))
+  on('#home', 'click', () => showPage('home', '#settings'))
+  on('#towntune_customize', 'click', () => showPage('tune-settings', '#settings'))
+  on('#kkCustomize', 'click', () => showPage('kk-customize', '#settings'))
+
+  on('#music', 'change', (e) => setSetting('soundVol', +e.currentTarget.value))
+  on('#rain', 'change', (e) => setSetting('rainVol', +e.currentTarget.value))
+  on('#gameSelect', 'change', (e) => setSetting('game', e.currentTarget.value))
+
+  onSettingChange('.settings #grandFather', 'grandFather')
+  onSettingChange('.settings #gameRain', 'gameRain')
+  onSettingChange('.settings #peacefulRain', 'peacefulRain')
+  onSettingChange('.settings #townTune', 'tuneEnabled')
+  onSettingChange('.settings #closeToBackground', 'closeToBackground')
+  onSettingChange('.settings #kkSaturday', 'kkSaturday')
+  onSettingChange('.settings #openOnStartup', 'openOnStartup')
+  onSettingChange('.settings #sourceSelect', 'musicSource', (el) => el.value)
+
+  on('.settings #lookSelect', 'change', async (e) => {
+    showLook(await setSetting('look', e.currentTarget.value))
   })
 
-  $('#credits').on('click', () => {
-    $('.page').addClass('hidden')
-    $('.credits.page').removeClass('hidden')
-    $('#settings').addClass('hidden')
-    $('#home').removeClass('hidden').focus()
+  on('.settings #langSelect', 'change', (e) => setSetting('lang', e.currentTarget.value))
+
+  on('.settings #clearSettings', 'click', () => {
+    if (confirm(`${i18n('Are you sure?')}\n\n${i18n('resetConfirm')}`)) nook.send('clearSettings')
   })
 
-  $('#changelog').on('click', () => {
-    $('.page').addClass('hidden')
-    $('.changelog.page').removeClass('hidden')
+  for (const [id, kind] of [['downloadHourly', 'hourly'], ['downloadKK', 'kk'], ['downloadRain', 'rain']]) {
+    on(`.settings #${id}`, 'click', (e) => {
+      startDownload(e.currentTarget)
+      nook.send('library:download', kind)
+      setCooldown()
+    })
+  }
 
-    $('#settings').addClass('hidden')
-    $('#home').removeClass('hidden').focus()
-  })
-
-  $('#towntune_customize').on('click', () => {
-    $('.page').addClass('hidden')
-    $('.tune-settings.page').removeClass('hidden')
-
-    $('#home').addClass('hidden')
-    $('#settings').removeClass('hidden').focus()
-  })
-
-  $('#kkCustomize').on('click', () => {
-    $('.page').addClass('hidden')
-    $('.kk-customize.page').removeClass('hidden')
-
-    $('#home').addClass('hidden')
-    $('#settings').removeClass('hidden').focus()
-  })
-
-  $('#music').on('change', (e) => {
-    setSetting('soundVol', +e.target.value)
-  })
-
-  $('#rain').on('change', (e) => {
-    setSetting('rainVol', +e.target.value)
-  })
-
-  $('#gameSelect').on('change', (e) => {
-    setSetting('game', e.target.value)
-  })
-
-  $('#settings').on('click', () => {
-    $('.page').addClass('hidden')
-    $('.settings.page').removeClass('hidden')
-
-    $('#settings').addClass('hidden')
-    $('#home').removeClass('hidden').focus()
-  })
-
-  $('#home').on('click', () => {
-    $('.page').addClass('hidden')
-    $('.home.page').removeClass('hidden')
-
-    $('#home').addClass('hidden')
-    $('#settings').removeClass('hidden').focus()
-  })
-
-  $('.settings #grandFather').on('change', (e) => {
-    setSetting('grandFather', e.target.checked)
-    setCooldown()
-  })
-
-  $('.settings #gameRain').on('change', (e) => {
-    setSetting('gameRain', e.target.checked)
-    setCooldown()
-  })
-
-  $('.settings #peacefulRain').on('change', (e) => {
-    setSetting('peacefulRain', e.target.checked)
-    setCooldown()
-  })
-
-  $('.settings #townTune').on('change', (e) => {
-    setSetting('tuneEnabled', e.target.checked)
-    setCooldown()
-  })
-
-  $('.settings #closeToBackground').on('change', (e) => {
-    setSetting('closeToBackground', e.target.checked)
-    setCooldown()
-  })
-
-  $('.settings #kkSaturday').on('change', (e) => {
-    setSetting('kkSaturday', e.target.checked)
-    setCooldown()
-  })
-
-  $('.settings #openOnStartup').on('change', (e) => {
-    setSetting('openOnStartup', e.target.checked)
-    setCooldown()
-  })
-
-  $('.settings #sourceSelect').on('change', (e) => {
-    setSetting('musicSource', e.target.value)
-    setCooldown()
-  })
-
-  $('.settings #lookSelect').on('change', async (e) => {
-    showLook(await setSetting('look', e.target.value))
-  })
-
-  $('.settings #langSelect').on('change', (e) => {
-    setSetting('lang', e.target.value)
-  })
-
-  $('.settings #clearSettings').on('click', async (e) => {
-    const r = confirm(`${i18n('Are you sure?')}\n\n${i18n('resetConfirm')}`)
-    if (r) nook.send('clearSettings')
-  })
-
-  $('.settings #downloadHourly').on('click', async (e) => {
-    startDownload(e.currentTarget)
-    nook.send('library:download', 'hourly')
-    setCooldown()
-  })
-
-  $('.settings #downloadKK').on('click', async (e) => {
-    startDownload(e.currentTarget)
-    nook.send('library:download', 'kk')
-    setCooldown()
-  })
-
-  $('.settings #downloadRain').on('click', async (e) => {
-    startDownload(e.currentTarget)
-    nook.send('library:download', 'rain')
-    setCooldown()
-  })
-
-  $('.settings #updateCheck').on('change', async (e) => {
-    updateState = await nook.setUpdateCheck(e.target.checked)
+  on('.settings #updateCheck', 'change', async (e) => {
+    updateState = await nook.setUpdateCheck(e.currentTarget.checked)
     showUpdates()
   })
 
-  $('#getUpdate').on('click', () => nook.send('ui:openUpdate'))
+  on('#getUpdate', 'click', () => nook.send('ui:openUpdate'))
 
   const answerMusicOffer = async (answer) => {
-    $('.music-offer button').attr('disabled', 'true')
+    for (const button of $$('.music-offer button')) button.disabled = true
     if (answer === 'all') startDownload()
     await nook.answerMusicOffer(answer)
     musicOfferAnswered = true
-    $('.music-offer').addClass('hidden')
+    setHidden('.music-offer', true)
     $('#home').focus()
   }
-  $('#offerDownloadAll').on('click', () => answerMusicOffer('all'))
-  $('#offerNotNow').on('click', () => answerMusicOffer('later'))
+  on('#offerDownloadAll', 'click', () => answerMusicOffer('all'))
+  on('#offerNotNow', 'click', () => answerMusicOffer('later'))
 
-  $('.kk-customize #save_kk').on('click', (e) => {
-    const list = []
-    $('.kk-customize input').each((i, e) => {
-      if ($(e).prop('checked') === true) {
-        list.push($(e).attr('data-title'))
-      }
-    })
+  const kkInputs = () => $$('.kk-customize input')
+  const kkLabels = () => $$('.kk-customize label')
+  const isRadio = (label) => label.textContent.includes('Radio')
 
-    setSetting('kkEnabled', list)
-
-    $(e.currentTarget).text(i18n($(e.currentTarget).attr('data-i18n-alt')))
-    setTimeout(() => {
-      $(e.currentTarget).text(i18n($(e.currentTarget).attr('data-i18n')))
-    }, 1000)
+  on('.kk-customize #save_kk', 'click', (e) => {
+    setSetting('kkEnabled', kkInputs().filter(input => input.checked).map(input => input.dataset.title))
+    flash(e.currentTarget)
   })
+  on('.kk-customize #check_kk', 'click', () => { for (const input of kkInputs()) input.checked = true })
+  on('.kk-customize #uncheck_kk', 'click', () => { for (const input of kkInputs()) input.checked = false })
+  on('.kk-customize #live_kk', 'click', () => { for (const label of kkLabels()) $('input', label).checked = !isRadio(label) })
+  on('.kk-customize #radio_kk', 'click', () => { for (const label of kkLabels()) $('input', label).checked = isRadio(label) })
 
-  $('.kk-customize #check_kk').on('click', () => {
-    $('.kk-customize input').prop('checked', true)
-  })
+  const tuneSliders = () => $$('.tune-settings input[type="range"]')
 
-  $('.kk-customize #uncheck_kk').on('click', () => {
-    $('.kk-customize input').prop('checked', false)
-  })
-
-  $('.kk-customize #live_kk').on('click', () => {
-    $('.kk-customize label').not(':contains(Radio)').find('input').prop('checked', true)
-    $('.kk-customize label').filter(':contains(Radio)').find('input').prop('checked', false)
-  })
-
-  $('.kk-customize #radio_kk').on('click', () => {
-    $('.kk-customize label').filter(':contains(Radio)').find('input').prop('checked', true)
-    $('.kk-customize label').not(':contains(Radio)').find('input').prop('checked', false)
-  })
-
-  $('.tune-settings input[type="range"]').on('wheel', e => {
+  on('.tune-settings input[type="range"]', 'wheel', (e) => {
     e.preventDefault()
     e.stopPropagation()
-    if (e.originalEvent.deltaY < 0) {
+    if (e.deltaY < 0) {
       e.currentTarget.valueAsNumber += 1
     } else {
       e.currentTarget.value -= 1
     }
     e.currentTarget.dispatchEvent(new CustomEvent('input'))
-  })
+  }, { passive: false })
 
-  $('.tune-settings input[type="range"]').on('click', e => {
+  on('.tune-settings input[type="range"]', 'click', (e) => {
     e.currentTarget.dispatchEvent(new CustomEvent('input'))
   })
 
-  $('.tune-settings input[type="range"]').on('input', e => {
-    const el = $(e.currentTarget)
-    nook.send('player:preview', ['playNote', el.val()])
-    el.attr('c', el.val())
+  on('.tune-settings input[type="range"]', 'input', (e) => {
+    const slider = e.currentTarget
+    nook.send('player:preview', ['playNote', slider.value])
+    slider.setAttribute('c', slider.value)
   })
 
-  $('#save_tune').on('click', () => {
-    const saveTune = $('#save_tune')
-    const tune = []
-    $('.tune-settings input[type="range"]').each((i, e) => {
-      tune.push(TUNES[$(e).val() - 1])
-    })
-    setSetting('tune', tune)
-    saveTune.text(i18n(saveTune.attr('data-i18n-alt')))
-    setTimeout(() => {
-      saveTune.text(i18n(saveTune.attr('data-i18n')))
-    }, 1000)
+  on('#save_tune', 'click', (e) => {
+    setSetting('tune', tuneSliders().map(slider => TUNES[slider.value - 1]))
+    flash(e.currentTarget)
   })
 
-  $('#play_tune').on('click', () => {
+  on('#play_tune', 'click', () => {
     clearInterval(blinkers)
-    const tune = []
-    $('.tune-settings input[type="range"]').each((i, e) => {
-      tune.push($(e).val())
-    })
+    const tune = tuneSliders().map(slider => slider.value)
     nook.send('player:preview', ['playTune', tune])
+    const labels = $$('.tune-settings label')
     let i = 1
-    $('.tune-settings label').eq(0).addClass('blink')
+    labels[0].classList.add('blink')
     blinkers = setInterval(() => {
-      if (i === tune.length) {
-        $('.tune-settings label').removeClass('blink')
-        clearInterval(blinkers)
-      } else {
-        // Add some class
-        $('.tune-settings label').removeClass('blink').eq(i).addClass('blink')
-      }
+      for (const label of labels) label.classList.remove('blink')
+      if (i === tune.length) clearInterval(blinkers)
+      else labels[i].classList.add('blink')
       i++
     }, 350)
   })
 }
 
 const showErr = (err) => {
-  $('.error div').text(err).parent().addClass('show-error')
-  setTimeout(() => {
-    $('.error').removeClass('show-error')
-  }, 4000)
+  const box = $('.error')
+  $('div', box).textContent = err
+  box.classList.add('show-error')
+  setTimeout(() => box.classList.remove('show-error'), 4000)
 }
 
 // The thin download progress line across the top of the window. Grows to the
@@ -825,7 +718,7 @@ let look = 'cafe'
 const showLook = (value) => {
   look = value === 'classic' ? 'classic' : 'cafe'
   document.documentElement.dataset.look = look
-  $('#lookSelect').val(look)
+  setValue('#lookSelect', look)
 }
 
 // Show focus rings while the user navigates by keyboard, and hide them again
@@ -857,17 +750,20 @@ const onMessage = (arg) => {
     replaceData.downloadedRainFiles = arg[1].downloadedRainFiles
   } else if (arg[0] === 'downloadDoneAll') {
     downloading = false
-    $('.settings .download').removeAttr('disabled')
-    $('.settings .download').each((i, e) => $(e).text(i18n($(e).attr('data-i18n'))))
+    for (const el of $$('.settings .download')) {
+      el.disabled = false
+      el.textContent = i18n(el.getAttribute('data-i18n'))
+    }
   } else if (arg[0] === 'updateGame') {
-    $('#gameSelect').val(arg[1])
+    setValue('#gameSelect', arg[1])
   } else if (arg[0] === 'trayAvailable') {
     trayAvailable = !!arg[1]
     updateCloseTitle()
   }
 }
 
-$(document).ready(async () => {
+// The script runs once the page has loaded (it's deferred).
+const start = async () => {
   const data = await nook.init()
   translations = data.translations
   changelog = data.changelog
@@ -884,5 +780,7 @@ $(document).ready(async () => {
   Object.assign(replaceData, data.counts)
   rendered = true
   changeLang(settings.lang, false, { showChangelog: data.showChangelog })
-  progress = progressBar($('.header')[0])
-})
+  progress = progressBar($('.header'))
+}
+
+start()

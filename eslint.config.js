@@ -3,7 +3,7 @@ const neostandard = require('neostandard')
 
 module.exports = [
   ...neostandard({
-    ignores: ['app/main/js/*.min.js', 'dist/**', 'flatpak-build/**', 'flatpak-repo/**'],
+    ignores: ['dist/**', 'flatpak-build/**', 'flatpak-repo/**'],
     globals: ['nook']
   })
 ]

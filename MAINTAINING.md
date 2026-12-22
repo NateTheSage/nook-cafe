@@ -170,14 +170,6 @@ changes it, update `aur.yml`.
 
 ## Known follow-ups
 
-- **jQuery** (`app/main/js/jquery-<version>.min.js`) is the one vendored
-  library, so `npm audit` can't see it. Check https://jquery.com/download/ at
-  each release. To update: download the `jquery` tarball from the npm
-  registry, check it against the registry's `dist.integrity` hash, copy
-  `dist/jquery.min.js` in under the new version's name, change the `<script>`
-  tag in `app/main/index.html`, and run the tests. The UI is small enough to
-  drop jQuery eventually.
-
 - **Build tool overrides.** electron-builder 26 depends on versions of
   `tar`, `minimatch` and `semver` with known advisories, and only
   electron-builder 27 (still in alpha) moves past them. `overrides` in

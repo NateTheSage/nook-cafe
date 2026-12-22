@@ -1,0 +1,113 @@
+'use strict'
+
+/* global OscillatorNode, kkEnabled, tune, tuneEnabled, grandFather, kkSaturday */ // the player page's own variables, read in evaluate()
+
+// The window's controls that the other tests don't reach: the K.K. playlist
+// editor, the town tune editor, the language list and the remaining
+// checkboxes. Each change should be shown, saved and reach the player.
+
+const test = require('node:test')
+const assert = require('node:assert')
+const { startMusicServer } = require('../helpers/music-server')
+const h = require('../helpers/app')
+
+const kkSongs = require('../../app/kk.json')
+const radioSongs = kkSongs.filter(s => s.includes('Radio'))
+
+let server
+let run
+
+test.before(async () => {
+  server = await startMusicServer()
+  run = await h.launch({ server })
+})
+
+test.after(async () => {
+  if (run) await run.app.close().catch(() => {})
+  await server.close()
+  if (run) h.removeHome(run.home)
+})
+
+const checkedSongs = () => run.ui.$$eval('.kk-customize input', inputs => inputs.filter(i => i.checked).map(i => i.dataset.title))
+
+test('the K.K. playlist buttons pick songs, and saving keeps them', async () => {
+  await h.openSettings(run.ui)
+  await run.ui.click('#kkCustomize')
+  await run.ui.waitForSelector('.kk-customize:not(.hidden)')
+  assert.deepStrictEqual(await checkedSongs(), kkSongs, 'all songs to begin with')
+
+  await run.ui.click('#uncheck_kk')
+  assert.deepStrictEqual(await checkedSongs(), [])
+  await run.ui.click('#radio_kk')
+  assert.deepStrictEqual(await checkedSongs(), radioSongs)
+  await run.ui.click('#live_kk')
+  assert.deepStrictEqual(await checkedSongs(), kkSongs.filter(s => !s.includes('Radio')))
+  await run.ui.click('#check_kk')
+  assert.strictEqual((await checkedSongs()).length, kkSongs.length)
+
+  await run.ui.click('#radio_kk')
+  await run.ui.click('#save_kk')
+  assert.strictEqual(await run.ui.textContent('#save_kk'), 'saved!')
+  await h.waitFor(async () => JSON.stringify(await run.player.evaluate(() => kkEnabled)) === JSON.stringify(radioSongs), { message: 'player playlist' })
+  assert.deepStrictEqual(h.readSetting(run.data, 'kkEnabled'), { songs: radioSongs })
+  await h.waitFor(async () => (await run.ui.textContent('#save_kk')) === 'save', { message: 'button text back' })
+})
+
+test('the town tune editor plays notes, and saves the tune', async () => {
+  await run.ui.click('#settings') // back to settings
+  await run.ui.waitForSelector('.settings:not(.hidden)')
+  await run.ui.click('#towntune_customize')
+  await run.ui.waitForSelector('.tune-settings:not(.hidden)')
+
+  // Record the beeps the player starts.
+  await run.player.evaluate(() => {
+    window.__notes = []
+    const start = OscillatorNode.prototype.start
+    OscillatorNode.prototype.start = function (...args) { window.__notes.push(this.frequency.value); return start.apply(this, args) }
+  })
+  const first = run.ui.locator('.tune-settings input[type="range"]').first()
+  const before = Number(await first.inputValue())
+  await first.hover()
+  await run.ui.mouse.wheel(0, -100) // up a note
+  await h.waitFor(async () => Number(await first.inputValue()) === before + 1, { message: 'wheel moved the note' })
+  assert.strictEqual(await first.getAttribute('c'), String(before + 1))
+  await h.waitFor(() => run.player.evaluate(() => window.__notes.length > 0), { message: 'note played' })
+
+  await run.ui.click('#save_tune')
+  const expected = await run.ui.$$eval('.tune-settings input[type="range"]', (inputs) => inputs.map(i => Number(i.value)))
+  const TUNES = ['zZz', '-', 'G0', 'A1', 'B1', 'C1', 'D1', 'E1', 'F1', 'G1', 'A2', 'B2', 'C2', 'D2', 'E2', '?']
+  const notes = expected.map(n => TUNES[n - 1])
+  await h.waitFor(async () => JSON.stringify(await run.player.evaluate(() => tune)) === JSON.stringify(notes), { message: 'player tune' })
+  assert.deepStrictEqual(h.readSetting(run.data, 'tune'), { tune: notes })
+
+  await run.ui.click('#play_tune')
+  assert.strictEqual(await run.ui.locator('.tune-settings label.blink').count(), 1, 'the first note blinks')
+  await h.waitFor(async () => (await run.ui.locator('.tune-settings label.blink').count()) === 0, { timeout: 10000, message: 'blinking stops' })
+})
+
+test('the remaining checkboxes are saved and reach the player', async () => {
+  await run.ui.click('#settings')
+  await run.ui.waitForSelector('.settings:not(.hidden)')
+  for (const [id, key, field, variable] of [
+    ['grandFather', 'grandFather', 'enabled', () => grandFather],
+    ['townTune', 'tuneEnabled', 'tuneEnabled', () => tuneEnabled],
+    ['kkSaturday', 'kkSaturday', 'enabled', () => kkSaturday]
+  ]) {
+    const was = await run.ui.isChecked(`#${id}`)
+    await run.ui.waitForSelector(`#${id}:not([disabled])`)
+    await run.ui.click(`label:has(#${id})`)
+    await h.waitFor(async () => (await run.player.evaluate(variable)) === !was, { message: `${id} in the player` })
+    assert.deepStrictEqual(h.readSetting(run.data, key), { [field]: !was })
+  }
+})
+
+test('choosing a language translates the window and is saved', async () => {
+  await run.ui.waitForSelector('#langSelect:not([disabled])')
+  await run.ui.selectOption('#langSelect', 'de')
+  await h.waitFor(async () => (await run.ui.textContent('.settings [data-i18n="player settings"]')) === 'Audioeinstellungen', { message: 'German' })
+  assert.deepStrictEqual(h.readSetting(run.data, 'lang'), { lang: 'de' })
+  assert.match(await run.ui.textContent('.libraryCount'), /\d+\/293/, 'counts still filled in')
+  await run.ui.selectOption('#langSelect', 'en')
+  await h.waitFor(async () => (await run.ui.textContent('.settings [data-i18n="player settings"]')) === 'player settings', { message: 'English again' })
+  assert.deepStrictEqual(run.pageErrors, [])
+})
