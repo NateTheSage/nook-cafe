@@ -233,7 +233,7 @@ button#getUpdate {
     font-size: 10px;
 }
 
-/* "update available": in the tip colour, so it stands out from its neighbours. */
+/* "update available": in the tip color, so it stands out from its neighbors. */
 button#getUpdate {
     color: var(--tip);
 }

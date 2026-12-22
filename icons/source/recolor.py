@@ -46,7 +46,7 @@ face = Image.new('RGBA', img.size)
 face.putdata([recolor(p) for p in img.get_flattened_data()])
 face.save(f'{outdir}/face.png')
 
-# Badge: rounded square in the look's colours, a rim, and the face on top.
+# Badge: rounded square in the look's colors, a rim, and the face on top.
 N = 1024
 badge = Image.new('RGBA', (N, N), (0, 0, 0, 0))
 grad = Image.new('RGBA', (N, N))

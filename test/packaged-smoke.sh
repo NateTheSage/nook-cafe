@@ -38,7 +38,7 @@ echo "packaged smoke: starts and saves settings"
 # 2. Can't be used as a plain Node.js runtime.
 out=$(ELECTRON_RUN_AS_NODE=1 HOME="$home" XDG_CONFIG_HOME="$home/.config" timeout 15 "$bin" $extra -e 'console.log("RAN-AS-NODE")' 2>&1 || true)
 case $out in
-	*RAN-AS-NODE*) fail "ELECTRON_RUN_AS_NODE is honoured (the RunAsNode fuse is on)" ;;
+	*RAN-AS-NODE*) fail "ELECTRON_RUN_AS_NODE is honored (the RunAsNode fuse is on)" ;;
 esac
 echo "packaged smoke: ELECTRON_RUN_AS_NODE is ignored"
 

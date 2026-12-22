@@ -57,6 +57,9 @@ translation can be finished a bit at a time.
   store listings). Game names in the game list are fine.
 - **No analytics, accounts or tracking.** The only network requests are for
   music and the daily update check.
+- **American English** for the app's English text, the docs and the code
+  ("color", "center", "behavior", "canceled"). Translations follow their
+  own language's conventions.
 
 By contributing, you agree that your work is shared under the project's
 [ISC license](LICENSE).

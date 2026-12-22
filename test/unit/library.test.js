@@ -1,7 +1,7 @@
 'use strict'
 
 // The download library against the fake music server: caching, source
-// preference and fallback, offline behaviour, background jobs and reset.
+// preference and fallback, offline behavior, background jobs and reset.
 
 const test = require('node:test')
 const assert = require('node:assert')
@@ -169,7 +169,7 @@ test('cancel, clear and redownload (the reset button)', async (t) => {
   const big = lib.runJob('big', sources.allHourlyTracks())
   await new Promise(resolve => setTimeout(resolve, 300))
   await lib.cancelAll()
-  assert.strictEqual(await big, 'cancelled')
+  assert.strictEqual(await big, 'canceled')
   assert(lib.counts().downloadedFiles < 293)
 
   await lib.clearFiles()

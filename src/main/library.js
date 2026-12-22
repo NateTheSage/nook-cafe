@@ -289,13 +289,13 @@ class Library {
       let done = 0
       let failures = 0
       let aborted = false
-      let cancelled = false
+      let canceled = false
       const total = todo.length
       onProgress(total ? 1 : 100)
 
       const worker = async () => {
-        while (todo.length && !aborted && !cancelled) {
-          if (generation !== this.generation) { cancelled = true; break }
+        while (todo.length && !aborted && !canceled) {
+          if (generation !== this.generation) { canceled = true; break }
           const track = todo.shift()
           const result = await this.fetchForSync(track)
           if (result === 'failed') {
@@ -313,7 +313,7 @@ class Library {
       this.activeJob = null
       onProgress(100)
       if (aborted) return 'failed'
-      return cancelled ? 'cancelled' : 'done'
+      return canceled ? 'canceled' : 'done'
     }
 
     const result = this.jobChain.then(run, run)

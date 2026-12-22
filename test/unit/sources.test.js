@@ -5,7 +5,7 @@ const assert = require('node:assert')
 const sources = require('../../src/main/sources')
 const kkSongs = require('../../app/kk.json')
 
-test('catalogue sizes', () => {
+test('catalog sizes', () => {
   assert.strictEqual(sources.GAMES.length, 14)
   // 12 games x 24 hours, Pocket Camp's 4 periods, Population Growing's rainy day.
   assert.strictEqual(sources.allHourlyTracks().length, 12 * 24 + 4 + 1)

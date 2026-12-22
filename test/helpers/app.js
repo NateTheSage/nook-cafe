@@ -97,7 +97,7 @@ const openSettings = async (ui) => {
   await ui.waitForSelector('.settings:not(.hidden)')
 }
 
-// Main window state, for checking minimize / hide behaviour.
+// Main window state, for checking minimize / hide behavior.
 const windowState = (app) => app.evaluate(({ BrowserWindow }) => {
   const w = BrowserWindow.getAllWindows().find(w => w.getTitle() === 'Nook Café')
   return { visible: w.isVisible(), minimized: w.isMinimized(), minimizeCalls: global.__minimizeCalls || 0 }

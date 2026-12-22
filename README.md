@@ -19,7 +19,7 @@ from earlier Nook versions carry over. See [Credits](#credits).
 ## What's new in Nook Café
 
 **Looks**
-- A new default look, **The Perch**: warm cream and coffee colours, the
+- A new default look, **The Perch**: warm cream and coffee colors, the
   Nunito font and a matching icon that is easier to spot on the taskbar and in
   the tray.
 - The original purple look is still there as **Classic Nook Desktop**, under
@@ -108,7 +108,7 @@ the newer file the same way.
 
 | Package | Best for | Install |
 | --- | --- | --- |
-| `.deb` | Debian, Ubuntu, Mint, Pop!\_OS | Open it in your software centre, or `sudo apt install ./nook-cafe-*.deb` |
+| `.deb` | Debian, Ubuntu, Mint, Pop!\_OS | Open it in your software center, or `sudo apt install ./nook-cafe-*.deb` |
 | `.rpm` | Fedora, RHEL, openSUSE | `sudo dnf install ./nook-cafe-*.rpm` (openSUSE: `sudo zypper install`) |
 | `.pacman` | Arch, Manjaro, EndeavourOS | `sudo pacman -U nook-cafe-*.pacman` |
 | Flatpak | Any distribution with Flatpak, including immutable ones (Silverblue, SteamOS, Bazzite) | See [Flatpak](#flatpak) below |
@@ -152,13 +152,13 @@ quit from Settings, or turn off "Keep playing when the window is closed".
 - **NoodleSushi** (open on startup), **Ardi C. (Zaski)** (French translation),
   **albanobattistella** (Italian translation), **Alban Zekthi** (Wild World /
   City Folk labels).
-- The Perch's colours were inspired by
+- The Perch's colors were inspired by
   [Animalese Typing Desktop](https://github.com/joshxviii/animalese-typing-desktop)
   by joshxviii. Its font is [Nunito](https://github.com/googlefonts/nunito)
   (SIL Open Font License, `app/main/font/Nunito-OFL.txt`).
 - Music hosted by mn6 and by the
   [Animal Crossing Music extension](https://github.com/animal-crossing-music-extension/ac-music-extension)
-  project, whose loop points (zlib licence) Nook uses.
+  project, whose loop points (zlib license) Nook uses.
 
 The same list appears in the app under "credits". Animal Crossing music and
 K.K. Slider are © Nintendo. Nook Café is a fan project and is not affiliated

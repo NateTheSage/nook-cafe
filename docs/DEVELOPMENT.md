@@ -109,7 +109,7 @@ Nook Café does not ship any music. It streams and caches it from:
 - **Nook** (mn6's server) – every game, the rain sounds and all K.K. songs.
 - **AC Music Extension** (acmusicext.com) – the four main games, with loop
   points from the [Animal Crossing Music extension](https://github.com/animal-crossing-music-extension/ac-music-extension)
-  (zlib licence) for seamless looping.
+  (zlib license) for seamless looping.
 
 The preferred source is chosen in settings; anything it lacks comes from the
 other. Everything that plays is kept on disk. Rain and the selected game

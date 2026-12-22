@@ -2,7 +2,7 @@
 
 // The hourly chime tune and the tune editor's preview beep, on the player's
 // AudioContext. These replace Wad.js, of which only this much was used, and
-// keep its behaviour:
+// keep its behavior:
 //
 // - Chime: each note plays its own slice of chime.ogg (4 s per note) and rings
 //   out, overlapping the next. Volume changes and stop() apply to the most

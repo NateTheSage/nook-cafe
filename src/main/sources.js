@@ -92,7 +92,7 @@ const nook = {
 // It has the four main games' hourly music, but no Pocket Camp, rain loops,
 // or the Population Growing cherry blossom / rainy day tunes. Its K.K. songs
 // use different names and versions, so they are not mapped here.
-// Loop points come from the extension's LoopTimes.js (zlib licence).
+// Loop points come from the extension's LoopTimes.js (zlib license).
 const ACM_GAMES = {
   'population-growing': ['animal-crossing', 'sunny'],
   'population-growing-snowy': ['animal-crossing', 'snowing'],

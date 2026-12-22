@@ -28,7 +28,7 @@ Small releases that fix what 2.0.0 turns up.
         a Flatpak repository on GitHub Pages
         (`natethesage.github.io/nook-cafe`).
       - People install once from a `.flatpakref` link, and from then on
-        `flatpak update` and their software centre keep Nook Café up to
+        `flatpak update` and their software center keep Nook Café up to
         date. The runtime still comes from Flathub.
       - The `.flatpak` files on the releases point at the same repository,
         so they update the same way.

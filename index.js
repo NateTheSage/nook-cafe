@@ -24,7 +24,7 @@ const sources = require('./src/main/sources')
 const { UpdateChecker, updatedByStore } = require('./src/main/updates')
 
 // The automated tests (test/) serve the music from a local fake server.
-// Never honoured in a packaged build.
+// Never honored in a packaged build.
 const TESTING = !app.isPackaged && !!process.env.NOOK_TEST_MUSIC_SERVER
 if (TESTING) sources.useTestServer(process.env.NOOK_TEST_MUSIC_SERVER)
 
@@ -546,7 +546,7 @@ if (!app.requestSingleInstanceLock()) {
 
   // Let settings saves that are still in flight finish (briefly) before exit,
   // so a change made just before quitting isn't lost. Electron ignores a
-  // second app.quit() once 'will-quit' is cancelled; every quit step has run
+  // second app.quit() once 'will-quit' is canceled; every quit step has run
   // by now, so exit directly.
   app.on('will-quit', (event) => {
     if (!settings.hasPendingWrites()) return
