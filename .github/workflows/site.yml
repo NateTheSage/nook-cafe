@@ -1,9 +1,11 @@
-name: Flatpak repository
+name: Site
 
-# Publishes a release's .flatpak files to the signed Flatpak repository on
-# GitHub Pages (natethesage.github.io/nook-cafe), so copies installed from
-# there update with `flatpak update`. Runs when a release is published, or
-# by hand for the latest release. Setup: MAINTAINING.md → Flatpak repository.
+# Publishes the site on GitHub Pages (natethesage.github.io/nook-cafe): the
+# download page for the latest release (site/) and, once its signing key is
+# set up, the signed Flatpak repository with that release's .flatpak files,
+# so copies installed from there update with `flatpak update`. Runs when a
+# release is published, or by hand for the latest release. Until Pages is
+# turned on it publishes nothing. Setup: MAINTAINING.md → Site.
 
 on:
   release:
@@ -18,7 +20,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: flatpak-repo
+  group: site
   cancel-in-progress: false
 
 jobs:
@@ -33,15 +35,7 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
-          HAS_KEY: ${{ secrets.FLATPAK_GPG_PRIVATE_KEY != '' }}
-        run: |
-          # Until the repository is set up (MAINTAINING.md), there's nothing
-          # to publish to.
-          if [ "$HAS_KEY" != true ]; then
-            echo "::notice::The Flatpak repository isn't set up yet (no FLATPAK_GPG_PRIVATE_KEY secret), so nothing was published"
-            exit 0
-          fi
-          gh workflow run flatpak-repo.yml --repo "$GITHUB_REPOSITORY" --ref main -f tag="$TAG"
+        run: gh workflow run site.yml --repo "$GITHUB_REPOSITORY" --ref main -f tag="$TAG"
 
   publish:
     if: github.event_name == 'workflow_dispatch'
@@ -56,7 +50,32 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Pages is turned on in the repository's settings (MAINTAINING.md →
+      # Site); until then, stop here rather than fail.
+      - name: Check that Pages is on
+        id: ready
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HAS_KEY: ${{ secrets.FLATPAK_GPG_PRIVATE_KEY != '' }}
+        run: |
+          if ! answer=$(gh api "repos/$GITHUB_REPOSITORY/pages" 2>&1 >/dev/null); then
+            case $answer in
+              *"HTTP 404"*)
+                echo "::notice::GitHub Pages isn't turned on for this repository yet, so the site wasn't published"
+                echo "pages=false" >> "$GITHUB_OUTPUT"
+                exit 0 ;;
+              *)
+                echo "::error::Couldn't check GitHub Pages: $answer"
+                exit 1 ;;
+            esac
+          fi
+          echo "pages=true" >> "$GITHUB_OUTPUT"
+          echo "flatpak=$HAS_KEY" >> "$GITHUB_OUTPUT"
+          if [ "$HAS_KEY" != true ]; then
+            echo "::notice::The Flatpak repository isn't set up yet (no FLATPAK_GPG_PRIVATE_KEY secret), so only the download page is published"
+          fi
       - name: Check the release
+        if: steps.ready.outputs.pages == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
@@ -69,6 +88,7 @@ jobs:
             exit 1
           fi
       - name: Download the Flatpaks
+        if: steps.ready.outputs.flatpak == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
@@ -78,6 +98,7 @@ jobs:
           ls *.flatpak
           grep '\.flatpak$' SHA256SUMS | sha256sum -c -
       - name: Install flatpak and ostree
+        if: steps.ready.outputs.flatpak == 'true'
         timeout-minutes: 20
         run: |
           for attempt in 1 2 3; do
@@ -87,8 +108,16 @@ jobs:
             sudo dpkg --configure -a || true
           done
       - id: pages
+        if: steps.ready.outputs.pages == 'true'
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-      - name: Build the signed repository
+      - name: Build the download page
+        if: steps.ready.outputs.pages == 'true' && steps.ready.outputs.flatpak != 'true'
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+          TAG: ${{ inputs.tag }}
+        run: sh site/build.sh site "$SITE_URL" "$TAG"
+      - name: Build the download page and the signed repository
+        if: steps.ready.outputs.flatpak == 'true'
         env:
           SIGNING_KEY: ${{ secrets.FLATPAK_GPG_PRIVATE_KEY }}
           SITE_URL: ${{ steps.pages.outputs.base_url }}
@@ -110,7 +139,9 @@ jobs:
           fi
           sh packaging/flatpak/publish-repo.sh site "$SITE_URL" "$key" bundles/*.flatpak
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: steps.ready.outputs.pages == 'true'
         with:
           path: site
       - id: deploy
+        if: steps.ready.outputs.pages == 'true'
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

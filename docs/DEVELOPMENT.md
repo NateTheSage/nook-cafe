@@ -18,6 +18,7 @@ npm run dist:snap    # snap (core24); needs snapcraft and LXD
 npm run dist:win     # one installer for x64 + arm64, portable exe, zips
 npm run dist:mac     # universal (Intel + Apple Silicon) dmg and zip; run on macOS
 npm run dist:unix    # platform-neutral app + launcher for BSD / system Electron
+npm run site         # the download page (site/) in dist/site, to preview
 ```
 
 | Platform | Packages | Notes |
@@ -101,7 +102,7 @@ to Flathub (see [the roadmap](ROADMAP.md)).
 - The Flatpak repository on GitHub Pages is signed with its own GPG key,
   and Flatpak checks every update against it. The key lives only in the
   `FLATPAK_GPG_PRIVATE_KEY` secret, which only the publishing workflow
-  (`.github/workflows/flatpak-repo.yml`) can read; the build jobs, which run
+  (`.github/workflows/site.yml`) can read; the build jobs, which run
   npm and electron-builder, never see it. The workflow only publishes the
   latest release, checks the files against its `SHA256SUMS`, and refuses a
   key that doesn't match `packaging/flatpak/nook-cafe.asc`.

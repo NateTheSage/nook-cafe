@@ -20,6 +20,7 @@
     "dist:linux": "electron-builder --linux --publish never",
     "dist:unix": "sh packaging/unix/build-app-tarball.sh",
     "dist:snap": "electron-builder --linux snap --publish never",
+    "site": "sh site/build.sh dist/site . $npm_package_version",
     "mirror-audio": "node scripts/mirror-audio.js",
     "check:electron": "node scripts/check-electron.js"
   },

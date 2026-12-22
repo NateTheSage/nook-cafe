@@ -1,6 +1,7 @@
 #!/bin/sh
-# Build the Flatpak repository site that GitHub Pages serves, from a
-# release's .flatpak bundles (.github/workflows/flatpak-repo.yml).
+# Build the site that GitHub Pages serves, with the Flatpak repository,
+# from a release's .flatpak bundles (.github/workflows/site.yml). The
+# download page comes from site/build.sh.
 #
 #   packaging/flatpak/publish-repo.sh <site dir> <site url> <key id> <bundle>...
 #
@@ -16,7 +17,7 @@ url=${2%/}
 key=$3
 shift 3
 [ $# -gt 0 ] || { echo "publish-repo: no bundles given" >&2; exit 1; }
-# The release's version, from a bundle's name, for the page's download links.
+# The release's version, from a bundle's name, for the download page.
 version=$(basename "$1" | sed -n 's/^nook-cafe-\(.*\)-linux-[a-z0-9_]*\.flatpak$/\1/p')
 [ -n "$version" ] || { echo "publish-repo: can't read the version from $1" >&2; exit 1; }
 
@@ -80,13 +81,7 @@ Icon=$url/icon.png
 GPGKey=$gpgkey
 EOF
 
-cp "$here/../../icons/nook.png" "$site/icon.png"
-# The install page and what it uses; @URL@ becomes the site's address and
-# @VERSION@ the release's.
-for f in style.css more.js pattern.svg nunito-latin-wght-normal.woff2 \
-  nunito-latin-ext-wght-normal.woff2 Nunito-OFL.txt; do
-  cp "$here/site/$f" "$site/$f"
-done
-sed -e "s#@URL@#$url#g" -e "s#@VERSION@#$version#g" "$here/site/index.html" > "$site/index.html"
+# The download page, with the Flatpak install section.
+sh "$here/../../site/build.sh" "$site" "$url" "$version" --flatpak
 
 echo "publish-repo: $site is ready for $url"

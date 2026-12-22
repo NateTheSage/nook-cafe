@@ -1,0 +1,63 @@
+'use strict'
+// The download page (site/build.sh), built both ways: on its own, and with
+// the Flatpak repository's section.
+
+const { test } = require('node:test')
+const assert = require('node:assert')
+const { execFileSync } = require('node:child_process')
+const fs = require('node:fs')
+const os = require('node:os')
+const path = require('node:path')
+
+const root = path.join(__dirname, '..', '..')
+const { version } = require('../../package.json')
+const RELEASE = `https://github.com/NateTheSage/nook-cafe/releases/download/v${version}/`
+// The shell script needs sh, which Windows runners don't have.
+const skip = process.platform === 'win32' && 'needs sh'
+
+function build (...flags) {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'nook-site-'))
+  execFileSync('sh', [path.join(root, 'site', 'build.sh'), out, 'https://example.test/nook-cafe/', version, ...flags], { stdio: 'pipe' })
+  return { out, html: fs.readFileSync(path.join(out, 'index.html'), 'utf8') }
+}
+
+function checkPage ({ out, html }) {
+  assert.doesNotMatch(html, /@[A-Z]+@/, 'every placeholder is filled')
+  assert.doesNotMatch(html, /flatpak-repo -->/, 'no marker comments are left')
+  // Files the page loads are in the site.
+  for (const [, file] of html.matchAll(/(?:href|src)="([^":#]+)"/g)) {
+    if (file.endsWith('.flatpakref') || file.endsWith('.flatpakrepo') || file.endsWith('.gpg')) continue
+    assert.ok(fs.existsSync(path.join(out, file)), `${file} is in the site`)
+  }
+  for (const file of fs.readFileSync(path.join(out, 'style.css'), 'utf8').matchAll(/url\(([^)]+)\)/g)) {
+    assert.ok(fs.existsSync(path.join(out, file[1])), `${file[1]} is in the site`)
+  }
+  // Downloads are this version's files.
+  const downloads = [...html.matchAll(/href="(https:\/\/github\.com\/[^"]+\/releases\/download\/[^"]+)"/g)].map(m => m[1])
+  assert.ok(downloads.length >= 9)
+  for (const link of downloads) {
+    assert.ok(link.startsWith(RELEASE + `nook-cafe-${version}-`), link)
+  }
+  fs.rmSync(out, { recursive: true })
+}
+
+test('the download page on its own says nothing about the Flatpak repository', { skip }, () => {
+  const page = build()
+  assert.doesNotMatch(page.html, /flatpakref|flatpakrepo|nook-cafe\.gpg|id="flatpak"/)
+  assert.match(page.html, /linux-x86_64\.flatpak"/, 'offers the .flatpak file')
+  assert.match(page.html, /class="main-pick" href="[^"]+\.AppImage"/, 'starts Linux with the AppImage')
+  checkPage(page)
+})
+
+test('with --flatpak, the page shows how to install from the repository', { skip }, () => {
+  const page = build('--flatpak')
+  assert.match(page.html, /<a class="main-pick" href="#flatpak">/)
+  assert.match(page.html, /<section id="flatpak"/)
+  assert.match(page.html, /flatpak install --user https:\/\/example\.test\/nook-cafe\/nook-cafe\.flatpakref/)
+  assert.doesNotMatch(page.html, /linux-x86_64\.flatpak"/, "doesn't offer the .flatpak file")
+  checkPage(page)
+})
+
+test('the build refuses a version that is not a release', { skip }, () => {
+  assert.throws(() => execFileSync('sh', [path.join(root, 'site', 'build.sh'), os.tmpdir(), '.', 'main'], { stdio: 'pipe' }))
+})
