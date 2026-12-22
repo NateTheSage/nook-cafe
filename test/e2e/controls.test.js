@@ -28,6 +28,9 @@ test.after(async () => {
   if (run) h.removeHome(run.home)
 })
 
+// The pages hear about a change before it's written to disk, so wait for the file.
+const savedAs = (key, value) => h.waitFor(() => JSON.stringify(h.readSetting(run.data, key)) === JSON.stringify(value), { message: `${key} saved` })
+
 const checkedSongs = () => run.ui.$$eval('.kk-customize input', inputs => inputs.filter(i => i.checked).map(i => i.dataset.title))
 
 test('the K.K. playlist buttons pick songs, and saving keeps them', async () => {
@@ -49,7 +52,7 @@ test('the K.K. playlist buttons pick songs, and saving keeps them', async () => 
   await run.ui.click('#save_kk')
   assert.strictEqual(await run.ui.textContent('#save_kk'), 'saved!')
   await h.waitFor(async () => JSON.stringify(await run.player.evaluate(() => kkEnabled)) === JSON.stringify(radioSongs), { message: 'player playlist' })
-  assert.deepStrictEqual(h.readSetting(run.data, 'kkEnabled'), { songs: radioSongs })
+  await savedAs('kkEnabled', { songs: radioSongs })
   await h.waitFor(async () => (await run.ui.textContent('#save_kk')) === 'save', { message: 'button text back' })
 })
 
@@ -78,7 +81,7 @@ test('the town tune editor plays notes, and saves the tune', async () => {
   const TUNES = ['zZz', '-', 'G0', 'A1', 'B1', 'C1', 'D1', 'E1', 'F1', 'G1', 'A2', 'B2', 'C2', 'D2', 'E2', '?']
   const notes = expected.map(n => TUNES[n - 1])
   await h.waitFor(async () => JSON.stringify(await run.player.evaluate(() => tune)) === JSON.stringify(notes), { message: 'player tune' })
-  assert.deepStrictEqual(h.readSetting(run.data, 'tune'), { tune: notes })
+  await savedAs('tune', { tune: notes })
 
   await run.ui.click('#play_tune')
   assert.strictEqual(await run.ui.locator('.tune-settings label.blink').count(), 1, 'the first note blinks')
@@ -97,7 +100,7 @@ test('the remaining checkboxes are saved and reach the player', async () => {
     await run.ui.waitForSelector(`#${id}:not([disabled])`)
     await run.ui.click(`label:has(#${id})`)
     await h.waitFor(async () => (await run.player.evaluate(variable)) === !was, { message: `${id} in the player` })
-    assert.deepStrictEqual(h.readSetting(run.data, key), { [field]: !was })
+    await savedAs(key, { [field]: !was })
   }
 })
 
@@ -107,7 +110,7 @@ test('choosing a language translates the window and is saved', async () => {
   await run.ui.waitForSelector('#langSelect:not([disabled])')
   await run.ui.selectOption('#langSelect', 'de')
   await h.waitFor(async () => (await run.ui.textContent('.settings [data-i18n="player settings"]')) === 'Audioeinstellungen', { message: 'German' })
-  assert.deepStrictEqual(h.readSetting(run.data, 'lang'), { lang: 'de' })
+  await savedAs('lang', { lang: 'de' })
   assert.match(await run.ui.textContent('.libraryCount'), /\d+\/293/, 'counts still filled in')
   await run.ui.selectOption('#langSelect', 'en')
   await h.waitFor(async () => (await run.ui.textContent('.settings [data-i18n="player settings"]')) === 'player settings', { message: 'English again' })
@@ -115,6 +118,8 @@ test('choosing a language translates the window and is saved', async () => {
 })
 
 test('the header buttons show their icons, and pause switches to play', async () => {
+  await run.ui.evaluate(() => window.nook.setSetting('lang', 'en'))
+  await h.waitFor(async () => (await run.ui.getAttribute('#pause', 'title')) === 'Pause', { message: 'English' })
   await h.goHome(run.ui)
   const icons = await run.ui.$$eval('.header button', buttons => Object.fromEntries(buttons.map(b => [b.id, b.textContent])))
   assert.deepStrictEqual(icons, { settings: '\uf013', home: '\uf015', pause: '\uf04c', close: '\uf068', exit: '\uf00d' })

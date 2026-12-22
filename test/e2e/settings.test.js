@@ -45,7 +45,7 @@ test('if open on startup fails, the box unticks and says so', async (t) => {
   await h.waitFor(async () => !(await run.ui.isChecked('#openOnStartup')), { message: 'checkbox reverted' })
   const error = await h.waitFor(() => run.ui.$eval('.error div', e => e.textContent), { message: 'error text' })
   assert.match(error, /startup/i)
-  assert.deepStrictEqual(h.readSetting(run.data, 'openOnStartup'), { enabled: false })
+  await h.waitFor(() => (h.readSetting(run.data, 'openOnStartup') || {}).enabled === false, { message: 'saved as off' })
 })
 
 test('the settings page has no download opt-out or offline wording', async (t) => {
@@ -130,8 +130,9 @@ test('settings changed in the window reach the player, and are saved', async (t)
   await run.ui.click('label:has(#peacefulRain)')
   await h.waitFor(() => run.player.evaluate('gameRain === false && peacefulRain === true'), { message: 'player rain swapped' })
   assert.strictEqual(await run.ui.isChecked('#gameRain'), false)
-  assert.deepStrictEqual(h.readSetting(run.data, 'gameRain'), { enabled: false })
-  assert.deepStrictEqual(h.readSetting(run.data, 'peacefulRain'), { enabled: true })
+  // The pages hear about a change before it's written to disk.
+  await h.waitFor(() => (h.readSetting(run.data, 'gameRain') || {}).enabled === false &&
+    (h.readSetting(run.data, 'peacefulRain') || {}).enabled === true, { message: 'rain choice saved' })
 })
 
 test('the main process refuses settings it doesn\'t know or values that aren\'t valid', async (t) => {
