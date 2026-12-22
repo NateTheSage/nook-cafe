@@ -111,3 +111,17 @@ test('choosing a language translates the window and is saved', async () => {
   await h.waitFor(async () => (await run.ui.textContent('.settings [data-i18n="player settings"]')) === 'player settings', { message: 'English again' })
   assert.deepStrictEqual(run.pageErrors, [])
 })
+
+test('the header buttons show their icons, and pause switches to play', async () => {
+  await h.goHome(run.ui)
+  const icons = await run.ui.$$eval('.header button', buttons => Object.fromEntries(buttons.map(b => [b.id, b.textContent])))
+  assert.deepStrictEqual(icons, { settings: '\uf013', home: '\uf015', pause: '\uf04c', close: '\uf068', exit: '\uf00d' })
+
+  await run.ui.click('#pause')
+  await h.waitFor(() => run.player.evaluate('paused === true'), { message: 'paused' })
+  assert.strictEqual(await run.ui.textContent('#pause'), '\uf04b', 'play icon while paused')
+  assert.strictEqual(await run.ui.getAttribute('#pause', 'title'), 'Play')
+  await run.ui.click('#pause')
+  await h.waitFor(() => run.player.evaluate('paused === false'), { message: 'playing' })
+  assert.strictEqual(await run.ui.textContent('#pause'), '\uf04c', 'pause icon while playing')
+})

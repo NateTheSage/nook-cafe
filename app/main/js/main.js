@@ -93,7 +93,7 @@ let progress
 // The minimize button always minimizes to the taskbar. The close button keeps
 // the music playing (in the tray when one is visible, otherwise minimized)
 // unless "Keep playing when the window is closed" is off.
-const minimizeString = () => '<button id="close" data-i18n-title="Minimize"></button>'
+const minimizeString = () => '<button id="close" data-i18n-title="Minimize">\uf068</button>'
 
 const closeTitle = () => {
   if (!settings.closeToBackground) return 'Exit Nook'
@@ -364,11 +364,15 @@ const template = () => `
 </div>
 `
 
+const ICON_PAUSE = '\uf04c'
+const ICON_PLAY = '\uf04b'
+
 const pause = (state) => {
   const btn = $('#pause')
   if (!btn) return
   btn.classList.toggle('paused', !!state)
-  btn.textContent = ''
+  // Icon font glyphs: play while paused, pause while playing.
+  btn.textContent = state ? ICON_PLAY : ICON_PAUSE
   btn.title = i18n(btn.getAttribute(state ? 'data-i18n-title-alt' : 'data-i18n-title'))
 }
 
