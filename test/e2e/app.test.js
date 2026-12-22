@@ -29,11 +29,11 @@ test('both windows are sandboxed, without Node.js', async () => {
     process: typeof process,
     bridge: Object.keys(window.nook || {}).sort()
   }))
-  assert.deepStrictEqual(await env(run.ui), { require: 'undefined', process: 'undefined', bridge: ['answerMusicOffer', 'init', 'onMessage', 'send', 'setLook', 'setUpdateCheck'] })
+  assert.deepStrictEqual(await env(run.ui), { require: 'undefined', process: 'undefined', bridge: ['answerMusicOffer', 'init', 'onMessage', 'onSettings', 'send', 'setLook', 'setSetting', 'setUpdateCheck'] })
   assert.deepStrictEqual(await env(run.player), {
     require: 'undefined',
     process: 'undefined',
-    bridge: ['init', 'loadChime', 'loadTrack', 'onCommand', 'send', 'setSetting']
+    bridge: ['init', 'loadChime', 'loadTrack', 'onCommand', 'onSettings', 'send']
   })
   const prefs = await run.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().map(w => {
     const p = w.webContents.getLastWebPreferences()

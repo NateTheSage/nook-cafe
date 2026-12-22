@@ -1,7 +1,8 @@
 'use strict'
 
 // Settings: open on startup (and its failure path), reset and redownload,
-// and the changelog / credits pages.
+// the changelog / credits pages, and how changes travel through the main
+// process (src/main/preferences.js) to the player.
 
 const test = require('node:test')
 const assert = require('node:assert')
@@ -113,4 +114,37 @@ test('a setting changed just before quitting is saved, and kept on the next star
   t.after(() => again.app.close().catch(() => {}))
   await h.openSettings(again.ui)
   assert.strictEqual(await again.ui.isChecked('#closeToBackground'), false)
+})
+
+test('settings changed in the window reach the player, and are saved', async (t) => {
+  const run = await withApp(t)
+  await h.goHome(run.ui)
+  await run.ui.fill('#music', '20')
+  await run.ui.dispatchEvent('#music', 'change')
+  await h.waitFor(() => run.player.evaluate('soundVol === 0.2'), { message: 'player volume' })
+  await h.waitFor(() => (h.readSetting(run.data, 'soundVol') || {}).volume === 20, { message: 'volume saved' })
+
+  await h.openSettings(run.ui)
+  await run.ui.click('label:has(#gameRain)')
+  await h.waitFor(() => run.player.evaluate('gameRain === true && peacefulRain === false'), { message: 'player rain' })
+  await run.ui.click('label:has(#peacefulRain)')
+  await h.waitFor(() => run.player.evaluate('gameRain === false && peacefulRain === true'), { message: 'player rain swapped' })
+  assert.strictEqual(await run.ui.isChecked('#gameRain'), false)
+  assert.deepStrictEqual(h.readSetting(run.data, 'gameRain'), { enabled: false })
+  assert.deepStrictEqual(h.readSetting(run.data, 'peacefulRain'), { enabled: true })
+})
+
+test('the main process refuses settings it doesn\'t know or values that aren\'t valid', async (t) => {
+  const run = await withApp(t)
+  const answers = await run.ui.evaluate(async () => [
+    await window.nook.setSetting('soundVol', 500),
+    await window.nook.setSetting('game', '../../evil'),
+    await window.nook.setSetting('latestVersion', { version: '0' }),
+    await window.nook.setSetting('meta-new-leaf-1am', {}),
+    await window.nook.setSetting('tune', ['G1'])
+  ])
+  assert.deepStrictEqual(answers.slice(0, 4), [50, 'new-leaf', null, null])
+  assert(Array.isArray(answers[4]) && answers[4].length === 16, 'the tune is unchanged')
+  for (const key of ['soundVol', 'game', 'tune']) assert.strictEqual(h.readSetting(run.data, key), null, `${key} not written`)
+  assert.strictEqual(await run.player.evaluate('soundVol'), 0.5)
 })

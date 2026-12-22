@@ -1,18 +1,18 @@
 'use strict'
 
 // Bridge for the hidden audio player window. The page has no Node.js access;
-// files, downloads and settings are handled by the main process.
+// files, downloads and settings are handled by the main process, which
+// sends the settings and every change to them.
 
 const { contextBridge, ipcRenderer } = require('electron')
 
-const SEND = new Set(['toWindow', 'playing', 'player:state'])
+const SEND = new Set(['toWindow', 'playing'])
 
 const toArrayBuffer = (bytes) =>
   bytes ? bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) : null
 
 contextBridge.exposeInMainWorld('nook', {
   init: () => ipcRenderer.invoke('player:init'),
-  setSetting: (key, value) => ipcRenderer.invoke('settings:set', key, value),
   // Resolves to { audio: ArrayBuffer, loop: {start, end} | null, source } or null.
   loadTrack: async (track) => {
     const res = await ipcRenderer.invoke('library:load', track)
@@ -25,5 +25,8 @@ contextBridge.exposeInMainWorld('nook', {
   },
   onCommand: (callback) => {
     ipcRenderer.on('toPlayer', (event, args) => callback(args))
+  },
+  onSettings: (callback) => {
+    ipcRenderer.on('settings:changed', (event, changes) => callback(changes))
   }
 })

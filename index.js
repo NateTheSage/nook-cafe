@@ -14,7 +14,8 @@ const fs = require('fs')
 const path = require('path')
 
 const pkg = require('./package.json')
-const { settings, PLAYER_KEYS } = require('./src/main/settings')
+const { settings } = require('./src/main/settings')
+const preferences = require('./src/main/preferences')
 const { Library } = require('./src/main/library')
 const { TrayController, shareTrayIconDir } = require('./src/main/tray')
 const autostart = require('./src/main/autostart')
@@ -57,16 +58,10 @@ const iconDir = app.isPackaged
 
 // ---- Looks --------------------------------------------------------------------
 
-// "cafe" is Nook Café's own look; "classic" is the purple Nook Desktop look.
-// The page styles itself from the setting; the main process swaps the window
-// and tray icons to match.
-// "cafe" is the look shown as The Perch; "classic" is the original Nook Desktop look.
-const LOOKS = ['cafe', 'classic']
-const DEFAULT_LOOK = 'cafe'
-const currentLook = () => {
-  const look = settings.get('look').look
-  return LOOKS.includes(look) ? look : DEFAULT_LOOK
-}
+// "cafe" is Nook Café's own look, shown as The Perch; "classic" is the purple
+// Nook Desktop look. The page styles itself from the setting; the main
+// process swaps the window and tray icons to match.
+const currentLook = () => prefs.look
 const lookIconDir = (look) => look === 'classic' ? path.join(iconDir, 'classic') : iconDir
 
 const applyLook = (look) => {
@@ -79,6 +74,12 @@ const applyLook = (look) => {
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(__dirname, rel), 'utf8'))
 const kkSongs = readJson('app/kk.json')
 
+// The user's settings (src/main/preferences.js), kept here and handed to
+// both pages, which send changes back through settings:set.
+let prefs = preferences.read(settings, { kkSongs })
+// Show the changelog on the first start of a new version.
+let showChangelog = false
+
 // ---- State ------------------------------------------------------------------
 
 let win = null
@@ -86,9 +87,7 @@ let playerWin = null
 let tray = null
 let library = null
 let updates = null
-let lastConfigs = null
 let quitting = false
-let playerPaused = false
 
 const log = (...args) => { if (!app.isPackaged) console.log('[nook]', ...args) }
 
@@ -98,6 +97,63 @@ const toWindow = (args) => {
 const toPlayer = (args) => {
   if (playerWin && !playerWin.isDestroyed()) playerWin.webContents.send('toPlayer', args)
 }
+
+// ---- Settings ---------------------------------------------------------------
+
+const toPages = (changes) => {
+  for (const w of [win, playerWin]) {
+    if (w && !w.isDestroyed()) w.webContents.send('settings:changed', changes)
+  }
+}
+
+const saveAll = async (changes) => {
+  const results = await Promise.allSettled(Object.entries(changes).map(([name, value]) => preferences.write(settings, name, value)))
+  for (const r of results) if (r.status === 'rejected') log('saving a setting failed:', r.reason)
+}
+
+const applyOpenOnStartup = async (enabled) => {
+  const res = await autostart.setOpenOnStartup(enabled)
+  if (res.ok) return
+  log('autostart failed:', res.error)
+  // Don't leave the checkbox claiming something that didn't happen.
+  if (enabled) {
+    prefs.openOnStartup = false
+    toPages({ openOnStartup: false })
+    await saveAll({ openOnStartup: false })
+  }
+  toWindow(['error', 'failedToSetStartup'])
+}
+
+// Apply checked changes: keep them, tell both pages, act on them, save them.
+const applyPreferences = async (changes) => {
+  for (const [name, value] of Object.entries(changes)) {
+    if (JSON.stringify(prefs[name]) === JSON.stringify(value)) delete changes[name]
+  }
+  if (!Object.keys(changes).length) return
+  Object.assign(prefs, changes)
+  toPages(changes)
+  if ('look' in changes) applyLook(changes.look)
+  if ('paused' in changes && tray) tray.update({ paused: changes.paused })
+  // These change what should be kept offline.
+  if (('game' in changes || 'musicSource' in changes) && library) library.scheduleAutoSync(2000)
+  await saveAll(changes)
+  if ('openOnStartup' in changes) await applyOpenOnStartup(changes.openOnStartup)
+}
+
+// A change from the main window. Returns the setting's value afterwards: the
+// new one, or the old one if the change was refused.
+const changePreference = async (name, value) => {
+  const checked = preferences.check(name, value, { kkSongs })
+  if (checked === undefined) return preferences.NAMES.includes(name) ? prefs[name] : null
+  const changes = { [name]: checked }
+  // Only one alternative rain sound at a time.
+  if (name === 'gameRain' && checked) changes.peacefulRain = false
+  if (name === 'peacefulRain' && checked) changes.gameRain = false
+  await applyPreferences(changes)
+  return prefs[name]
+}
+
+const togglePause = () => applyPreferences({ paused: !prefs.paused })
 
 // ---- Window visibility ------------------------------------------------------
 
@@ -126,7 +182,7 @@ const minimizeWindow = () => {
 // Unless the user turned it off, closing the window keeps the music playing:
 // in the tray when one is visible, otherwise minimized to the taskbar, so the
 // window can always be found again. Quit from the tray menu or Settings.
-const keepsPlayingOnClose = () => settings.get('closeToBackground').enabled !== false
+const keepsPlayingOnClose = () => prefs.closeToBackground
 
 const closeWindow = async () => {
   if (!keepsPlayingOnClose()) return quit()
@@ -277,7 +333,9 @@ const registerUiIpc = () => {
       kkSongs,
       version: app.getVersion(),
       platform: process.platform,
-      look: currentLook(),
+      settings: prefs,
+      counts: library.counts(),
+      showChangelog,
       musicOfferAnswered: !!settings.get('musicOffer').answer,
       updates: updates.state(),
       trayAvailable: await tray.refresh()
@@ -295,17 +353,9 @@ const registerUiIpc = () => {
     if (fromWindow(event, 'ui')) openUpdatePage()
   })
 
-  ipcMain.handle('ui:setLook', async (event, look) => {
-    if (!fromWindow(event, 'ui') || !LOOKS.includes(look)) return currentLook()
-    await settings.set('look', { look })
-    applyLook(look)
-    return look
-  })
-
-  // The page is ready for messages: resend the settings if the player
-  // finished loading first.
-  ipcMain.on('ui:ready', (event) => {
-    if (fromWindow(event, 'ui') && lastConfigs) toWindow(lastConfigs)
+  ipcMain.handle('settings:set', (event, name, value) => {
+    if (!fromWindow(event, 'ui')) return null
+    return changePreference(name, value)
   })
 
   ipcMain.on('min', (event) => { if (fromWindow(event, 'ui')) minimizeWindow() })
@@ -315,8 +365,9 @@ const registerUiIpc = () => {
     if (fromWindow(event, 'ui') && /^https:\/\//.test(PROJECT_URL)) shell.openExternal(PROJECT_URL)
   })
 
-  ipcMain.on('toPlayer', (event, args) => {
-    if (fromWindow(event, 'ui') && Array.isArray(args)) toPlayer(args)
+  // Notes played while composing the town tune.
+  ipcMain.on('player:preview', (event, args) => {
+    if (fromWindow(event, 'ui') && Array.isArray(args) && ['playNote', 'playTune'].includes(args[0])) toPlayer(args)
   })
 
   const downloadLibrary = async (kind) => {
@@ -363,8 +414,10 @@ const registerUiIpc = () => {
       // The setting is now "off"; make the login entry match.
       await autostart.setOpenOnStartup(false)
       await library.clearFiles()
-      lastConfigs = null
-      applyLook(DEFAULT_LOOK)
+      prefs = preferences.read(settings, { kkSongs })
+      showChangelog = false
+      applyLook(prefs.look)
+      tray.update({ paused: prefs.paused })
       showUpdateState(updates.state()) // checks are back on by default
       // Restart both pages from the default settings.
       win.webContents.reload()
@@ -379,41 +432,18 @@ const registerUiIpc = () => {
 
 // ---- IPC: player ------------------------------------------------------------
 
-// Settings changes that affect what should be kept offline.
-const SYNC_TRIGGERS = new Set(['game', 'musicSource'])
+// What the player may show in the main window.
+const PLAYER_MESSAGES = new Set(['error', 'updateGame'])
 
 const registerPlayerIpc = () => {
   ipcMain.handle('player:init', (event) => {
     if (!fromWindow(event, 'player')) return null
-    const stored = {}
-    for (const key of PLAYER_KEYS) stored[key] = settings.get(key)
-    return { settings: stored, kkSongs, version: app.getVersion(), counts: library.counts() }
+    return { settings: prefs, kkSongs }
   })
 
   ipcMain.handle('player:chime', (event) => {
     if (!fromWindow(event, 'player')) return null
     return fs.readFileSync(path.join(__dirname, 'app', 'hidden', 'chime.ogg'))
-  })
-
-  ipcMain.handle('settings:set', async (event, key, value) => {
-    if (!fromWindow(event, 'player') || !PLAYER_KEYS.includes(key)) return false
-    // Every setting is stored as a small plain object, e.g. { volume: 50 }.
-    if (!value || typeof value !== 'object' || Array.isArray(value)) return false
-    await settings.set(key, value)
-    if (SYNC_TRIGGERS.has(key)) library.scheduleAutoSync(2000)
-    if (key === 'openOnStartup') {
-      const res = await autostart.setOpenOnStartup(value && value.enabled)
-      if (!res.ok) {
-        log('autostart failed:', res.error)
-        // Don't leave the checkbox claiming something that didn't happen.
-        if (value && value.enabled) {
-          await settings.set('openOnStartup', { enabled: false })
-          toWindow(['setStartup', false])
-        }
-        toWindow(['error', 'failedToSetStartup'])
-      }
-    }
-    return true
   })
 
   ipcMain.handle('library:load', async (event, track) => {
@@ -422,9 +452,7 @@ const registerPlayerIpc = () => {
   })
 
   ipcMain.on('toWindow', (event, args) => {
-    if (!fromWindow(event, 'player') || !Array.isArray(args)) return
-    if (args[0] === 'configs') lastConfigs = args
-    toWindow(args)
+    if (fromWindow(event, 'player') && Array.isArray(args) && PLAYER_MESSAGES.has(args[0])) toWindow(args)
   })
 
   ipcMain.on('playing', (event, args) => {
@@ -432,13 +460,6 @@ const registerPlayerIpc = () => {
     const [game, track] = Array.isArray(args) ? args : []
     const playing = game ? `${APP_NAME} – playing ${game} (${track})` : `${APP_NAME} – playing nothing`
     tray.update({ playing })
-  })
-
-  ipcMain.on('player:state', (event, state) => {
-    if (!fromWindow(event, 'player') || !state) return
-    playerPaused = !!state.paused
-    tray.update({ paused: playerPaused })
-    toWindow(['setPaused', playerPaused])
   })
 }
 
@@ -484,11 +505,18 @@ if (!app.requestSingleInstanceLock()) {
       iconDir,
       trayIconDir: lookIconDir(currentLook()),
       onToggleWindow: toggleWindow,
-      onTogglePause: () => toPlayer(['paused', !playerPaused]),
+      onTogglePause: togglePause,
       onOpenUpdate: () => openUpdatePage(),
       onQuit: quit
     })
     await tray.refresh()
+    tray.update({ paused: prefs.paused })
+
+    // First start of this version: show what's new.
+    if (settings.get('latestVersion').version !== app.getVersion()) {
+      showChangelog = true
+      settings.set('latestVersion', { version: app.getVersion() }).catch(err => log('saving the version failed:', err))
+    }
 
     updates = new UpdateChecker({
       fetch: (url, opts) => net.fetch(url, opts),
@@ -509,7 +537,7 @@ if (!app.requestSingleInstanceLock()) {
     registerPlayerIpc()
     createWindows(autostart.startedHidden())
 
-    powerMonitor.on('suspend', () => toPlayer(['pauseIfPlaying']))
+    powerMonitor.on('suspend', () => { if (!prefs.paused) applyPreferences({ paused: true }) })
 
     library.scheduleAutoSync(10000)
   })

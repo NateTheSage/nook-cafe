@@ -28,10 +28,9 @@ const CHIME_MIN_LEVEL = 0.05
 const AudioContext = window.AudioContext
 
 let kkSongs = []
-let stored = {}
-let counts = {}
+// The game chosen in the window; K.K. Saturday nights play over it for a while.
+let savedGame
 let audioContext
-let musicSource
 let chime
 let chimeBuffer = null
 // The chime's volume as a share of the music volume, set before each tune so
@@ -51,7 +50,6 @@ let game
 let grandFather = false
 let hour
 let chimeInt
-let lang
 let tune
 let tuneEnabled
 let beepTimeout
@@ -60,10 +58,6 @@ let gameRain
 let peacefulRain
 let kkEnabled
 let kkSaturday
-let openOnStartup
-let closeToBackground
-let latestVersion
-let currentVersion
 
 const tunes = [
   'G0',
@@ -99,13 +93,6 @@ const games = [
   'population-growing', 'population-growing-snowy', 'population-growing-cherry', 'population-growing-rainy', 'wild-world', 'wild-world-rainy', 'wild-world-snowy', 'new-leaf', 'new-leaf-rainy', 'new-leaf-snowy', 'new-horizons', 'new-horizons-rainy', 'new-horizons-snowy', 'pocket-camp'
 ]
 
-const getStored = (key) => stored[key] || {}
-
-const setSetting = (key, value) => {
-  stored[key] = value
-  return nook.setSetting(key, value)
-}
-
 // One shared AudioContext (previously a new one leaked on every track).
 const getContext = () => {
   if (!audioContext) audioContext = new AudioContext()
@@ -127,8 +114,6 @@ const currentTrack = () => {
 const trackLabel = (track) => track.type === 'kk'
   ? ['K.K. Slider', track.song]
   : [convertGameToHuman(track.game), track.hour]
-
-const sendState = () => nook.send('player:state', { paused })
 
 const convertGameToHuman = (game) => {
   const g = game.split('-')
@@ -208,12 +193,10 @@ const stopAudio = async (mode = 'sound') => {
 const pauseClicked = async () => {
   if (!paused) {
     paused = true
-    sendState()
     await stopAudio('all')
     return 'done'
   } else {
     paused = false
-    sendState()
     playRain()
     await startAudio()
     return 'done'
@@ -319,7 +302,7 @@ const timeCheck = async () => {
         game = 'kk-slider-desktop'
         nook.send('toWindow', ['updateGame', game])
       } else if (kkSaturday && (newHour === '12am') && (new Date().getDay() === 0)) {
-        game = getStored('game').game || 'new-leaf'
+        game = savedGame
         nook.send('toWindow', ['updateGame', game])
       }
 
@@ -336,87 +319,45 @@ const restartSound = async () => {
   if (!paused) await playSound(currentTrack())
 }
 
-const handleIpc = async (event, arg) => {
-  const command = arg[0]
-  arg.shift()
+// Commands from the window: notes played while composing the town tune.
+const handleCommand = async ([command, value]) => {
+  if (command === 'playNote') await playBeep(value, 350)
+  else if (command === 'playTune') await playBeeps(value)
+}
 
-  if (command === 'musicVol') {
-    soundVol = +arg[0] / 100
+// Settings changes from the main process (the window, the tray, or after
+// suspend), { name: value }. Only the ones that change what's heard matter.
+const applySettings = async (changes) => {
+  const has = (name) => Object.hasOwn(changes, name)
+  if (has('soundVol')) {
+    soundVol = changes.soundVol / 100
     if (soundGain) soundGain.gain.value = soundVol
     if (chime) chime.setVolume(chimeVolume())
-    setSetting('soundVol', { volume: +arg[0] })
-  } else if (command === 'rainVol') {
-    rainVol = +arg[0] / 100
+  }
+  if (has('rainVol')) {
+    rainVol = changes.rainVol / 100
     if (rainGain) rainGain.gain.value = rainVol
-    setSetting('rainVol', { volume: +arg[0] })
-  } else if (command === 'grandFather') {
-    grandFather = arg[0]
-    setSetting('grandFather', { enabled: arg[0] })
-    await restartSound()
-  } else if (command === 'game') {
-    game = arg[0]
-    setSetting('game', { game })
-    await restartSound()
-  } else if (command === 'tuneEnabled') {
-    tuneEnabled = arg[0]
-    setSetting('tuneEnabled', { tuneEnabled: arg[0] })
-  } else if (command === 'closeToBackground') {
-    closeToBackground = !!arg[0]
-    setSetting('closeToBackground', { enabled: closeToBackground })
-  } else if (command === 'tune') {
-    tune = arg[0]
-    setSetting('tune', { tune })
-  } else if (command === 'playNote') {
-    await playBeep(arg[0], 350)
-  } else if (command === 'playTune') {
-    await playBeeps(arg[0])
-  } else if (command === 'paused') {
-    // Set an explicit state (the window and the tray can both send this).
-    if (!!arg[0] !== paused) {
-      setSetting('paused', { paused: !!arg[0] })
-      await pauseClicked()
-    } else {
-      sendState()
-    }
-  } else if (command === 'pauseIfPlaying') {
-    if (!paused) {
-      setSetting('paused', { paused: true })
-      await pauseClicked()
-    }
-  } else if (command === 'musicSource') {
-    musicSource = arg[0]
-    await setSetting('musicSource', { source: arg[0] })
-    await restartSound()
-  } else if (command === 'gameRain') {
-    gameRain = arg[0]
-    peacefulRain = false
-    setSetting('gameRain', { enabled: arg[0] })
-    setSetting('peacefulRain', { enabled: false })
+  }
+  if (has('tune')) tune = changes.tune
+  if (has('tuneEnabled')) tuneEnabled = changes.tuneEnabled
+  if (has('kkEnabled')) kkEnabled = changes.kkEnabled
+  if (has('grandFather')) grandFather = changes.grandFather
+  if (has('kkSaturday')) kkSaturday = changes.kkSaturday
+  if (has('game')) game = savedGame = changes.game
+
+  if (has('paused') && changes.paused !== paused) {
+    await pauseClicked()
+    return // starting again picks up everything else
+  }
+  if (has('gameRain') || has('peacefulRain')) {
+    if (has('gameRain')) gameRain = changes.gameRain
+    if (has('peacefulRain')) peacefulRain = changes.peacefulRain
     await stopAudio('rain')
-    await playRain()
-  } else if (command === 'peacefulRain') {
-    peacefulRain = arg[0]
-    gameRain = false
-    setSetting('peacefulRain', { enabled: arg[0] })
-    setSetting('gameRain', { enabled: false })
-    await stopAudio('rain')
-    await playRain()
-  } else if (command === 'kkEnabled') {
-    kkEnabled = arg[0]
-    setSetting('kkEnabled', { songs: arg[0] })
-    if (game === 'kk-slider-desktop') {
-      await restartSound()
-    }
-  } else if (command === 'kkSaturday') {
-    kkSaturday = arg[0]
-    setSetting('kkSaturday', { enabled: arg[0] })
+    if (!paused) await playRain()
+  }
+  if (['grandFather', 'game', 'musicSource', 'kkSaturday'].some(has) ||
+      (has('kkEnabled') && game === 'kk-slider-desktop')) {
     await restartSound()
-  } else if (command === 'openOnStartup') {
-    openOnStartup = arg[0]
-    setSetting('openOnStartup', { enabled: arg[0] })
-  } else if (command === 'lang') {
-    lang = arg[0]
-    setSetting('lang', { lang: arg[0] })
   }
 }
 
@@ -435,68 +376,18 @@ const doTick = async () => {
   }, 5000)
 }
 
-const doMain = async () => {
-  soundVol = getStored('soundVol').volume
-  rainVol = getStored('rainVol').volume
-  grandFather = getStored('grandFather').enabled
-  game = getStored('game').game
-  lang = getStored('lang').lang
-  tuneEnabled = getStored('tuneEnabled').tuneEnabled
-  closeToBackground = getStored('closeToBackground').enabled
-  tune = getStored('tune').tune
-  paused = getStored('paused').paused
-  gameRain = getStored('gameRain').enabled
-  peacefulRain = getStored('peacefulRain').enabled
-  kkEnabled = getStored('kkEnabled').songs
-  kkSaturday = getStored('kkSaturday').enabled
-  openOnStartup = getStored('openOnStartup').enabled
-  latestVersion = getStored('latestVersion').version
-  let showChangelog = false
-
-  musicSource = getStored('musicSource').source || 'nook'
-
-  if (latestVersion !== currentVersion) {
-    setSetting('latestVersion', { version: currentVersion })
-    showChangelog = true
-  }
-  if (paused === undefined) paused = false
-  if (soundVol === undefined) soundVol = 0.50
-  else soundVol = soundVol / 100
-  if (rainVol === undefined) rainVol = 0.50
-  else rainVol = rainVol / 100
-  if (grandFather === undefined) grandFather = false
-  if (game === undefined) game = 'new-leaf'
-  if (lang === undefined) lang = 'en'
-  if (tuneEnabled === undefined) tuneEnabled = true
-  if (closeToBackground === undefined) closeToBackground = true
-  if (gameRain === undefined) gameRain = false
-  if (peacefulRain === undefined) peacefulRain = false
-  if (kkEnabled === undefined) kkEnabled = kkSongs
-  if (kkSaturday === undefined) kkSaturday = false
-  if (openOnStartup === undefined) openOnStartup = false
-  if (tune === undefined) {
-    tune = [
-      'G1',
-      'E2',
-      '-',
-      'G1',
-      'F1',
-      'D2',
-      '-',
-      'B2',
-      'C2',
-      'zZz',
-      '?',
-      'zZz',
-      'C1',
-      '-',
-      'zZz',
-      'zZz'
-    ]
-  }
-
-  nook.send('toWindow', ['configs', { soundVol: soundVol * 100, rainVol: rainVol * 100, grandFather, game, lang, ...counts, tune, tuneEnabled, closeToBackground, paused, gameRain, peacefulRain, kkEnabled, kkSaturday, openOnStartup, showChangelog, musicSource }])
-  sendState()
+const doMain = async (settings) => {
+  soundVol = settings.soundVol / 100
+  rainVol = settings.rainVol / 100
+  grandFather = settings.grandFather
+  game = savedGame = settings.game
+  tuneEnabled = settings.tuneEnabled
+  tune = settings.tune
+  paused = settings.paused
+  gameRain = settings.gameRain
+  peacefulRain = settings.peacefulRain
+  kkEnabled = settings.kkEnabled
+  kkSaturday = settings.kkSaturday
 
   // If the bundled chime can't be decoded, play the hour without it.
   try {
@@ -635,12 +526,10 @@ const playBeep = async (note, delay) => {
 const start = async () => {
   const data = await nook.init()
   if (!data) return
-  stored = data.settings
   kkSongs = data.kkSongs
-  currentVersion = data.version
-  counts = data.counts
-  await doMain()
+  nook.onSettings(applySettings)
+  await doMain(data.settings)
 }
 
-nook.onCommand(args => handleIpc(null, args))
+nook.onCommand(handleCommand)
 start()

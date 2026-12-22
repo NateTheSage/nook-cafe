@@ -1,0 +1,79 @@
+'use strict'
+
+// The user's settings: what each one is called, how it's stored, its default
+// and which values it accepts. The main process owns them (index.js): the
+// pages ask it for them and send it changes, and it checks every change here
+// before saving it and telling both pages.
+//
+// Each is stored as its own small file, { <field>: <value> }, with the names
+// earlier versions used, so existing settings carry over. A stored value that
+// isn't valid (an older format, a damaged file) reads as the default and is
+// left on disk until the setting is changed.
+
+const sources = require('./sources')
+
+const GAMES = [...sources.GAMES, 'kk-slider-desktop', 'random']
+const LANGUAGES = ['en', 'es', 'de', 'it', 'fr', 'cn']
+const LOOKS = ['cafe', 'classic'] // "cafe" is the look shown as The Perch
+const TUNE_NOTES = ['zZz', '-', 'G0', 'A1', 'B1', 'C1', 'D1', 'E1', 'F1', 'G1', 'A2', 'B2', 'C2', 'D2', 'E2', '?']
+const TUNE_LENGTH = 16
+const DEFAULT_TUNE = ['G1', 'E2', '-', 'G1', 'F1', 'D2', '-', 'B2', 'C2', 'zZz', '?', 'zZz', 'C1', '-', 'zZz', 'zZz']
+
+// Each check returns the value to store, or undefined to refuse it.
+const bool = (v) => typeof v === 'boolean' ? v : undefined
+const oneOf = (list) => (v) => list.includes(v) ? v : undefined
+const volume = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100 ? Math.round(v) : undefined
+const tune = (v) => Array.isArray(v) && v.length === TUNE_LENGTH && v.every(n => TUNE_NOTES.includes(n)) ? [...v] : undefined
+// Only songs Nook Café knows, each once. An empty list plays them all.
+const songs = (v, { kkSongs }) => Array.isArray(v) && v.every(s => typeof s === 'string')
+  ? kkSongs.filter(s => v.includes(s))
+  : undefined
+
+const PREFERENCES = {
+  soundVol: { field: 'volume', fallback: 50, check: volume },
+  rainVol: { field: 'volume', fallback: 50, check: volume },
+  game: { field: 'game', fallback: 'new-leaf', check: oneOf(GAMES) },
+  grandFather: { field: 'enabled', fallback: false, check: bool },
+  gameRain: { field: 'enabled', fallback: false, check: bool },
+  peacefulRain: { field: 'enabled', fallback: false, check: bool },
+  tuneEnabled: { field: 'tuneEnabled', fallback: true, check: bool },
+  tune: { field: 'tune', fallback: DEFAULT_TUNE, check: tune },
+  kkEnabled: { field: 'songs', fallback: ({ kkSongs }) => kkSongs, check: songs },
+  kkSaturday: { field: 'enabled', fallback: false, check: bool },
+  openOnStartup: { field: 'enabled', fallback: false, check: bool },
+  closeToBackground: { field: 'enabled', fallback: true, check: bool },
+  paused: { field: 'paused', fallback: false, check: bool },
+  lang: { field: 'lang', fallback: 'en', check: oneOf(LANGUAGES) },
+  look: { field: 'look', fallback: 'cafe', check: oneOf(LOOKS) },
+  musicSource: { field: 'source', fallback: sources.DEFAULT_SOURCE, check: oneOf(Object.keys(sources.SOURCES)) }
+}
+
+const NAMES = Object.keys(PREFERENCES)
+
+const fallbackOf = (pref, context) => {
+  const value = typeof pref.fallback === 'function' ? pref.fallback(context) : pref.fallback
+  return Array.isArray(value) ? [...value] : value
+}
+
+// The value to store for a change, or undefined if it isn't one we accept.
+// context: { kkSongs }.
+const check = (name, value, context) => {
+  const pref = Object.hasOwn(PREFERENCES, name) && PREFERENCES[name]
+  return pref ? pref.check(value, context) : undefined
+}
+
+// Every setting, as stored or else its default.
+const read = (settings, context) => {
+  const values = {}
+  for (const name of NAMES) {
+    const pref = PREFERENCES[name]
+    const stored = check(name, settings.get(name)[pref.field], context)
+    values[name] = stored === undefined ? fallbackOf(pref, context) : stored
+  }
+  return values
+}
+
+// Save one (already checked) value in its stored shape.
+const write = (settings, name, value) => settings.set(name, { [PREFERENCES[name].field]: value })
+
+module.exports = { NAMES, GAMES, LANGUAGES, LOOKS, TUNE_NOTES, DEFAULT_TUNE, check, read, write }

@@ -49,6 +49,12 @@ to Flathub (see [the roadmap](ROADMAP.md)).
 - `index.js` – main process: windows, tray, IPC, startup.
 - `src/main/library.js` – downloads, the local music cache and background sync.
 - `src/main/settings.js` – settings, one small JSON file per key, written atomically.
+- `src/main/preferences.js` – the user's settings: names, stored shapes,
+  defaults and allowed values. The main process owns them: both pages get
+  them from it, the window sends changes to it (`settings:set`), and it checks
+  each change, saves it and sends it to both pages (`settings:changed`). To
+  add a setting, add it here, give it a control in the window, and have the
+  player react to it if it changes what's heard.
 - `src/main/sources.js` – music sources and what each one provides.
 - `src/main/tray.js` – tray icon (StatusNotifierItem/AppIndicator on Linux).
 - `src/main/updates.js` – the daily "a new version is out" check.
@@ -64,7 +70,9 @@ to Flathub (see [the roadmap](ROADMAP.md)).
 
 - Both windows are sandboxed with context isolation and no Node.js access;
   `src/preload/` is the only bridge, and the main process only accepts
-  messages from Nook's own pages.
+  messages from Nook's own pages. Only the main window can change settings,
+  and only to values `src/main/preferences.js` allows; the player can't
+  change any.
 - Packaged builds flip Electron fuses ("electronFuses" in `package.json`): no
   `ELECTRON_RUN_AS_NODE`, no `NODE_OPTIONS`, no `--inspect`, app code only from
   the packaged archive (with integrity checks on macOS and Windows), cookie

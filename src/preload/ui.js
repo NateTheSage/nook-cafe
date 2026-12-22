@@ -5,11 +5,13 @@
 
 const { contextBridge, ipcRenderer } = require('electron')
 
-const SEND = new Set(['toPlayer', 'min', 'close', 'quit', 'openProject', 'clearSettings', 'library:download', 'ui:ready', 'ui:openUpdate'])
+const SEND = new Set(['player:preview', 'min', 'close', 'quit', 'openProject', 'clearSettings', 'library:download', 'ui:openUpdate'])
 
 contextBridge.exposeInMainWorld('nook', {
   init: () => ipcRenderer.invoke('ui:init'),
-  setLook: (look) => ipcRenderer.invoke('ui:setLook', look),
+  // Resolves to the setting's value afterwards (the old one if refused).
+  setSetting: (name, value) => ipcRenderer.invoke('settings:set', name, value),
+  setLook: (look) => ipcRenderer.invoke('settings:set', 'look', look),
   answerMusicOffer: (answer) => ipcRenderer.invoke('ui:musicOffer', answer),
   setUpdateCheck: (enabled) => ipcRenderer.invoke('ui:setUpdateCheck', enabled),
   send: (channel, arg) => {
@@ -17,5 +19,9 @@ contextBridge.exposeInMainWorld('nook', {
   },
   onMessage: (callback) => {
     ipcRenderer.on('toWindow', (event, args) => callback(args))
+  },
+  // Settings changed here, in the tray or by the main process: { name: value }.
+  onSettings: (callback) => {
+    ipcRenderer.on('settings:changed', (event, changes) => callback(changes))
   }
 })

@@ -95,9 +95,9 @@ Small releases that fix what 2.0.0 turns up.
 
 Work that makes the rest easier.
 
-- **Settings in one place.** Settings still travel through the hidden player
-  window, a leftover from the original design. Moving them to the main process
-  would make new settings simpler and safer to add.
+- [x] **Settings in one place.** The main process owns the settings
+      (`src/main/preferences.js`) and checks every change; they no longer
+      travel through the hidden player window.
 - **Drop jQuery.** It's the last vendored library, and the UI is small
   enough to manage without it (see `MAINTAINING.md`).
 - **Smaller download.** Look into whether a lighter runtime than Electron
