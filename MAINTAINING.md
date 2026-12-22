@@ -82,6 +82,7 @@ whichever host is the main repository (with a push mirror, only the main one).
 6. Downstream:
    - **AUR:** publishing also starts **Actions → AUR**, which updates
      `nook-cafe-bin` (see [AUR](#aur) below). Check that it succeeded.
+     (Until it's set up, it checks the package but doesn't push.)
    - **FreeBSD:** bump `DISTVERSION` and run `make makesum`.
 
 ## Flatpak repository
@@ -130,6 +131,11 @@ and install again. If it leaks, someone could sign updates for it: make a
 new key, publish, and tell users to reinstall. Never replace it otherwise.
 
 ## AUR
+
+**Not set up yet.** Until it is, the README's Arch row only offers the
+`.pacman` file; when the package is on the AUR, add it back (e.g. "From the
+AUR with your helper, e.g. `yay -S nook-cafe-bin` (updates with your
+system), or the file").
 
 `nook-cafe-bin` on the AUR is built from the release's Linux tarballs, with
 the recipe in `packaging/arch/PKGBUILD`. Every CI build checks it: the

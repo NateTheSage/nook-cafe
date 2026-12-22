@@ -110,7 +110,7 @@ the newer file the same way.
 | --- | --- | --- |
 | `.deb` | Debian, Ubuntu, Mint, Pop!\_OS | Open it in your software centre, or `sudo apt install ./nook-cafe-*.deb` |
 | `.rpm` | Fedora, RHEL, openSUSE | `sudo dnf install ./nook-cafe-*.rpm` (openSUSE: `sudo zypper install`) |
-| AUR or `.pacman` | Arch, Manjaro, EndeavourOS | From the AUR with your helper, e.g. `yay -S nook-cafe-bin` (updates with your system), or the file: `sudo pacman -U nook-cafe-*.pacman` |
+| `.pacman` | Arch, Manjaro, EndeavourOS | `sudo pacman -U nook-cafe-*.pacman` |
 | Flatpak | Any distribution with Flatpak, including immutable ones (Silverblue, SteamOS, Bazzite) | See [Flatpak](#flatpak) below |
 | `.AppImage` | Trying it without installing anything | `chmod +x nook-cafe-*.AppImage`, then run it |
 | `.snap` | Ubuntu and other systems with snapd | `sudo snap install --dangerous nook-cafe*.snap` |
