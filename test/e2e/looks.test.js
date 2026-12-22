@@ -57,7 +57,7 @@ test('a fresh start uses the café look', async (t) => {
 
 test('choosing classic changes the page and the window icon, and is kept after a restart', async (t) => {
   const run = await h.launch({ server })
-  t.after(() => h.removeHome(run.home))
+  t.after(async () => { await run.app.close().catch(() => {}); h.removeHome(run.home) })
   await h.openSettings(run.ui)
   await watchWindowIcon(run.app)
   await run.ui.selectOption('#lookSelect', 'classic')
@@ -66,7 +66,7 @@ test('choosing classic changes the page and the window icon, and is kept after a
   const look = await pageLook(run.ui)
   assert.strictEqual(look.sub, 'none', 'the classic wordmark is plain "nook"')
   assert.notStrictEqual(look.bg, 'rgb(255, 248, 232)', 'not the café background')
-  assert.deepStrictEqual(h.readSetting(run.data, 'look'), { look: 'classic' })
+  await h.settingSaved(run.data, 'look', { look: 'classic' })
   if (process.platform !== 'darwin') {
     assert.deepStrictEqual(await windowIcons(run.app), [path.join(ICONS, 'classic', 'nook.png')])
   }

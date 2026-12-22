@@ -102,7 +102,7 @@ test('the changelog and credits pages render', async (t) => {
 
 test('a setting changed just before quitting is saved, and kept on the next start', async (t) => {
   const run = await h.launch({ server })
-  t.after(() => h.removeHome(run.home))
+  t.after(async () => { await run.app.close().catch(() => {}); h.removeHome(run.home) })
   await h.openSettings(run.ui)
   const exited = h.exitCode(run.app)
   await run.ui.click('label:has(#closeToBackground)')

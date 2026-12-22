@@ -74,7 +74,7 @@ test('with a tray: close hides to the tray, and so does the window manager\'s cl
 
 test('with "keep playing" off, close quits', async (t) => {
   const run = await h.launch({ server })
-  t.after(() => h.removeHome(run.home))
+  t.after(async () => { await run.app.close().catch(() => {}); h.removeHome(run.home) })
   await h.openSettings(run.ui)
   assert.strictEqual(await run.ui.isChecked('#closeToBackground'), true)
   await run.ui.click('label:has(#closeToBackground)')
@@ -88,7 +88,7 @@ test('with "keep playing" off, close quits', async (t) => {
 
 test('the Quit button in Settings quits even when close keeps playing', async (t) => {
   const run = await h.launch({ server })
-  t.after(() => h.removeHome(run.home))
+  t.after(async () => { await run.app.close().catch(() => {}); h.removeHome(run.home) })
   await h.openSettings(run.ui)
   const exited = h.exitCode(run.app)
   await run.ui.click('#quitApp', { noWaitAfter: true }).catch(() => {})

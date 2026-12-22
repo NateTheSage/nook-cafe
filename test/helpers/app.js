@@ -122,6 +122,11 @@ const readSetting = (data, key) => {
   try { return JSON.parse(fs.readFileSync(path.join(data, `${key}.json`), 'utf8')) } catch (err) { return null }
 }
 
+// The pages hear about a change before the main process has written it, so
+// wait for the file rather than reading it straight away.
+const settingSaved = (data, key, value) => waitFor(() =>
+  JSON.stringify(readSetting(data, key)) === JSON.stringify(value), { message: `${key} saved as ${JSON.stringify(value)}` })
+
 const removeHome = (home) => fs.rmSync(home, { recursive: true, force: true })
 
 module.exports = {
@@ -139,5 +144,6 @@ module.exports = {
   exitCode,
   soundFiles,
   readSetting,
+  settingSaved,
   removeHome
 }

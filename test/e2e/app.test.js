@@ -88,7 +88,7 @@ test('switching to AC Music Extension plays from it', async () => {
   await h.waitFor(() => server.fetched().some(p => p.startsWith('/acmusicext/static/new-leaf/sunny/')),
     { timeout: 20000, message: 'a request to the AC Music Extension paths' })
   await h.waitFor(() => h.soundFiles(run.sound).some(f => f.startsWith('acm-new-leaf-')), { message: 'acm cache file' })
-  assert.deepStrictEqual(h.readSetting(run.data, 'musicSource'), { source: 'acmusicext' })
+  await h.settingSaved(run.data, 'musicSource', { source: 'acmusicext' })
 })
 
 test('pause stops the music and the rain', async () => {
@@ -99,7 +99,7 @@ test('pause stops the music and the rain', async () => {
     return s.paused && !s.sound && !s.rain ? s : null
   }, { message: 'paused' })
   assert.deepStrictEqual(state, { paused: true, sound: false, rain: false })
-  assert.deepStrictEqual(h.readSetting(run.data, 'paused'), { paused: true })
+  await h.settingSaved(run.data, 'paused', { paused: true })
   await run.ui.click('#pause')
   await h.waitFor(() => run.player.evaluate(() => !paused && !!sound), { message: 'playing again' })
 })

@@ -28,8 +28,7 @@ test.after(async () => {
   if (run) h.removeHome(run.home)
 })
 
-// The pages hear about a change before it's written to disk, so wait for the file.
-const savedAs = (key, value) => h.waitFor(() => JSON.stringify(h.readSetting(run.data, key)) === JSON.stringify(value), { message: `${key} saved` })
+const savedAs = (key, value) => h.settingSaved(run.data, key, value)
 
 const checkedSongs = () => run.ui.$$eval('.kk-customize input', inputs => inputs.filter(i => i.checked).map(i => i.dataset.title))
 

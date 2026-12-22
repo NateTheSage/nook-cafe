@@ -37,7 +37,7 @@ const openedLinks = (app) => app.evaluate(() => global.__opened)
 test('a newer release shows "update available", which opens its release page', async (t) => {
   server.state.release = { tag_name: 'v9.1.0', html_url: 'https://example.com/elsewhere' }
   const run = await withApp(t)
-  t.after(() => h.removeHome(run.home))
+  t.after(async () => { await run.app.close().catch(() => {}); h.removeHome(run.home) })
   await h.goHome(run.ui)
   await h.waitFor(() => linkShown(run.ui), { message: 'update link' })
   assert.strictEqual(await run.ui.textContent('#getUpdate'), 'update available')
@@ -65,7 +65,7 @@ test('the same version shows nothing, and the next start does not ask again that
   await run.app.close()
 
   const again = await withApp(t, { home: run.home })
-  t.after(() => h.removeHome(run.home))
+  t.after(async () => { await run.app.close().catch(() => {}); h.removeHome(run.home) })
   await h.sleep(1500)
   assert.strictEqual(server.updateChecks(), 1)
   await h.goHome(again.ui)
@@ -88,7 +88,7 @@ test('turning "check for updates" off hides the notice and stops the checks', as
   // Next start: no request, no notice, checkbox off.
   server.state.requests.length = 0
   const again = await withApp(t, { home: run.home })
-  t.after(() => h.removeHome(run.home))
+  t.after(async () => { await run.app.close().catch(() => {}); h.removeHome(run.home) })
   await h.sleep(1500)
   assert.strictEqual(server.updateChecks(), 0)
   await h.openSettings(again.ui)
@@ -100,7 +100,7 @@ test('the tray menu offers the new version too', async (t) => {
   t.after(() => tray.stop())
   server.state.release = { tag_name: 'v9.1.0' }
   const run = await withApp(t)
-  t.after(() => h.removeHome(run.home))
+  t.after(async () => { await run.app.close().catch(() => {}); h.removeHome(run.home) })
   const label = () => {
     const items = tray.items()
     const item = items[0] && items[0].menu.find(i => /^Get Nook Café/.test(i.label))
@@ -112,7 +112,7 @@ test('the tray menu offers the new version too', async (t) => {
 test('Flatpak and Snap Store builds never check, and have no setting for it', async (t) => {
   server.state.release = { tag_name: 'v9.1.0' }
   const run = await withApp(t, { env: { SNAP: '/snap/nook-cafe/12', SNAP_REVISION: '12' } })
-  t.after(() => h.removeHome(run.home))
+  t.after(async () => { await run.app.close().catch(() => {}); h.removeHome(run.home) })
   await h.sleep(1500)
   assert.strictEqual(server.updateChecks(), 0)
   await h.openSettings(run.ui)
@@ -121,7 +121,7 @@ test('Flatpak and Snap Store builds never check, and have no setting for it', as
 
 test('"download rain sounds" downloads just the rain', async (t) => {
   const run = await withApp(t)
-  t.after(() => h.removeHome(run.home))
+  t.after(async () => { await run.app.close().catch(() => {}); h.removeHome(run.home) })
   await h.openSettings(run.ui) // before the background download starts (10 s)
   await run.ui.click('#downloadRain')
   await h.waitFor(() => h.soundFiles(run.sound).filter(f => f.startsWith('rain-')).length === 3, { message: 'rain files' })
