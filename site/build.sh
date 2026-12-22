@@ -28,6 +28,10 @@ echo "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' ||
 
 here=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$out"
+if [ "$(cd "$out" && pwd)" = "$here" ]; then
+  echo "site: build into another folder, not site/ itself" >&2
+  exit 1
+fi
 
 for f in style.css more.js pattern.svg nunito-latin-wght-normal.woff2 \
   nunito-latin-ext-wght-normal.woff2 Nunito-OFL.txt; do

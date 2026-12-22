@@ -7,3 +7,4 @@ packaging/flatpak/generated-sources.json
 *.flatpak
 /flatpak-build
 /flatpak-repo
+_site

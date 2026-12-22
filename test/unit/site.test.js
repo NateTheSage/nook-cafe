@@ -61,3 +61,8 @@ test('with --flatpak, the page shows how to install from the repository', { skip
 test('the build refuses a version that is not a release', { skip }, () => {
   assert.throws(() => execFileSync('sh', [path.join(root, 'site', 'build.sh'), os.tmpdir(), '.', 'main'], { stdio: 'pipe' }))
 })
+
+test('the build refuses to write into site/ itself', { skip }, () => {
+  const site = path.join(root, 'site')
+  assert.throws(() => execFileSync('sh', [path.join(site, 'build.sh'), site, '.', version], { stdio: 'pipe' }))
+})

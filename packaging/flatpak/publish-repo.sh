@@ -25,6 +25,14 @@ here=$(cd "$(dirname "$0")" && pwd)
 app=io.github.NateTheSage.nook-cafe
 gpg_home=${GNUPGHOME:-$HOME/.gnupg}
 
+# The site is built from scratch, so never into the source tree.
+mkdir -p "$site"
+root=$(cd "$here/../.." && pwd)
+case $(cd "$site" && pwd) in
+  "$root"|"$root/site"|"$root"/site/*|"$root/packaging"*)
+    echo "publish-repo: build the site into another folder, such as _site" >&2
+    exit 1 ;;
+esac
 rm -rf "$site"
 mkdir -p "$site"
 ostree init --mode=archive-z2 --repo="$site/repo"

@@ -115,7 +115,8 @@ jobs:
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
           TAG: ${{ inputs.tag }}
-        run: sh site/build.sh site "$SITE_URL" "$TAG"
+        # Built into _site: site/ holds the page's source.
+        run: sh site/build.sh _site "$SITE_URL" "$TAG"
       - name: Build the download page and the signed repository
         if: steps.ready.outputs.flatpak == 'true'
         env:
@@ -137,11 +138,11 @@ jobs:
             echo "::error::The signing key ($key) doesn't match packaging/flatpak/nook-cafe.asc ($expected)"
             exit 1
           fi
-          sh packaging/flatpak/publish-repo.sh site "$SITE_URL" "$key" bundles/*.flatpak
+          sh packaging/flatpak/publish-repo.sh _site "$SITE_URL" "$key" bundles/*.flatpak
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: steps.ready.outputs.pages == 'true'
         with:
-          path: site
+          path: _site
       - id: deploy
         if: steps.ready.outputs.pages == 'true'
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
