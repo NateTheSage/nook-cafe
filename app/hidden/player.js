@@ -4,6 +4,27 @@
 // downloads and settings all go through the global `nook` (src/preload/player.js).
 
 const { chimeKit, beepVoice } = window.NookNotes // app/hidden/notes.js
+const NookLoudness = window.NookLoudness // app/hidden/loudness.js
+
+// Each note's slice of chime.ogg, in seconds.
+const CHIME_SPRITES = {
+  G0: [0, 4],
+  A1: [4, 8],
+  B1: [8, 12],
+  C1: [12, 16],
+  D1: [16, 20],
+  E1: [20, 24],
+  F1: [24, 28],
+  G1: [28, 32],
+  A2: [32, 36],
+  B2: [36, 40],
+  C2: [40, 44],
+  D2: [44, 48],
+  E2: [48, 52]
+}
+const CHIME_STEP = 0.9 // seconds between the town tune's notes
+// The quietest the chime gets, as a share of the music volume.
+const CHIME_MIN_LEVEL = 0.05
 const AudioContext = window.AudioContext
 
 let kkSongs = []
@@ -12,6 +33,11 @@ let counts = {}
 let audioContext
 let musicSource
 let chime
+let chimeBuffer = null
+// The chime's volume as a share of the music volume, set before each tune so
+// it sounds about as loud as the music around it (see balanceChime).
+let chimeLevel = 1
+let musicLoudness = null // LUFS of the hourly or K.K. track last loaded
 let beep
 let sound
 let soundVol
@@ -231,6 +257,7 @@ const playSound = async (track) => {
     nook.send('toWindow', ['error', 'failedToLoadSound'])
     return
   }
+  musicLoudness = measure(audioBuffer)
 
   const context = getContext()
   const source = context.createBufferSource()
@@ -316,7 +343,7 @@ const handleIpc = async (event, arg) => {
   if (command === 'musicVol') {
     soundVol = +arg[0] / 100
     if (soundGain) soundGain.gain.value = soundVol
-    if (chime) chime.setVolume(soundVol)
+    if (chime) chime.setVolume(chimeVolume())
     setSetting('soundVol', { volume: +arg[0] })
   } else if (command === 'rainVol') {
     rainVol = +arg[0] / 100
@@ -472,27 +499,12 @@ const doMain = async () => {
   sendState()
 
   // If the bundled chime can't be decoded, play the hour without it.
-  let chimeBuffer = null
   try {
     chimeBuffer = await getContext().decodeAudioData(await nook.loadChime())
   } catch (err) {
     console.error(err)
   }
-  chime = chimeKit(getContext(), chimeBuffer, {
-    G0: [0, 4],
-    A1: [4, 8],
-    B1: [8, 12],
-    C1: [12, 16],
-    D1: [16, 20],
-    E1: [20, 24],
-    F1: [24, 28],
-    G1: [28, 32],
-    A2: [32, 36],
-    B2: [36, 40],
-    C2: [40, 44],
-    D2: [44, 48],
-    E2: [48, 52]
-  }, soundVol)
+  chime = chimeKit(getContext(), chimeBuffer, CHIME_SPRITES, chimeVolume())
   beep = beepVoice(getContext())
 
   setTimeout(async () => {
@@ -501,12 +513,57 @@ const doMain = async () => {
   }, 0)
 }
 
+const measure = (buffer) => {
+  try {
+    return NookLoudness.ofBuffer(buffer)
+  } catch (err) {
+    console.error(err)
+    return null
+  }
+}
+
+const chimeVolume = () => soundVol * chimeLevel
+
+// How loud the town tune sounds as played: every note rings for its whole
+// slice while the next ones start, so it is louder than any single note. A
+// mono chime plays on both speakers, so it is measured as two channels.
+const tuneLoudness = () => {
+  if (!chimeBuffer || !tune) return null
+  const rate = chimeBuffer.sampleRate
+  const data = chimeBuffer.getChannelData(0)
+  const step = Math.round(CHIME_STEP * rate)
+  const mix = new Float32Array(step * tune.length + 4 * rate)
+  tune.forEach((note, i) => {
+    const sprite = CHIME_SPRITES[note === '?' ? 'C1' : note] // '?' is a random note
+    if (!sprite) return // a rest
+    const from = Math.round(sprite[0] * rate)
+    const to = Math.min(Math.round(sprite[1] * rate), data.length)
+    for (let s = from; s < to; s++) mix[i * step + s - from] += data[s]
+  })
+  return NookLoudness.integratedLoudness([mix, mix], rate)
+}
+
+// The games' music is mastered at very different levels: at the same volume
+// the chime sat close to New Leaf but drowned out New Horizons. Turn the
+// chime down to the loudness of the music that was just playing (never up,
+// so it can't clip). Without a measurement it plays at the music volume.
+const balanceChime = () => {
+  const tuneLufs = tuneLoudness()
+  if (musicLoudness === null || tuneLufs === null) {
+    chimeLevel = 1
+  } else {
+    const level = Math.pow(10, (musicLoudness - tuneLufs) / 20)
+    chimeLevel = Math.min(1, Math.max(CHIME_MIN_LEVEL, level))
+  }
+}
+
 const playChime = async (play) => {
   return await new Promise(resolve => {
     if (!play) return resolve('done')
+    balanceChime()
     let i = 0
     chimeInt = setInterval(() => {
-      chime.setVolume(soundVol)
+      chime.setVolume(chimeVolume())
       if (tune[i] !== 'zZz' && tune[i] !== '-' && tune[i] !== '?') {
         chime[tune[i]].play()
       } else if (tune[i] === '?') {
@@ -523,7 +580,7 @@ const playChime = async (play) => {
 }
 
 const fadeAndStopChime = async () => {
-  for (let i = (soundVol * 100); i >= 0; i--) {
+  for (let i = Math.round(chimeVolume() * 100); i >= 0; i--) {
     await new Promise(resolve => setTimeout(() => resolve(), 5))
     chime.setVolume(i / 100)
   }

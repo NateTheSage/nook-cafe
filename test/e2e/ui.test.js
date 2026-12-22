@@ -62,6 +62,27 @@ test('the hourly tune plays each note as its own 4-second slice of the chime', a
   await run.player.evaluate(() => { chime.setVolume(soundVol); chime.stop() })
 })
 
+test('the chime is turned down to the loudness of the music before it', async () => {
+  // The fake server's music is chime.ogg itself; the player measures each
+  // track it loads. `musicLoudness`, `chimeLevel`... are the player's own.
+  await h.waitFor(() => run.player.evaluate('musicLoudness !== null'), { message: 'the music was measured' })
+  const music = await run.player.evaluate('musicLoudness')
+  await run.player.evaluate("tune = ['C1', 'E1', 'G1', 'C2', 'E2', 'G1', 'C1', 'E1']")
+  const tuneLufs = await run.player.evaluate('tuneLoudness()')
+  // Overlapping notes make the tune louder than the file on its own.
+  assert(tuneLufs > music, `tune ${tuneLufs} LUFS, music ${music} LUFS`)
+  const level = await run.player.evaluate('balanceChime(), chimeLevel')
+  assert(Math.abs(level - 10 ** ((music - tuneLufs) / 20)) < 1e-9, `level ${level}`)
+  assert(level > 0.05 && level < 1)
+
+  // Much quieter music: as quiet as it goes. Louder music: never above the
+  // music volume. Unmeasured: the music volume.
+  assert.strictEqual(await run.player.evaluate('musicLoudness = -60, balanceChime(), chimeLevel'), 0.05)
+  assert.strictEqual(await run.player.evaluate('musicLoudness = 0, balanceChime(), chimeLevel'), 1)
+  assert.strictEqual(await run.player.evaluate('musicLoudness = null, balanceChime(), chimeLevel'), 1)
+  await run.player.evaluate(`musicLoudness = ${music}`)
+})
+
 test('the tune editor\'s beeps are triangle waves at the right pitches', async () => {
   await started()
   // '3' is G4, '10' is G5, '1' stops the previous beep, '2' holds it.
