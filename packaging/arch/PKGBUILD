@@ -14,9 +14,8 @@ pkgdesc='Cozy hourly game music for your desktop'
 arch=('x86_64' 'aarch64')
 url='https://github.com/NateTheSage/nook-cafe'
 license=('ISC')
-depends=('alsa-lib' 'at-spi2-core' 'gtk3' 'libcups' 'libxkbcommon' 'mesa' 'nss'
-         'systemd-libs' 'xdg-utils')
-optdepends=('glib2: tray detection via gdbus (usually already installed)')
+depends=('alsa-lib' 'at-spi2-core' 'glib2' 'gtk3' 'libcups' 'libxkbcommon' 'mesa'
+         'nss' 'systemd-libs' 'xdg-utils')
 provides=("$_pkgname")
 conflicts=("$_pkgname")
 options=('!strip' '!debug')
