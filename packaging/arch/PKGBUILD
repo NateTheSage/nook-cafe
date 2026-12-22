@@ -1,17 +1,21 @@
-# Skeleton AUR package (nook-cafe-bin) built from the release tarballs.
-# Before publishing: set the maintainer and source URL, then run
-# `updpkgsums` and `makepkg --printsrcinfo > .SRCINFO`.
-# Maintainer: Nook Café contributors <42617513+NateTheSage@users.noreply.github.com>
+# Maintainer: NateTheSage <42617513+NateTheSage@users.noreply.github.com>
+#
+# Nook Café for the AUR (nook-cafe-bin), from the release tarballs.
+# .github/workflows/aur.yml sets pkgver and the checksums from each published
+# release, builds and checks the package in an Arch container, and pushes it
+# to the AUR. To build it by hand: set pkgver, run `updpkgsums`, then
+# `makepkg -si`.
 
 pkgname=nook-cafe-bin
 _pkgname=nook-cafe
-pkgver=2.0.0
+pkgver=2.0.3
 pkgrel=1
-pkgdesc='Plays Animal Crossing hourly music on the hour'
+pkgdesc='Cozy hourly game music for your desktop'
 arch=('x86_64' 'aarch64')
 url='https://github.com/NateTheSage/nook-cafe'
 license=('ISC')
-depends=('gtk3' 'nss' 'alsa-lib' 'libxss' 'libxtst' 'at-spi2-core' 'libnotify' 'xdg-utils')
+depends=('alsa-lib' 'at-spi2-core' 'gtk3' 'libcups' 'libxkbcommon' 'mesa' 'nss'
+         'systemd-libs' 'xdg-utils')
 optdepends=('glib2: tray detection via gdbus (usually already installed)')
 provides=("$_pkgname")
 conflicts=("$_pkgname")
@@ -30,12 +34,14 @@ package() {
 
   install -d "$pkgdir/opt/$_pkgname"
   cp -a "$srcdir/$dir/." "$pkgdir/opt/$_pkgname/"
+  # Chromium's sandbox helper, for kernels without unprivileged user namespaces.
   chmod 4755 "$pkgdir/opt/$_pkgname/chrome-sandbox"
 
   install -d "$pkgdir/usr/bin"
   ln -s "/opt/$_pkgname/$_pkgname" "$pkgdir/usr/bin/$_pkgname"
 
-  install -Dm644 "$pkgdir/opt/$_pkgname/resources/icons/nook.png" \
+  install -Dm644 "$srcdir/$dir/resources/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$srcdir/$dir/resources/icons/nook.png" \
     "$pkgdir/usr/share/icons/hicolor/512x512/apps/$_pkgname.png"
   install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/$_pkgname.desktop" <<DESKTOP
 [Desktop Entry]
@@ -46,5 +52,6 @@ Exec=$_pkgname
 Icon=$_pkgname
 Terminal=false
 Categories=Audio;Music;Player;AudioVideo;
+Keywords=music;hourly;rain;ambient;cozy;
 DESKTOP
 }

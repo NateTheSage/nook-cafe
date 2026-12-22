@@ -26,7 +26,7 @@ npm run dist:unix    # platform-neutral app + launcher for BSD / system Electron
 | macOS | Universal dmg and zip | Unsigned; build on macOS. |
 | Debian, Ubuntu, Mint | `.deb` | |
 | Fedora, RHEL, openSUSE | `.rpm` | Built without `.build-id` links so it can sit beside other Electron apps. |
-| Arch, Manjaro | `.pacman`, AUR recipe in `packaging/arch` | |
+| Arch, Manjaro | `.pacman`, and `nook-cafe-bin` on the AUR | CI checks the AUR recipe (`packaging/arch`) on every build and publishes it with each release. |
 | Any Linux | AppImage, `.tar.gz`, snap, Flatpak | CI builds the `.flatpak` bundles from `packaging/flatpak`; publishing a release puts them in the Flatpak repository on GitHub Pages. |
 | FreeBSD | Port skeleton in `packaging/freebsd` | Runs `nook-cafe-<version>-unix-app.tar.gz` on the `electronNN` port. |
 | Other Unix | `nook-cafe-<version>-unix-app.tar.gz` | Needs a system Electron 30+. OpenBSD and NetBSD don't package Electron yet. |

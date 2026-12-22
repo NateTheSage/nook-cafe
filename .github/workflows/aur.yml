@@ -1,0 +1,83 @@
+name: AUR
+
+# Publishes nook-cafe-bin to the AUR when a release is published: sets the
+# version and checksums from the release's SHA256SUMS, builds and checks the
+# package against the real downloads, then pushes PKGBUILD and .SRCINFO.
+# Without the AUR_SSH_PRIVATE_KEY secret it stops before pushing.
+# Setup: MAINTAINING.md → AUR.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release to publish (the latest one, e.g. v2.0.3)
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aur
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    timeout-minutes: 30
+    env:
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pacman -Sy --noconfirm --needed jq
+          latest=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/latest" | jq -r .tag_name)
+          if [ "$TAG" != "$latest" ]; then
+            echo "::error::$TAG is not the latest published release ($latest)"
+            exit 1
+          fi
+          curl -fsSLO "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/SHA256SUMS"
+      - name: Build, check and install
+        run: |
+          sh packaging/arch/prepare.sh aur "${TAG#v}" release SHA256SUMS
+          sh packaging/arch/check.sh aur
+      - name: Push to the AUR
+        env:
+          AUR_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+        run: |
+          if [ -z "$AUR_KEY" ]; then
+            echo "::warning::The AUR_SSH_PRIVATE_KEY secret isn't set, so nothing was pushed (see MAINTAINING.md)"
+            exit 0
+          fi
+          pacman -S --noconfirm --needed git openssh
+          # In a container, ssh doesn't look in $HOME, so give it every path.
+          keys=$(mktemp -d)
+          trap 'rm -rf "$keys"' EXIT
+          printf '%s\n' "$AUR_KEY" > "$keys/aur"
+          chmod 600 "$keys/aur"
+          # Only talk to the real AUR: its Ed25519 host key, as Arch published it.
+          ssh-keyscan -t ed25519 aur.archlinux.org 2>/dev/null > "$keys/known_hosts"
+          fingerprint=$(ssh-keygen -lf "$keys/known_hosts" | cut -d' ' -f2)
+          if [ "$fingerprint" != "SHA256:RFzBCUItH9LZS0cKB5UE6ceAYhBD5C8GeOBip8Z11+4" ]; then
+            echo "::error::aur.archlinux.org's host key ($fingerprint) isn't the published one"
+            exit 1
+          fi
+          export GIT_SSH_COMMAND="ssh -i $keys/aur -o IdentitiesOnly=yes -o UserKnownHostsFile=$keys/known_hosts -o StrictHostKeyChecking=yes"
+          git clone ssh://aur@aur.archlinux.org/nook-cafe-bin.git aur-repo
+          cp aur/PKGBUILD aur/.SRCINFO aur-repo/
+          cd aur-repo
+          git add PKGBUILD .SRCINFO
+          if git diff --cached --quiet; then
+            echo "The AUR already has nook-cafe-bin ${TAG#v}"
+            exit 0
+          fi
+          git -c user.name=NateTheSage -c user.email=42617513+NateTheSage@users.noreply.github.com \
+            commit -m "Update to ${TAG#v}"
+          git push origin HEAD:master

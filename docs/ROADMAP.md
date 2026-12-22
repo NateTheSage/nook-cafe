@@ -39,9 +39,14 @@ Small releases that fix what 2.0.0 turns up.
 - [ ] **Snap Store.** Register the name and publish, so snaps update on their
       own. Every new name and every upload is reviewed before it goes
       public. The listing comes from the snap's own details, so it has to
-      stay clear of Nintendo names: today the summary is `package.json`'s
-      description, which names the game series.
-- [ ] **AUR.** Publish the PKGBUILD in `packaging/arch`.
+      stay clear of Nintendo names (the package descriptions already are).
+      Snap has no equivalent of our own Flatpak repository: snapd only
+      installs from Canonical's store.
+- [ ] **AUR.** `nook-cafe-bin`, published by CI with each release from
+      `packaging/arch` (built and checked in an Arch container on every
+      build). Needs an AUR account and its SSH key as a GitHub secret; the
+      first package will be 2.0.3, the first release whose downloads
+      include the license file.
 - [x] **Build tools.** The GitHub actions are on their current major
       versions, linting moved from `standard` to its maintained successor
       `neostandard` (ESLint 10), and `npm audit` is clean: the remaining

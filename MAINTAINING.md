@@ -79,10 +79,8 @@ whichever host is the main repository (with a push mirror, only the main one).
    release's Flatpaks in the repository on GitHub Pages. Check that it
    succeeded: that's when Flatpak users get the update.
 6. Downstream:
-   - **AUR:** bump `pkgver` in `packaging/arch/PKGBUILD`, then `updpkgsums`
-     and `makepkg --printsrcinfo > .SRCINFO`. From 2.0.3 on, the packages
-     carry `resources/LICENSE`: at that bump, also install it as
-     `/usr/share/licenses/nook-cafe/LICENSE`, as Arch asks for ISC.
+   - **AUR:** publishing also starts **Actions → AUR**, which updates
+     `nook-cafe-bin` (see [AUR](#aur) below). Check that it succeeded.
    - **FreeBSD:** bump `DISTVERSION` and run `make makesum`.
 
 ## Flatpak repository
@@ -123,6 +121,39 @@ Every installed copy trusts this one key. If it's lost, the repository can't
 be updated any more, and everyone would have to remove Nook Café's remote
 and install again. If it leaks, someone could sign updates for it: make a
 new key, publish, and tell users to reinstall. Never replace it otherwise.
+
+## AUR
+
+`nook-cafe-bin` on the AUR is built from the release's Linux tarballs, with
+the recipe in `packaging/arch/PKGBUILD`. Every CI build checks it: the
+`arch` job builds the package from that run's tarball in an Arch Linux
+container, runs `namcap` and installs it (`packaging/arch/check.sh`), and a
+release isn't drafted unless it passes. When a release is published,
+`.github/workflows/aur.yml` fills in the version and the checksums from the
+release's `SHA256SUMS` (`packaging/arch/prepare.sh`), checks the package
+again against the real downloads, and pushes `PKGBUILD` and `.SRCINFO` to
+the AUR. Change the recipe here, not on the AUR: each release overwrites it.
+
+### Setting it up (once)
+
+1. Make an account on <https://aur.archlinux.org>.
+2. Make an SSH key just for publishing, and add its public half to the
+   account (My Account → SSH Public Key):
+
+   ```sh
+   ssh-keygen -t ed25519 -N '' -C 'nook-cafe AUR publishing' -f aur-nook-cafe
+   ```
+
+3. Store the private half (`aur-nook-cafe`) as the repository secret
+   `AUR_SSH_PRIVATE_KEY`, then delete the file. Without the secret the AUR
+   workflow still builds and checks the package, but doesn't push.
+4. The first push creates `nook-cafe-bin` on the AUR, with you as its
+   maintainer. To publish the current release, run Actions → AUR → Run
+   workflow with its tag.
+
+The AUR's host key is checked against the fingerprint Arch published
+(Ed25519 `SHA256:RFzBCUItH9LZS0cKB5UE6ceAYhBD5C8GeOBip8Z11+4`); if Arch ever
+changes it, update `aur.yml`.
 
 ## Known follow-ups
 
