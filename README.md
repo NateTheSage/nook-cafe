@@ -111,22 +111,43 @@ the newer file the same way.
 | `.deb` | Debian, Ubuntu, Mint, Pop!\_OS | Open it in your software centre, or `sudo apt install ./nook-cafe-*.deb` |
 | `.rpm` | Fedora, RHEL, openSUSE | `sudo dnf install ./nook-cafe-*.rpm` (openSUSE: `sudo zypper install`) |
 | `.pacman` | Arch, Manjaro, EndeavourOS | `sudo pacman -U nook-cafe-*.pacman` |
-| `.flatpak` | Any distribution with Flatpak, including immutable ones (Silverblue, SteamOS, Bazzite) | `flatpak install --user nook-cafe-*.flatpak` |
+| Flatpak | Any distribution with Flatpak, including immutable ones (Silverblue, SteamOS, Bazzite) | See [Flatpak](#flatpak) below |
 | `.AppImage` | Trying it without installing anything | `chmod +x nook-cafe-*.AppImage`, then run it |
 | `.snap` | Ubuntu and other systems with snapd | `sudo snap install --dangerous nook-cafe*.snap` |
 | `.tar.gz` | Anything else | Unpack it anywhere and run `nook-cafe` inside |
 
 Notes:
 
-- **Flatpak** fetches its runtime from Flathub the first time, so Flathub
-  needs to be set up on your system (most distributions with Flatpak have
-  it). Nook Café itself isn't on Flathub. Settings from the 1.x Flatpak
-  (`camp.nook.nookdesktop`) don't carry over to the new app ID.
 - **Snap** needs `--dangerous` because the file isn't from the Snap Store,
   so it doesn't update on its own.
 - **arm64** (Raspberry Pi 4 and 5, ARM laptops): every package except the
   snap also comes in an arm64 version (`arm64` or `aarch64` in the file
   name).
+
+### Flatpak
+
+There are two ways to get the Flatpak:
+
+- **From Nook Café's Flatpak repository (recommended).** Flatpak and your
+  software centre keep it up to date, like any other Flatpak app. Open
+  [the install page](https://natethesage.github.io/nook-cafe/) and choose
+  *Install*, or run:
+
+  ```sh
+  flatpak install --user https://natethesage.github.io/nook-cafe/nook-cafe.flatpakref
+  ```
+
+- **The `.flatpak` file** from the release:
+  `flatpak install --user nook-cafe-*.flatpak`. It doesn't update on its
+  own: like the other files, it tells you when a new version is out.
+
+To move from the file to the repository, uninstall it first
+(`flatpak uninstall io.github.NateTheSage.nook-cafe`; your settings and
+music are kept), then install from the repository.
+
+Either way, the runtime comes from Flathub, which Flatpak sets up the first
+time if it isn't there yet. Nook Café itself isn't on Flathub. Settings from
+the 1.x Flatpak (`camp.nook.nookdesktop`) don't carry over to the new app ID.
 
 ## Tray on GNOME
 

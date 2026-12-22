@@ -34,7 +34,8 @@ finish-args:
   - --talk-name=org.kde.StatusNotifierWatcher
   - --own-name=org.kde.StatusNotifierItem-2-1
   # A bundle installed from a file is never updated by a store, so it checks
-  # GitHub for new versions (src/main/updates.js).
+  # GitHub for new versions (src/main/updates.js). publish-repo.sh removes
+  # this for the Flatpak repository, whose copies `flatpak update` updates.
   - --env=NOOK_FLATPAK_BUNDLE=1
 
 build-options:

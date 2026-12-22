@@ -75,12 +75,54 @@ whichever host is the main repository (with a push mirror, only the main one).
    Releases are immutable: once published, files can't be added or
    replaced and the tag can't be reused, so never publish before CI has
    attached the packages. A mistake means a new version.
-5. Downstream:
+5. Publishing starts **Actions → Flatpak repository**, which puts the
+   release's Flatpaks in the repository on GitHub Pages. Check that it
+   succeeded: that's when Flatpak users get the update.
+6. Downstream:
    - **AUR:** bump `pkgver` in `packaging/arch/PKGBUILD`, then `updpkgsums`
      and `makepkg --printsrcinfo > .SRCINFO`. From 2.0.3 on, the packages
      carry `resources/LICENSE`: at that bump, also install it as
      `/usr/share/licenses/nook-cafe/LICENSE`, as Arch asks for ISC.
    - **FreeBSD:** bump `DISTVERSION` and run `make makesum`.
+
+## Flatpak repository
+
+Copies installed from <https://natethesage.github.io/nook-cafe/> update
+through Flatpak. `.github/workflows/flatpak-repo.yml` rebuilds the
+repository from each published release's `.flatpak` files
+(`packaging/flatpak/publish-repo.sh`), signs it, and deploys it to GitHub
+Pages. The repository only holds the latest release: Flatpak downloads
+whatever an installed copy is missing, so any older version can update.
+
+### Setting it up (once)
+
+1. **Make a signing key** on your own computer, not in CI. It needs GnuPG
+   (installed on most Linux systems; `brew install gnupg` on macOS):
+
+   ```sh
+   export GNUPGHOME=$(mktemp -d)
+   gpg --batch --passphrase '' --quick-gen-key "Nook Cafe Flatpak repository" rsa4096 sign never
+   gpg --armor --export > nook-cafe.asc
+   gpg --armor --export-secret-keys > nook-cafe-private.asc
+   ```
+
+2. **Store the private key** as the repository secret
+   `FLATPAK_GPG_PRIVATE_KEY` (Settings → Secrets and variables → Actions,
+   or `gh secret set FLATPAK_GPG_PRIVATE_KEY < nook-cafe-private.asc`).
+   Keep a copy somewhere safe, such as a password manager, then delete the
+   file and the `GNUPGHOME` folder.
+3. **Commit the public key** as `packaging/flatpak/nook-cafe.asc`. The
+   workflow refuses to sign with any other key.
+4. **Turn on Pages:** Settings → Pages → Source: *GitHub Actions*.
+5. **Publish the latest release:** Actions → Flatpak repository → Run
+   workflow, with its tag (e.g. `v2.0.2`).
+
+### Keep the key
+
+Every installed copy trusts this one key. If it's lost, the repository can't
+be updated any more, and everyone would have to remove Nook Café's remote
+and install again. If it leaks, someone could sign updates for it: make a
+new key, publish, and tell users to reinstall. Never replace it otherwise.
 
 ## Known follow-ups
 

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nook Café for Flatpak</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #fff8e8; color: #4a3527; max-width: 40rem; margin: 3rem auto; padding: 0 1.25rem; line-height: 1.55; }
+  h1 { display: flex; align-items: center; gap: .75rem; }
+  h1 img { width: 3rem; height: 3rem; }
+  code, pre { background: #f3e6cc; border-radius: .4rem; }
+  code { padding: .1rem .3rem; }
+  pre { padding: .75rem 1rem; overflow-x: auto; }
+  a { color: #8a4b2a; }
+  .button { display: inline-block; background: #8a4b2a; color: #fff8e8; padding: .6rem 1.1rem; border-radius: .6rem; text-decoration: none; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1><img src="icon.png" alt="">Nook Café for Flatpak</h1>
+<p>Install Nook Café from here and Flatpak keeps it up to date: new versions
+arrive with <code>flatpak update</code> and in your software centre.</p>
+
+<p><a class="button" href="nook-cafe.flatpakref">Install Nook Café</a></p>
+<p>That opens your software centre. Or, in a terminal:</p>
+<pre>flatpak install --user @URL@/nook-cafe.flatpakref</pre>
+
+<p>Nook Café uses the Freedesktop runtime from Flathub, which Flatpak sets up
+the first time if it isn't there yet.</p>
+
+<p>Everything here is signed. The repository's key is in
+<a href="nook-cafe.flatpakrepo">nook-cafe.flatpakrepo</a> and
+<a href="nook-cafe.gpg">nook-cafe.gpg</a>.</p>
+
+<p>Other systems, release notes and the source code are on
+<a href="https://github.com/NateTheSage/nook-cafe">GitHub</a>.</p>
+</body>
+</html>

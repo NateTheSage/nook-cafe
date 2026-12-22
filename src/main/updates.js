@@ -5,10 +5,12 @@
 // is downloaded or installed; the notice opens the release page in the
 // browser. Sends nothing about the user beyond the request itself.
 //
-// Flathub and Snap Store builds are updated by their stores and don't check.
-// A snap installed from a downloaded file (revision "x1", "x2"...) or the
-// .flatpak bundle from a GitHub release (NOOK_FLATPAK_BUNDLE, set by
-// packaging/flatpak) never updates itself, so it does.
+// Flatpaks from a repository (Nook Café's own, on GitHub Pages) and Snap
+// Store builds are updated by Flatpak or the store and don't check. A snap
+// installed from a downloaded file (revision "x1", "x2"...) or the .flatpak
+// bundle from a GitHub release (NOOK_FLATPAK_BUNDLE, set by packaging/flatpak
+// and removed by packaging/flatpak/publish-repo.sh) never updates itself, so
+// it does.
 
 const CHECK_EVERY_MS = 24 * 60 * 60 * 1000
 const WAKE_EVERY_MS = 60 * 60 * 1000 // look whether a check is due this often

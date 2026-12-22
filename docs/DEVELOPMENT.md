@@ -27,7 +27,7 @@ npm run dist:unix    # platform-neutral app + launcher for BSD / system Electron
 | Debian, Ubuntu, Mint | `.deb` | |
 | Fedora, RHEL, openSUSE | `.rpm` | Built without `.build-id` links so it can sit beside other Electron apps. |
 | Arch, Manjaro | `.pacman`, AUR recipe in `packaging/arch` | |
-| Any Linux | AppImage, `.tar.gz`, snap, `.flatpak` bundle | The bundle is built from `packaging/flatpak` by CI. |
+| Any Linux | AppImage, `.tar.gz`, snap, Flatpak | CI builds the `.flatpak` bundles from `packaging/flatpak`; publishing a release puts them in the Flatpak repository on GitHub Pages. |
 | FreeBSD | Port skeleton in `packaging/freebsd` | Runs `nook-cafe-<version>-unix-app.tar.gz` on the `electronNN` port. |
 | Other Unix | `nook-cafe-<version>-unix-app.tar.gz` | Needs a system Electron 30+. OpenBSD and NetBSD don't package Electron yet. |
 
@@ -79,9 +79,17 @@ to Flathub (see [the roadmap](ROADMAP.md)).
   new version is out: once a day it asks GitHub's API for the latest release
   (no data about the user beyond the request; drafts and pre-releases are
   ignored) and offers a link to the release page, which it builds from the
-  version number rather than taking a URL from the response. Flatpak and Snap
-  Store builds don't check (a snap installed from a file, revision `x<n>`,
-  does), and users can turn it off in settings.
+  version number rather than taking a URL from the response. Copies from the
+  Flatpak repository and the Snap Store don't check (a `.flatpak` file, or a
+  snap installed from a file, revision `x<n>`, does), and users can turn it
+  off in settings.
+- The Flatpak repository on GitHub Pages is signed with its own GPG key,
+  and Flatpak checks every update against it. The key lives only in the
+  `FLATPAK_GPG_PRIVATE_KEY` secret, which only the publishing workflow
+  (`.github/workflows/flatpak-repo.yml`) can read; the build jobs, which run
+  npm and electron-builder, never see it. The workflow only publishes the
+  latest release, checks the files against its `SHA256SUMS`, and refuses a
+  key that doesn't match `packaging/flatpak/nook-cafe.asc`.
 - Publishing a GitHub release (not a draft or pre-release) is what makes
   installed copies show the notice, so publish only once its packages are
   attached.
