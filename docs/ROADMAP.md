@@ -30,8 +30,11 @@ Small releases that fix what 2.0.0 turns up.
       - People install once from a `.flatpakref` link, and from then on
         `flatpak update` and their software center keep Nook Café up to
         date. The runtime still comes from Flathub.
-      - The `.flatpak` files on the releases point at the same repository,
-        so they update the same way.
+      - The site's front page is Nook Café's download page, for every
+        system, with Flatpak as one of the Linux choices.
+      - The `.flatpak` files on the releases stay standalone: like the
+        other downloads, they say when a new version is out, and you
+        install the newer file.
       - Needs a signing key kept as a GitHub secret, and Pages turned on.
 - [ ] **Snap Store.** Register the name and publish, so snaps update on their
       own. Every new name and every upload is reviewed before it goes
@@ -44,6 +47,11 @@ Small releases that fix what 2.0.0 turns up.
       build). Needs an AUR account and its SSH key as a GitHub secret; the
       first package will be 2.0.3, the first release whose downloads
       include the license file.
+- [x] **AppImage updates.** The AppImages carry AppImage's own update
+      information, with a `.zsync` file beside each on the release, so
+      Gear Lever, AppImageLauncher and AppImageUpdate can update them from
+      the latest release, downloading only what changed
+      (`packaging/appimage/add-update-info.sh`).
 - [x] **Build tools.** The GitHub actions are on their current major
       versions, linting moved from `standard` to its maintained successor
       `neostandard` (ESLint 10), and `npm audit` is clean: the remaining
@@ -75,7 +83,8 @@ Small releases that fix what 2.0.0 turns up.
 ## 2.2 and later: ideas
 
 - **Automatic updates** for the builds that can do it safely (Windows and
-  macOS once signed, the AppImage), using signed update files. The update
+  macOS once signed), using signed update files. The AppImage already
+  updates through AppImage tools. The update
   notice stays for every other package.
 - **Weather mode:** choose the rainy or snowy version from the local weather.
   Opt-in only, because it means another network request.

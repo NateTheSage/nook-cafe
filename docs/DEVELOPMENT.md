@@ -27,7 +27,7 @@ npm run dist:unix    # platform-neutral app + launcher for BSD / system Electron
 | Debian, Ubuntu, Mint | `.deb` | |
 | Fedora, RHEL, openSUSE | `.rpm` | Built without `.build-id` links so it can sit beside other Electron apps. |
 | Arch, Manjaro | `.pacman`, and `nook-cafe-bin` on the AUR once it's set up | CI checks the AUR recipe (`packaging/arch`) on every build, and will publish it with each release. |
-| Any Linux | AppImage, `.tar.gz`, snap, Flatpak | CI builds the `.flatpak` bundles from `packaging/flatpak`; publishing a release will put them in the Flatpak repository on GitHub Pages, once it's set up. |
+| Any Linux | AppImage, `.tar.gz`, snap, Flatpak | CI gives the AppImages update information and `.zsync` files for AppImage update tools (`packaging/appimage`). CI builds the `.flatpak` bundles from `packaging/flatpak`; publishing a release will put them in the Flatpak repository on GitHub Pages, once it's set up. |
 | FreeBSD | Port skeleton in `packaging/freebsd` | Runs `nook-cafe-<version>-unix-app.tar.gz` on the `electronNN` port. |
 | Other Unix | `nook-cafe-<version>-unix-app.tar.gz` | Needs a system Electron 30+. OpenBSD and NetBSD don't package Electron yet. |
 
@@ -91,6 +91,13 @@ to Flathub (see [the roadmap](ROADMAP.md)).
   Flatpak repository and the Snap Store don't check (a `.flatpak` file, or a
   snap installed from a file, revision `x<n>`, does), and users can turn it
   off in settings.
+- AppImage update tools (Gear Lever, AppImageLauncher, AppImageUpdate) find
+  the newest AppImage through the update information CI writes into each
+  one: the latest GitHub release's `.zsync` file for the same
+  architecture. The `.zsync` file holds the AppImage's SHA-1 and the tools
+  check the download against it, so these updates are as trustworthy as
+  the release itself (HTTPS from GitHub; releases are immutable once
+  published). They aren't signed separately.
 - The Flatpak repository on GitHub Pages is signed with its own GPG key,
   and Flatpak checks every update against it. The key lives only in the
   `FLATPAK_GPG_PRIVATE_KEY` secret, which only the publishing workflow
