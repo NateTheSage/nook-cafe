@@ -19,9 +19,6 @@ Small releases that fix what 2.0.0 turns up.
 - [ ] **Windows and macOS on real machines.** Both are built by CI but haven't
       been run on real hardware. Check install, the tray or menu bar, open on
       startup, close to tray and the update notice.
-- [ ] **Translations.** Have native speakers review the newer strings (the
-      first-run download offer, update notices, rain sounds) in Spanish,
-      German, Italian, French and Chinese.
 - [ ] **Our own Flatpak repository, on GitHub Pages.** Flathub isn't an
       option: its rules require disclosing AI-written code and packaging
       (much of 2.0 was written with an AI assistant) and leave acceptance to
@@ -86,11 +83,14 @@ Small releases that fix what 2.0.0 turns up.
 - **Sleep timer** and **quiet hours** (no chime at night).
 - **More K.K. options:** pick the days and times K.K. plays, not only
   Saturday nights.
-- **More languages,** contributed by the community (Japanese, Korean,
-  Portuguese and Dutch have come up most). Adding one is a translation file
-  and a line in `app/main/i18n/languages.json` (see `CONTRIBUTING.md`). The
-  existing five still miss 14 newer strings each, which show in English
-  until native speakers fill them in; `npm run test:unit` lists them.
+- **Translations,** whenever native speakers come along; no release waits
+  on them. The five existing languages each miss 14 newer strings, which
+  show in English for now, and the newer strings that are there (the
+  first-run download offer, update notices, rain sounds) could use a
+  review. New languages from the community are welcome too (Japanese,
+  Korean, Portuguese and Dutch have come up most): a translation file and a
+  line in `app/main/i18n/languages.json` (see `CONTRIBUTING.md`).
+  `npm run test:unit` checks them and lists what's missing.
 - **Music source health:** if a server goes away, say so clearly and fall back
   to another source, instead of failing track by track.
 
