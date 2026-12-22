@@ -3,35 +3,75 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nook Café for Flatpak</title>
-<style>
-  body { font-family: system-ui, sans-serif; background: #fff8e8; color: #4a3527; max-width: 40rem; margin: 3rem auto; padding: 0 1.25rem; line-height: 1.55; }
-  h1 { display: flex; align-items: center; gap: .75rem; }
-  h1 img { width: 3rem; height: 3rem; }
-  code, pre { background: #f3e6cc; border-radius: .4rem; }
-  code { padding: .1rem .3rem; }
-  pre { padding: .75rem 1rem; overflow-x: auto; }
-  a { color: #8a4b2a; }
-  .button { display: inline-block; background: #8a4b2a; color: #fff8e8; padding: .6rem 1.1rem; border-radius: .6rem; text-decoration: none; font-weight: 600; }
-</style>
+<title>Nook Café</title>
+<meta name="description" content="Cozy hourly game music for your desktop: a different song every hour, with rain sounds, town tunes and Saturday-night concerts. For Windows, Mac and Linux.">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<h1><img src="icon.png" alt="">Nook Café for Flatpak</h1>
-<p>Install Nook Café from here and Flatpak keeps it up to date: new versions
-arrive with <code>flatpak update</code> and in your software centre.</p>
+<div class="cnt">
+  <main class="container">
+    <img class="icon" src="icon.png" alt="">
+    <h1>nook<sup>café</sup></h1>
+    <p class="first">cozy hourly game music for your desktop</p>
+    <hr>
+    <p class="second">a different song every hour of the day, with rain sounds,
+      town tunes, saturday-night concerts, and
+      <button type="button" class="more-btn" aria-label="the full feature list">more!</button></p>
+    <p class="second-full" tabindex="-1" hidden>music for every hour, in every season and
+      weather. compose your own town tune, choose between three kinds of rain, play
+      the concerts on saturday nights, or let each hour play once like a
+      grandfather clock. it sits in your tray, keeps the music for offline
+      listening, and speaks six languages.</p>
 
-<p><a class="button" href="nook-cafe.flatpakref">Install Nook Café</a></p>
-<p>That opens your software centre. Or, in a terminal:</p>
-<pre>flatpak install --user @URL@/nook-cafe.flatpakref</pre>
+    <section class="downloads" aria-labelledby="downloads-title">
+      <h2 id="downloads-title">download</h2>
+      <div class="systems">
+        <div class="system">
+          <h3>windows</h3>
+          <a class="main-pick" href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-win-setup.exe">installer</a>
+          <a href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-win-portable.exe">portable</a>
+        </div>
+        <div class="system">
+          <h3>mac</h3>
+          <a class="main-pick" href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-mac-universal.dmg">disk image</a>
+          <a href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-mac-universal.zip">zip</a>
+        </div>
+        <div class="system">
+          <h3>linux</h3>
+          <a class="main-pick" href="#flatpak">flatpak</a>
+          <a href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-linux-x86_64.AppImage">appimage</a>
+          <a href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-linux-amd64.deb">.deb</a>
+          <a href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-linux-x86_64.rpm">.rpm</a>
+          <a href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-linux-x64.pacman">.pacman</a>
+          <a href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-linux-amd64.snap">snap</a>
+        </div>
+      </div>
+      <p class="small">version @VERSION@. arm64 builds, the bsd package,
+        checksums and install notes are on the
+        <a href="https://github.com/NateTheSage/nook-cafe/releases/tag/v@VERSION@">release page</a>.</p>
+    </section>
 
-<p>Nook Café uses the Freedesktop runtime from Flathub, which Flatpak sets up
-the first time if it isn't there yet.</p>
+    <section id="flatpak" class="flatpak" aria-labelledby="flatpak-title" tabindex="-1">
+      <h2 id="flatpak-title">flatpak on linux</h2>
+      <p class="small">add nook café through flatpak and it updates along with
+        the rest of your apps.</p>
+      <a class="install" href="nook-cafe.flatpakref">open in your software center</a>
+      <p class="small">or, in a terminal:</p>
+      <pre>flatpak install --user @URL@/nook-cafe.flatpakref</pre>
+      <p class="small">the runtime comes from flathub, set up the first time if
+        it isn't there yet. everything is signed:
+        <a href="nook-cafe.flatpakrepo">nook-cafe.flatpakrepo</a>,
+        <a href="nook-cafe.gpg">nook-cafe.gpg</a>.</p>
+    </section>
 
-<p>Everything here is signed. The repository's key is in
-<a href="nook-cafe.flatpakrepo">nook-cafe.flatpakrepo</a> and
-<a href="nook-cafe.gpg">nook-cafe.gpg</a>.</p>
-
-<p>Other systems, release notes and the source code are on
-<a href="https://github.com/NateTheSage/nook-cafe">GitHub</a>.</p>
+    <nav class="links" aria-label="more links">
+      <a href="https://github.com/NateTheSage/nook-cafe/releases">all releases</a>
+      <a href="https://github.com/NateTheSage/nook-cafe">github</a>
+    </nav>
+  </main>
+</div>
+<div class="sliding-bg" aria-hidden="true"></div>
+<script src="more.js"></script>
 </body>
 </html>

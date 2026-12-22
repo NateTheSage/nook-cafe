@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- The page's background tile: a note, a leaf, a raindrop and a cup. -->
+  <g fill="#6b4c32">
+    <path d="M30 14v26.5a7 7 0 1 0 4 6.3V24l14-4v16.5a7 7 0 1 0 4 6.3V8z"/>
+    <path d="M118 22c-16 2-26 14-24 30 16-1 27-13 24-30zm-21 27 15-17"/>
+    <path d="M40 92c-7 10-11 16-11 21a11 11 0 0 0 22 0c0-5-4-11-11-21z"/>
+    <path d="M108 104h26v12a11 11 0 0 1-11 11h-4a11 11 0 0 1-11-11zm26 3h3a6 6 0 0 1 0 12h-3.5v-3.5h3a2.5 2.5 0 0 0 0-5h-2.5zM104 130h34v3h-34z"/>
+    <path d="M115 98c-2-3 2-5 0-8m6 8c-2-3 2-5 0-8m6 8c-2-3 2-5 0-8" fill="none" stroke="#6b4c32" stroke-width="2" stroke-linecap="round"/>
+  </g>
+</svg>
