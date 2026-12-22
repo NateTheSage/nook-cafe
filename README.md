@@ -120,9 +120,8 @@ Notes:
 
 - **Snap** needs `--dangerous` because the file isn't from the Snap Store,
   so it doesn't update on its own.
-- **arm64** (Raspberry Pi 4 and 5, ARM laptops): every package except the
-  snap also comes in an arm64 version (`arm64` or `aarch64` in the file
-  name).
+- **arm64** (Raspberry Pi 4 and 5, ARM laptops): every package also comes
+  in an arm64 version (`arm64` or `aarch64` in the file name).
 
 ### Flatpak
 

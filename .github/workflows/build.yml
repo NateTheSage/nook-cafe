@@ -157,10 +157,21 @@ jobs:
       runner: macos-15-intel
 
   # Snap (core24) is built by snapcraft inside an LXD container.
+  # Snaps for x86_64 and arm64, each built on a runner of its own
+  # architecture (snapcraft builds in an LXD container for the host).
   snap:
     needs: test
     if: github.event_name != 'push' || startsWith(github.ref, 'refs/tags/')
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            arch: x64
+          - os: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -176,13 +187,15 @@ jobs:
           # Docker on the runner drops forwarded traffic, which leaves LXD's
           # build container without a network. Let the LXD bridge through:
           # https://documentation.ubuntu.com/lxd/en/latest/howto/network_bridge_firewalld/#prevent-connectivity-issues-with-lxd-and-docker
-          sudo iptables -I DOCKER-USER -i lxdbr0 -j ACCEPT
-          sudo iptables -I DOCKER-USER -o lxdbr0 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+          if sudo iptables -L DOCKER-USER >/dev/null 2>&1; then
+            sudo iptables -I DOCKER-USER -i lxdbr0 -j ACCEPT
+            sudo iptables -I DOCKER-USER -o lxdbr0 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+          fi
       - run: npm ci
-      - run: sg lxd -c "npm run dist:snap"
+      - run: sg lxd -c "npm run dist:snap -- --${{ matrix.arch }}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: nook-cafe-dist-snap
+          name: nook-cafe-dist-snap-${{ matrix.arch }}
           path: dist/*.snap
           if-no-files-found: error
 
