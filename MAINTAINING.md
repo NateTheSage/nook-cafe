@@ -77,13 +77,20 @@ whichever host is the main repository (with a push mirror, only the main one).
    attached the packages. A mistake means a new version.
 5. Publishing starts **Actions → Flatpak repository**, which puts the
    release's Flatpaks in the repository on GitHub Pages. Check that it
-   succeeded: that's when Flatpak users get the update.
+   succeeded: that's when Flatpak users get the update. (Until the
+   repository is set up, it skips with a notice.)
 6. Downstream:
    - **AUR:** publishing also starts **Actions → AUR**, which updates
      `nook-cafe-bin` (see [AUR](#aur) below). Check that it succeeded.
    - **FreeBSD:** bump `DISTVERSION` and run `make makesum`.
 
 ## Flatpak repository
+
+**Not set up yet.** Until it is, the README only offers the `.flatpak`
+file; when it's live, add the repository back to the README's Flatpak
+section (install page, `flatpak install --user
+https://natethesage.github.io/nook-cafe/nook-cafe.flatpakref`, and how to
+move from the file: uninstall it first, settings are kept).
 
 Copies installed from <https://natethesage.github.io/nook-cafe/> update
 through Flatpak. `.github/workflows/flatpak-repo.yml` rebuilds the

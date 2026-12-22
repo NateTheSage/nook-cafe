@@ -126,26 +126,16 @@ Notes:
 
 ### Flatpak
 
-There are two ways to get the Flatpak:
+Download the `.flatpak` file from the release and install it:
 
-- **From Nook Café's Flatpak repository (recommended).** Flatpak and your
-  software centre keep it up to date, like any other Flatpak app. Open
-  [the install page](https://natethesage.github.io/nook-cafe/) and choose
-  *Install*, or run:
+```sh
+flatpak install --user nook-cafe-*.flatpak
+```
 
-  ```sh
-  flatpak install --user https://natethesage.github.io/nook-cafe/nook-cafe.flatpakref
-  ```
+Like the other files, it tells you when a new version is out, and you
+update by installing the newer file.
 
-- **The `.flatpak` file** from the release:
-  `flatpak install --user nook-cafe-*.flatpak`. It doesn't update on its
-  own: like the other files, it tells you when a new version is out.
-
-To move from the file to the repository, uninstall it first
-(`flatpak uninstall io.github.NateTheSage.nook-cafe`; your settings and
-music are kept), then install from the repository.
-
-Either way, the runtime comes from Flathub, which Flatpak sets up the first
+The runtime comes from Flathub, which Flatpak sets up the first
 time if it isn't there yet. Nook Café itself isn't on Flathub. Settings from
 the 1.x Flatpak (`camp.nook.nookdesktop`) don't carry over to the new app ID.
 

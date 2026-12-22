@@ -33,7 +33,15 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
-        run: gh workflow run flatpak-repo.yml --repo "$GITHUB_REPOSITORY" --ref main -f tag="$TAG"
+          HAS_KEY: ${{ secrets.FLATPAK_GPG_PRIVATE_KEY != '' }}
+        run: |
+          # Until the repository is set up (MAINTAINING.md), there's nothing
+          # to publish to.
+          if [ "$HAS_KEY" != true ]; then
+            echo "::notice::The Flatpak repository isn't set up yet (no FLATPAK_GPG_PRIVATE_KEY secret), so nothing was published"
+            exit 0
+          fi
+          gh workflow run flatpak-repo.yml --repo "$GITHUB_REPOSITORY" --ref main -f tag="$TAG"
 
   publish:
     if: github.event_name == 'workflow_dispatch'
