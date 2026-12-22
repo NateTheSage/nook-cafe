@@ -49,8 +49,7 @@ from earlier Nook versions carry over. See [Credits](#credits).
   Flatpak.
 - A note in the window and the tray when a new version is out, linking to its
   download page. Nook Café asks GitHub once a day and installs nothing itself;
-  turn it off with *Check for updates* in settings. Flathub and Snap Store
-  installs leave updates to their stores.
+  turn it off with *Check for updates* in settings.
 
 **Under the hood**
 - A current Electron, with sandboxed windows and nothing loaded from remote
@@ -101,14 +100,33 @@ extra step:
   Security* and choose *Open Anyway*. If macOS says the app "is damaged",
   run `xattr -dr com.apple.quarantine "/Applications/Nook Café.app"`.
 
-On Linux:
+### Which Linux package?
 
-- **AppImage:** make it executable (`chmod +x nook-cafe-*.AppImage`), then run it.
-- **Flatpak** (attached from 2.0.2 on): `flatpak install --user nook-cafe-*.flatpak`
-  (it fetches its runtime from Flathub). Nook Café isn't on Flathub yet. Settings from the
-  1.x Flatpak (`camp.nook.nookdesktop`) don't carry over to the new app ID.
-- **Snap:** it isn't on the Snap Store yet, so install the file with
-  `sudo snap install --dangerous nook-cafe*.snap`.
+Every Linux package is the same app; pick the one that suits your system.
+Each shows a notice when a new version is out, and you update by installing
+the newer file the same way.
+
+| Package | Best for | Install |
+| --- | --- | --- |
+| `.deb` | Debian, Ubuntu, Mint, Pop!\_OS | Open it in your software centre, or `sudo apt install ./nook-cafe-*.deb` |
+| `.rpm` | Fedora, RHEL, openSUSE | `sudo dnf install ./nook-cafe-*.rpm` (openSUSE: `sudo zypper install`) |
+| `.pacman` | Arch, Manjaro, EndeavourOS | `sudo pacman -U nook-cafe-*.pacman` |
+| `.flatpak` | Any distribution with Flatpak, including immutable ones (Silverblue, SteamOS, Bazzite) | `flatpak install --user nook-cafe-*.flatpak` |
+| `.AppImage` | Trying it without installing anything | `chmod +x nook-cafe-*.AppImage`, then run it |
+| `.snap` | Ubuntu and other systems with snapd | `sudo snap install --dangerous nook-cafe*.snap` |
+| `.tar.gz` | Anything else | Unpack it anywhere and run `nook-cafe` inside |
+
+Notes:
+
+- **Flatpak** fetches its runtime from Flathub the first time, so Flathub
+  needs to be set up on your system (most distributions with Flatpak have
+  it). Nook Café itself isn't on Flathub. Settings from the 1.x Flatpak
+  (`camp.nook.nookdesktop`) don't carry over to the new app ID.
+- **Snap** needs `--dangerous` because the file isn't from the Snap Store,
+  so it doesn't update on its own.
+- **arm64** (Raspberry Pi 4 and 5, ARM laptops): every package except the
+  snap also comes in an arm64 version (`arm64` or `aarch64` in the file
+  name).
 
 ## Tray on GNOME
 

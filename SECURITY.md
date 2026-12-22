@@ -4,8 +4,7 @@
 
 Only the [latest release](https://github.com/NateTheSage/nook-cafe/releases/latest)
 gets security fixes. Fixes ship as a new release, and installed copies show
-an update notice within a day (Flathub and Snap Store installs update through
-their store instead).
+an update notice within a day.
 
 ## Reporting a vulnerability
 

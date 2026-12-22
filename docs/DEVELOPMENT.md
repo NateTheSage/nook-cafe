@@ -39,11 +39,10 @@ releasing.
 The Flatpak (`io.github.NateTheSage.nook-cafe`; the 1.x app was
 `camp.nook.nookdesktop`) is built by CI from
 `packaging/flatpak/io.github.NateTheSage.nook-cafe.yml`, which also holds the
-desktop entry and metainfo; the steps are at the top of the manifest. CI
-generates the offline npm sources from `package-lock.json` on every build.
-The Flathub packaging repo (not yet submitted) builds from a release tag
-with its own manifest and committed sources; regenerate those after changing
-dependencies with `./update-lock.sh <path-to-that-repo>`.
+desktop entry and metainfo; the steps are at the top of the manifest, and
+`./install.sh` builds and installs it locally. The offline npm sources are
+generated from `package-lock.json` on every build. Nook Café isn't submitted
+to Flathub (see [the roadmap](ROADMAP.md)).
 
 ## How it fits together
 

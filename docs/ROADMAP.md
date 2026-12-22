@@ -22,10 +22,25 @@ Small releases that fix what 2.0.0 turns up.
 - [ ] **Translations.** Have native speakers review the newer strings (the
       first-run download offer, update notices, rain sounds) in Spanish,
       German, Italian, French and Chinese.
-- [ ] **Flathub.** Pin the packaging repo to the release tag, add screenshots
-      to the metainfo, and submit `io.github.NateTheSage.nook-cafe`.
+- [ ] **Our own Flatpak repository, on GitHub Pages.** Flathub isn't an
+      option: its rules require disclosing AI-written code and packaging
+      (much of 2.0 was written with an AI assistant) and leave acceptance to
+      the reviewers, and they turn away apps that may infringe trademarks or
+      copyright. Instead:
+      - Publishing a GitHub release also publishes its Flatpaks, signed, to
+        a Flatpak repository on GitHub Pages
+        (`natethesage.github.io/nook-cafe`).
+      - People install once from a `.flatpakref` link, and from then on
+        `flatpak update` and their software centre keep Nook Café up to
+        date. The runtime still comes from Flathub.
+      - The `.flatpak` files on the releases point at the same repository,
+        so they update the same way.
+      - Needs a signing key kept as a GitHub secret, and Pages turned on.
 - [ ] **Snap Store.** Register the name and publish, so snaps update on their
-      own. Check that the store listing stays clear of trademarks.
+      own. Every new name and every upload is reviewed before it goes
+      public. The listing comes from the snap's own details, so it has to
+      stay clear of Nintendo names: today the summary is `package.json`'s
+      description, which names the game series.
 - [ ] **AUR.** Publish the PKGBUILD in `packaging/arch`.
 - [x] **Build tools.** The GitHub actions are on their current major
       versions, linting moved from `standard` to its maintained successor

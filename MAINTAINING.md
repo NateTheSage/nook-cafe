@@ -9,7 +9,7 @@
 | Mondays | Dependency update PRs | Renovate (`renovate.json`) |
 | Mondays | Is our Electron still supported? | CI (`electron-support.yml`), or `npm run check:electron` |
 | About every 2 months | Upgrade Electron by one major | The checklist below |
-| Each August | New Flatpak runtime branch (e.g. 25.08 → 26.08) | `packaging/flatpak` and the Flathub packaging repo |
+| Each August | New Flatpak runtime branch (e.g. 25.08 → 26.08) | `packaging/flatpak` |
 
 Electron supports only its **three newest major versions**, and a new major
 ships about every 8 weeks, so each one gets security fixes for roughly six
@@ -39,13 +39,11 @@ whichever host is the main repository (with a push mirror, only the main one).
    (drop `xvfb-run -a` on a desktop). It checks that the fused app starts,
    can't be run as plain Node.js, and has every fuse set as `package.json`
    asks (`test/check-fuses.js`).
-5. **Flatpak:** in the Flathub packaging repo, regenerate the offline npm
-   sources (`./update-lock.sh <path to the Flathub checkout>`; needs
-   [flatpak-node-generator](https://github.com/flatpak/flatpak-builder-tools)).
-   Then point the manifest's source at the new commit, build with
-   `./install.sh <path>` and start it once. If the Electron BaseApp has a newer
-   branch, move `base-version` and `runtime-version` together, in
-   `packaging/flatpak` too (CI builds the release bundles from it).
+5. **Flatpak:** build and install it with `./install.sh` (needs
+   [flatpak-node-generator](https://github.com/flatpak/flatpak-builder-tools)),
+   then start it once. If the Electron BaseApp has a newer branch, move
+   `base-version` and `runtime-version` together in
+   `packaging/flatpak/io.github.NateTheSage.nook-cafe.yml`.
 6. **FreeBSD port:** set `ELECTRON_VER` in
    `packaging/freebsd/audio/nook-cafe/Makefile` to the newest
    `devel/electronNN` in the ports tree. The Unix launcher
@@ -78,8 +76,6 @@ whichever host is the main repository (with a push mirror, only the main one).
    replaced and the tag can't be reused, so never publish before CI has
    attached the packages. A mistake means a new version.
 5. Downstream:
-   - **Flathub:** point the manifest at the tagged commit, regenerate the npm
-     sources if dependencies changed, and open a PR on the Flathub repo.
    - **AUR:** bump `pkgver` in `packaging/arch/PKGBUILD`, then `updpkgsums`
      and `makepkg --printsrcinfo > .SRCINFO`. From 2.0.3 on, the packages
      carry `resources/LICENSE`: at that bump, also install it as

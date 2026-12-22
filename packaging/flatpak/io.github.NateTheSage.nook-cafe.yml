@@ -5,9 +5,7 @@
 #   flatpak-builder --user --install-deps-from=flathub --repo=flatpak-repo \
 #     flatpak-build packaging/flatpak/io.github.NateTheSage.nook-cafe.yml
 #
-# The Flathub build has its own manifest in the Flathub packaging repo; it
-# builds from a release tag and installs the same desktop entry and metainfo
-# from this folder.
+# Or run ./install.sh to build and install it in one go.
 
 app-id: io.github.NateTheSage.nook-cafe
 
@@ -36,7 +34,7 @@ finish-args:
   - --talk-name=org.kde.StatusNotifierWatcher
   - --own-name=org.kde.StatusNotifierItem-2-1
   # A bundle installed from a file is never updated by a store, so it checks
-  # GitHub for new versions (src/main/updates.js). Not set on Flathub.
+  # GitHub for new versions (src/main/updates.js).
   - --env=NOOK_FLATPAK_BUNDLE=1
 
 build-options:

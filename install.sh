@@ -1,6 +1,9 @@
 #!/bin/sh
-# Build and install the Flatpak locally from the Flathub packaging repo.
+# Build and install the Flatpak from this checkout, as CI does for the
+# release bundles. Needs flatpak-builder and flatpak-node-generator
+# (https://github.com/flatpak/flatpak-builder-tools, the node folder).
 set -eu
-FLATHUB_DIR="${1:-../io.github.NateTheSage.nook-cafe}"
-cd "$FLATHUB_DIR"
-flatpak-builder build io.github.NateTheSage.nook-cafe.yml --install --force-clean --user
+cd "$(dirname "$0")"
+flatpak-node-generator npm package-lock.json -o packaging/flatpak/generated-sources.json
+flatpak-builder --user --install-deps-from=flathub --force-clean --install \
+  flatpak-build packaging/flatpak/io.github.NateTheSage.nook-cafe.yml
