@@ -215,7 +215,7 @@ h3 {
 
 .system .main-pick {
   align-self: center;
-  margin: 2px 0 6px;
+  margin: 2px 0 0;
   padding: 5px 16px;
   border-radius: 999px;
   background: var(--leaf);
