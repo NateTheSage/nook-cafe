@@ -100,5 +100,8 @@ Work that makes the rest easier.
       travel through the hidden player window.
 - [x] **Drop jQuery.** The window's script uses the DOM directly, so the
       app has no vendored libraries left.
-- **Smaller download.** Look into whether a lighter runtime than Electron
-  could keep every platform and the tray working; research only for now.
+- **Staying on Electron.** A lighter runtime (Tauri, Wails) would shrink
+  the download to about a tenth, but it would use each system's own browser
+  engine, which on Linux varies by distribution. Bundling Chromium means
+  Nook Café works the same everywhere, and about 100 MB is small even on an
+  SD card, so we're keeping Electron. Worth revisiting only if that changes.
