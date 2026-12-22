@@ -75,6 +75,21 @@ Small releases that fix what 2.0.0 turns up.
 - [ ] **Seasons by date:** an option to switch to the snowy or cherry
       blossom version of a game automatically at the right time of year
       (no network needed).
+- [ ] **Night Owl, and following the system's dark mode.** Night Owl is
+      The Perch after closing time: a dark look in the same warm palette
+      (dark coffee backgrounds, tan text, the leaf green for buttons and
+      links).
+      - **Follow the system** is what makes it practical: a choice in the
+        look picker that shows The Perch while the desktop is in light
+        mode and Night Owl while it's in dark mode, switching as the
+        desktop does (Electron's `nativeTheme` on every platform). New
+        installs start on it; The Perch, Night Owl and Classic stay
+        available as fixed choices.
+      - Every color pair checked for contrast, and night versions of the
+        pieces drawn for light backgrounds: the tray icon and the tune
+        editor's background.
+      - The download page follows the visitor's system the same way
+        (`prefers-color-scheme`).
 - [ ] **Accessibility pass:** screen reader labels for the sliders and the
       tune editor, and a check with NVDA, VoiceOver and Orca.
 - [ ] **Screenshots in CI:** move the README and promo image scripts into
