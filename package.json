@@ -2,7 +2,7 @@
   "name": "nook-cafe",
   "productName": "Nook Café",
   "version": "2.0.2",
-  "description": "Plays Animal Crossing hourly music on the hour",
+  "description": "Cozy hourly game music for your desktop",
   "homepage": "https://github.com/NateTheSage/nook-cafe",
   "main": "index.js",
   "desktopName": "nook-cafe.desktop",
@@ -139,13 +139,13 @@
       "executableName": "nook-cafe",
       "maintainer": "Nook Café contributors <42617513+NateTheSage@users.noreply.github.com>",
       "vendor": "Nook Café contributors",
-      "synopsis": "Animal Crossing hourly music on the hour",
-      "description": "Plays Animal Crossing hourly music on the hour, with rain sounds, town tunes and K.K. Slider.",
+      "synopsis": "Cozy hourly game music for your desktop",
+      "description": "Cozy hourly game music for your desktop: a different song every hour, with rain sounds, town tunes and Saturday-night concerts.",
       "artifactName": "nook-cafe-${version}-linux-${arch}.${ext}",
       "desktop": {
         "entry": {
           "Name": "Nook Café",
-          "Keywords": "Animal Crossing;music;hourly;rain;",
+          "Keywords": "music;hourly;rain;ambient;cozy;",
           "Categories": "Audio;Music;Player;AudioVideo;"
         }
       },
@@ -218,7 +218,7 @@
       "core24": {
         "grade": "stable",
         "confinement": "strict",
-        "summary": "Animal Crossing hourly music on the hour",
+        "summary": "Cozy hourly game music for your desktop",
         "useLXD": true
       }
     }

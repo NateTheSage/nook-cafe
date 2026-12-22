@@ -15,7 +15,9 @@ const HIDDEN_FLAG = '--hidden'
 
 const isFlatpak = () => !!process.env.FLATPAK_ID || fs.existsSync('/.flatpak-info')
 
-const AUTOSTART_COMMENT = 'Comment=Animal Crossing hourly music'
+const AUTOSTART_COMMENT = 'Comment=Cozy hourly game music'
+// What the entries written by Nook Desktop and earlier versions say.
+const LEGACY_COMMENT = 'Comment=Animal Crossing hourly music'
 
 const autostartDir = () => {
   const configHome = process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config')
@@ -32,7 +34,7 @@ const removeLegacyEntry = async () => {
     const legacy = path.join(autostartDir(), name)
     try {
       const text = await fs.promises.readFile(legacy, 'utf8')
-      if (text.includes(AUTOSTART_COMMENT)) await fs.promises.rm(legacy, { force: true })
+      if (text.includes(LEGACY_COMMENT) || text.includes(AUTOSTART_COMMENT)) await fs.promises.rm(legacy, { force: true })
     } catch (err) {}
   }
 }

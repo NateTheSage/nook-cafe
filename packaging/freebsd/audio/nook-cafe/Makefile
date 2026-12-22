@@ -13,7 +13,7 @@ MASTER_SITES=	https://github.com/NateTheSage/nook-cafe/releases/download/v${DIST
 DISTNAME=	nook-cafe-${DISTVERSION}-unix-app
 
 MAINTAINER=	42617513+NateTheSage@users.noreply.github.com
-COMMENT=	Plays Animal Crossing hourly music on the hour
+COMMENT=	Cozy hourly game music for your desktop
 WWW=		https://github.com/NateTheSage/nook-cafe
 
 LICENSE=	ISC

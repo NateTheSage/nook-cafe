@@ -7,9 +7,9 @@
   </developer>
   <project_license>ISC</project_license>
   <metadata_license>CC0-1.0</metadata_license>
-  <summary>Plays Animal Crossing hourly themes on the hour</summary>
+  <summary>Cozy hourly game music for your desktop</summary>
   <description>
-    <p>Nook Café is a refreshed continuation of Nook Desktop by mn6. It plays the hourly music from the Animal Crossing games on the hour, with rain and town tunes, in a new look called The Perch; the classic Nook Desktop look is one click away in settings. It has a tray icon, keeps the music on your computer for offline use, and offers a second music source.</p>
+    <p>Nook Café is a refreshed continuation of Nook Desktop by mn6. It plays a different song for every hour of the day, with rain and town tunes, in a new look called The Perch; the classic Nook Desktop look is one click away in settings. It has a tray icon, keeps the music on your computer for offline use, and offers a second music source.</p>
 
     <p>Nook Café is a fan project and is not affiliated with Nintendo.</p>
 
@@ -97,7 +97,6 @@
   <keywords>
     <keyword>nook</keyword>
     <keyword>cafe</keyword>
-    <keyword>animal crossing</keyword>
     <keyword>music</keyword>
   </keywords>
   <content_rating type="oars-1.0" />
