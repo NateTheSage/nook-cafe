@@ -78,8 +78,8 @@ whichever host is the main repository (with a push mirror, only the main one).
 5. Publishing starts **Actions → Site**, which updates the download page
    on GitHub Pages and puts the release's Flatpaks in the Flatpak
    repository there. Check that it succeeded: that's when Flatpak users get
-   the update. (Until Pages is on it skips with a notice, and until the
-   Flatpak repository is set up it publishes only the download page.)
+   the update. (Without Pages it skips with a notice, and without the
+   `FLATPAK_GPG_PRIVATE_KEY` secret it publishes only the download page.)
 6. Downstream:
    - **AUR:** publishing also starts **Actions → AUR**, which updates
      `nook-cafe-bin` (see [AUR](#aur) below). Check that it succeeded.
@@ -89,33 +89,29 @@ whichever host is the main repository (with a push mirror, only the main one).
 ## Site
 
 GitHub Pages serves Nook Café's site at
-<https://natethesage.github.io/nook-cafe/>: the download page (`site/`),
-and the Flatpak repository once it's set up. `.github/workflows/site.yml`
+<https://natethesage.github.io/nook-cafe/>: the download page (`site/`)
+and the Flatpak repository. `.github/workflows/site.yml`
 rebuilds it for each published release. To see the page locally,
 `npm run site` builds it into `dist/site` for the current version (add
 `-- --flatpak` for the version with the Flatpak repository's section).
 
 ### The download page
 
-**Not live yet.** It links straight to the latest release's downloads for
-Windows, Mac and Linux. To put it online:
+**Live since 2.0.2.** It links straight to the latest release's downloads
+for Windows, Mac and Linux; the README links to it. Pages is set to
+Settings → Pages → Source: *GitHub Actions*, and Actions → Site → Run
+workflow, with the latest release's tag, republishes it by hand.
 
-1. **Turn on Pages:** Settings → Pages → Source: *GitHub Actions*.
-2. **Publish it:** Actions → Site → Run workflow, with the latest release's
-   tag (e.g. `v2.0.2`).
-3. **Link to it** from the README's Downloads section and the repository's
-   website field (the About box on the repository page).
-
-Without the Flatpak repository, the page's Linux choices start with the
-AppImage and the `.flatpak` file, and say nothing about the repository.
+If the Flatpak repository's secret were ever missing, the page would drop
+the repository's section and start Linux with the AppImage and the
+`.flatpak` file.
 
 ### Flatpak repository
 
-**Not set up yet.** Until it is, the README only offers the `.flatpak`
-file; when it's live, add the repository back to the README's Flatpak
-section (install page, `flatpak install --user
-https://natethesage.github.io/nook-cafe/nook-cafe.flatpakref`, and how to
-move from the file: uninstall it first, settings are kept).
+**Live since 2.0.2,** signed with the key in
+`packaging/flatpak/nook-cafe.asc` (fingerprint `958032F3 E74D3D92 CEE73087
+10323BBF 820FB5D5`). The README's Flatpak section shows how to install from
+it and how to move to it from the `.flatpak` file.
 
 Copies installed from <https://natethesage.github.io/nook-cafe/> update
 through Flatpak. `.github/workflows/site.yml` rebuilds the repository
@@ -124,7 +120,7 @@ from each published release's `.flatpak` files
 Pages with the download page, which then shows how to install from it. The repository only holds the latest release: Flatpak downloads
 whatever an installed copy is missing, so any older version can update.
 
-### Setting it up (once)
+### Setting it up (done; kept for reference)
 
 1. **Make a signing key** on your own computer, not in CI. It needs GnuPG
    (installed on most Linux systems; `brew install gnupg` on macOS):

@@ -19,7 +19,8 @@ Small releases that fix what 2.0.0 turns up.
 - [ ] **Windows and macOS on real machines.** Both are built by CI but haven't
       been run on real hardware. Check install, the tray or menu bar, open on
       startup, close to tray and the update notice.
-- [ ] **Our own Flatpak repository, on GitHub Pages.** Flathub isn't an
+- [x] **Our own Flatpak repository, on GitHub Pages,** live since 2.0.2.
+      Flathub isn't an
       option: its rules require disclosing AI-written code and packaging
       (much of 2.0 was written with an AI assistant) and leave acceptance to
       the reviewers, and they turn away apps that may infringe trademarks or
@@ -35,7 +36,8 @@ Small releases that fix what 2.0.0 turns up.
       - The `.flatpak` files on the releases stay standalone: like the
         other downloads, they say when a new version is out, and you
         install the newer file.
-      - Needs a signing key kept as a GitHub secret, and Pages turned on.
+      - Signed with its own key, kept as a GitHub secret
+        (`packaging/flatpak/nook-cafe.asc` is the public half).
 - [ ] **Snap Store.** Register the name and publish, so snaps update on their
       own. Every new name and every upload is reviewed before it goes
       public. The listing comes from the snap's own details, so it has to

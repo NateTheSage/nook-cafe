@@ -78,8 +78,8 @@ from earlier Nook versions carry over. See [Credits](#credits).
 
 ## Installing
 
-Download Nook Café from the
-[latest release](https://github.com/NateTheSage/nook-cafe/releases/latest).
+Download Nook Café from its [download page](https://natethesage.github.io/nook-cafe/)
+or the [latest release](https://github.com/NateTheSage/nook-cafe/releases/latest).
 It tells you when a newer version is out.
 
 | System | Download |
@@ -129,14 +129,26 @@ Notes:
 
 ### Flatpak
 
-Download the `.flatpak` file from the release and install it:
+Nook Café has its own Flatpak repository. Install from it once, and
+`flatpak update` and your software center keep it up to date. On the
+[download page](https://natethesage.github.io/nook-cafe/#flatpak), choose
+*open in your software center*, or run:
 
 ```sh
-flatpak install --user nook-cafe-*.flatpak
+flatpak install --user https://natethesage.github.io/nook-cafe/nook-cafe.flatpakref
 ```
 
-Like the other files, it tells you when a new version is out, and you
-update by installing the newer file.
+The repository is signed, and Flatpak checks every update against its key
+(fingerprint `958032F3 E74D3D92 CEE73087 10323BBF 820FB5D5`).
+
+You can also download the `.flatpak` file from the release and install it
+with `flatpak install --user nook-cafe-*.flatpak`. Like the other files, it
+tells you when a new version is out, and you update by installing the
+newer file.
+
+To move from the file to the repository, remove the file's copy first
+(`flatpak uninstall --user io.github.NateTheSage.nook-cafe`; your settings
+are kept), then install from the repository.
 
 The runtime comes from Flathub, which Flatpak sets up the first
 time if it isn't there yet. Nook Café itself isn't on Flathub. Settings from

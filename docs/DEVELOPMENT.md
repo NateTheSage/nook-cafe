@@ -28,7 +28,7 @@ npm run site         # the download page (site/) in dist/site, to preview
 | Debian, Ubuntu, Mint | `.deb` | |
 | Fedora, RHEL, openSUSE | `.rpm` | Built without `.build-id` links so it can sit beside other Electron apps. |
 | Arch, Manjaro | `.pacman`, and `nook-cafe-bin` on the AUR once it's set up | CI checks the AUR recipe (`packaging/arch`) on every build, and will publish it with each release. |
-| Any Linux | AppImage, `.tar.gz`, snap, Flatpak | CI gives the AppImages update information and `.zsync` files for AppImage update tools (`packaging/appimage`). CI builds the `.flatpak` bundles from `packaging/flatpak`; publishing a release will put them in the Flatpak repository on GitHub Pages, once it's set up. |
+| Any Linux | AppImage, `.tar.gz`, snap, Flatpak | CI gives the AppImages update information and `.zsync` files for AppImage update tools (`packaging/appimage`). CI builds the `.flatpak` bundles from `packaging/flatpak`; publishing a release puts them in the signed Flatpak repository on GitHub Pages (natethesage.github.io/nook-cafe). |
 | FreeBSD | Port skeleton in `packaging/freebsd` | Runs `nook-cafe-<version>-unix-app.tar.gz` on the `electronNN` port. |
 | Other Unix | `nook-cafe-<version>-unix-app.tar.gz` | Needs a system Electron 30+. OpenBSD and NetBSD don't package Electron yet. |
 
