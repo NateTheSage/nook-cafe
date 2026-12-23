@@ -147,17 +147,38 @@ and the Snap Store is set up.
       source, instead of failing track by track. Nothing is checked while
       there's no network; downloaded music keeps playing as it does now.
 
+## 2.5: your own rhythm (tentative)
+
+Ways to fit the hourly loop to how people live, without changing what it
+is: each hour still plays its own song.
+
+- [ ] **A different clock:** play another time zone's hour, or shift the clock
+      by a few hours, so people who work nights can hear daytime music on
+      shift, or follow a friend's town.
+- [ ] **Game rotation:** change games automatically, one a day, one a week or
+      by season, so the music stays fresh without picking.
+- [ ] **Wake-up and wind-down:** start playing at a set time in the morning,
+      the counterpart of the sleep timer (2.3), sharing its settings.
+- [ ] **Pausing for other sounds:** lower or pause the music during a call or
+      while another app plays audio, and when the screen locks or you step
+      away, then carry on. How much of this works depends on each system.
+- [ ] **Softer hour changes:** a choice of how the song changes on the hour. It
+      fades out, then in, today; a crossfade, a fade through the chime or a
+      straight cut could be options.
+- [ ] **Hour-change notices:** an optional, quiet desktop notification when
+      the hour turns ("3 PM, New Horizons"). Off by default.
+- [ ] **A mini player:** a small always-on-top window with the hour, the game
+      and the play button, for people who don't use the tray.
+- [ ] **Discord status:** an optional "listening to Nook Café" status with the
+      hour. Off by default.
+- [ ] **Settings export and import:** save the settings and town tunes to a
+      JSON file and load them on another computer.
+- [ ] **A smaller download:** Electron carries about 50 of Chromium's language
+      packs. Keeping only the languages Nook Café is translated into
+      (`electronLanguages` in the build settings) saves a few megabytes.
+
 ## Later: ideas
 
-- **A mini player:** a small always-on-top window with the hour, the game
-  and the play button, for people who don't use the tray.
-- **Wake-up and wind-down:** start playing at a set time in the morning,
-  the counterpart of the sleep timer (2.3), sharing its settings.
-- **Settings export and import:** save the settings and town tunes to a
-  JSON file and load them on another computer.
-- **A smaller download:** Electron carries about 50 of Chromium's language
-  packs. Keeping only the languages Nook Café is translated into
-  (`electronLanguages` in the build settings) saves a few megabytes.
 - **Wind sounds (optional, low priority):** no game has windy versions of
   its hourly music, but live weather could add an optional wind ambience on
   windy days, like the rain sounds, with its own volume and switch. The
