@@ -82,9 +82,6 @@ Small releases that fix what 2.0.0 turns up.
       the keyboard, the Windows media overlay, macOS Now Playing and Linux
       MPRIS widgets, with the game and hour shown.
 - [ ] **Volume and mute in the tray menu.**
-- [ ] **Seasons by date:** an option to switch to the snowy or cherry
-      blossom version of a game automatically at the right time of year
-      (no network needed).
 - [ ] **Night Owl, and following the system's dark mode.** Night Owl is
       The Perch after closing time: a dark look in the same warm palette
       (dark coffee backgrounds, tan text, the leaf green for buttons and
@@ -105,8 +102,51 @@ Small releases that fix what 2.0.0 turns up.
 - [ ] **Screenshots in CI:** move the README and promo image scripts into
       `scripts/` so they can be regenerated after UI changes.
 
-## 2.2 and later: ideas
+## 2.2: around the clock
 
+- [ ] **Seasons and weather:** one setting that picks each game's normal,
+      rainy, snowy or cherry blossom version, as each game has them:
+      - **Off:** the version you choose, as now.
+      - **By date:** date ranges you set, e.g. snowy from December to
+        February and cherry blossom in early April. No network needed.
+      - **Live weather (opt-in):** rainy or snowy when it's raining or
+        snowing where you are, from [Open-Meteo](https://open-meteo.com/)
+        (free for non-commercial use, no account or key). You type a town
+        once; only coordinates rounded to about 10 km are kept, and there's
+        no IP lookup. It checks at most once an hour, only while this is
+        on, and falls back to *by date* without a network. Open-Meteo's
+        data is CC BY 4.0, so it's credited in the About box and
+        `app/credits.json`.
+- [ ] **Town tune sharing:** copy a tune as a short code and paste one in.
+- [ ] **Sleep timer and quiet hours:** stop after a while, and no chime at
+      night.
+- [ ] **Concert options:** K.K. plays on Saturday nights by default, as
+      now, or on the days and times you choose.
+
+## 2.3: languages and music sources
+
+- [ ] **Translations:** add Japanese, Korean, Portuguese and Dutch, and go
+      over the five existing languages, which each miss 14 newer strings
+      (the first-run download offer, update notices, rain sounds) that show
+      in English for now. A translation engine suited to the job fills the
+      gaps first, marked as machine-made so it's easy to find and replace;
+      translations from native speakers always take priority over it. Each
+      language is a translation file and a line in
+      `app/main/i18n/languages.json` (see `CONTRIBUTING.md`), and
+      `npm run test:unit` checks them and lists what's missing.
+- [ ] **Music source health checks:** while the app is online, notice when a
+      music server stops answering, say so clearly and fall back to another
+      source, instead of failing track by track. Nothing is checked while
+      there's no network; downloaded music keeps playing as it does now.
+
+## Later: ideas
+
+- **Wind sounds:** no game has windy versions of its hourly music, but
+  live weather could add an optional wind ambience on windy days, like the
+  rain sounds. It needs a freely licensed recording (CC0 or similar) shipped
+  with the app, since the music servers have none.
+- **Music from more of the games,** such as Happy Home Designer, if a
+  source for it turns up, and features that come with it.
 - **AUR.** `nook-cafe-bin`, for people who'd rather use an AUR helper than
   add our repository. CI already builds and checks the recipe on every
   build, and `.github/workflows/aur.yml` will publish it with each release
@@ -131,22 +171,6 @@ Small releases that fix what 2.0.0 turns up.
   macOS once signed), using signed update files. The AppImage already
   updates through AppImage tools. The update
   notice stays for every other package.
-- **Weather mode:** choose the rainy or snowy version from the local weather.
-  Opt-in only, because it means another network request.
-- **Town tune sharing:** copy a tune as a short code and paste one in.
-- **Sleep timer** and **quiet hours** (no chime at night).
-- **More K.K. options:** pick the days and times K.K. plays, not only
-  Saturday nights.
-- **Translations,** whenever native speakers come along; no release waits
-  on them. The five existing languages each miss 14 newer strings, which
-  show in English for now, and the newer strings that are there (the
-  first-run download offer, update notices, rain sounds) could use a
-  review. New languages from the community are welcome too (Japanese,
-  Korean, Portuguese and Dutch have come up most): a translation file and a
-  line in `app/main/i18n/languages.json` (see `CONTRIBUTING.md`).
-  `npm run test:unit` checks them and lists what's missing.
-- **Music source health:** if a server goes away, say so clearly and fall back
-  to another source, instead of failing track by track.
 
 ## Under the hood
 
