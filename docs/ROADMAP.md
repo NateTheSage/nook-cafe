@@ -149,6 +149,15 @@ and the Snap Store is set up.
 
 ## Later: ideas
 
+- **A mini player:** a small always-on-top window with the hour, the game
+  and the play button, for people who don't use the tray.
+- **Wake-up and wind-down:** start playing at a set time in the morning,
+  the counterpart of the sleep timer (2.3), sharing its settings.
+- **Settings export and import:** save the settings and town tunes to a
+  JSON file and load them on another computer.
+- **A smaller download:** Electron carries about 50 of Chromium's language
+  packs. Keeping only the languages Nook Café is translated into
+  (`electronLanguages` in the build settings) saves a few megabytes.
 - **Wind sounds (optional, low priority):** no game has windy versions of
   its hourly music, but live weather could add an optional wind ambience on
   windy days, like the rain sounds, with its own volume and switch. The
@@ -219,6 +228,30 @@ and the Snap Store is set up.
   - A web version isn't planned: background audio in mobile browsers is
     unreliable, and it would mean a public page playing the music.
   - Best after 2.2's media controls, which a phone app would build on.
+
+## Keeping it healthy
+
+Maintenance that keeps the project easy to look after, done as it comes
+up rather than in a release of its own.
+
+- **Staying current on Electron.** A new major comes about every 8 weeks
+  and only the latest three get security fixes, so move up one major each
+  quarter or so. Dependabot, with its updates grouped, keeps the other
+  dependencies and the GitHub actions current.
+- **A supported-platforms policy:** which Windows, macOS and Linux
+  versions Nook Café supports, following what Electron supports, written
+  down in the README.
+- **Tests on Windows and macOS in CI:** a short set of the end-to-end tests
+  on Windows and macOS runners, for the tray, open on startup and file
+  paths. They run on Linux only for now.
+- **A "copy diagnostics" button** instead of telemetry: the version, the
+  system, the package type and recent log lines, put on the clipboard for
+  a bug report. Nothing is sent anywhere.
+- **An Electron hardening check** every year or so: its fuses, the content
+  security policy and the sandbox.
+- **A handover note:** what someone would need to carry the project on
+  (who holds the signing keys, the Pages site and the store accounts),
+  kept privately, so the project can carry on if it needs to.
 
 ## Under the hood
 
