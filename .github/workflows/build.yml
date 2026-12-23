@@ -155,6 +155,12 @@ jobs:
   # macOS (mac.yml): on Apple-silicon runners first. If that job doesn't
   # succeed, usually because GitHub had no free Mac runner, the Intel
   # runner builds the same universal app instead.
+  # The Mac app, on Apple silicon. GitHub sometimes has no Apple-silicon
+  # runner free, and then cancels the job after about 15 minutes in the
+  # queue, so up to 10 attempts run one after another: each only if the
+  # one before it got no runner (cancelled). Once one builds, the rest are
+  # skipped; a real build failure isn't retried here. Queued jobs use no
+  # runner time.
   mac:
     needs: test
     if: github.event_name != 'push' || startsWith(github.ref, 'refs/tags/')
@@ -162,14 +168,105 @@ jobs:
     with:
       runner: macos-latest
 
+  mac-2:
+    needs: mac
+    if: ${{ !cancelled() && needs.mac.result == 'cancelled' }}
+    uses: ./.github/workflows/mac.yml
+    with:
+      runner: macos-latest
+
+  mac-3:
+    needs: mac-2
+    if: ${{ !cancelled() && needs.mac-2.result == 'cancelled' }}
+    uses: ./.github/workflows/mac.yml
+    with:
+      runner: macos-latest
+
+  mac-4:
+    needs: mac-3
+    if: ${{ !cancelled() && needs.mac-3.result == 'cancelled' }}
+    uses: ./.github/workflows/mac.yml
+    with:
+      runner: macos-latest
+
+  mac-5:
+    needs: mac-4
+    if: ${{ !cancelled() && needs.mac-4.result == 'cancelled' }}
+    uses: ./.github/workflows/mac.yml
+    with:
+      runner: macos-latest
+
+  mac-6:
+    needs: mac-5
+    if: ${{ !cancelled() && needs.mac-5.result == 'cancelled' }}
+    uses: ./.github/workflows/mac.yml
+    with:
+      runner: macos-latest
+
+  mac-7:
+    needs: mac-6
+    if: ${{ !cancelled() && needs.mac-6.result == 'cancelled' }}
+    uses: ./.github/workflows/mac.yml
+    with:
+      runner: macos-latest
+
+  mac-8:
+    needs: mac-7
+    if: ${{ !cancelled() && needs.mac-7.result == 'cancelled' }}
+    uses: ./.github/workflows/mac.yml
+    with:
+      runner: macos-latest
+
+  mac-9:
+    needs: mac-8
+    if: ${{ !cancelled() && needs.mac-8.result == 'cancelled' }}
+    uses: ./.github/workflows/mac.yml
+    with:
+      runner: macos-latest
+
+  mac-10:
+    needs: mac-9
+    if: ${{ !cancelled() && needs.mac-9.result == 'cancelled' }}
+    uses: ./.github/workflows/mac.yml
+    with:
+      runner: macos-latest
+
+  # The last resort, while GitHub still has Intel Mac runners (its disk
+  # image is built without the background; see mac.yml). Remove this job
+  # when they're retired.
   mac-intel:
-    needs: [test, mac]
+    needs: [test, mac, mac-2, mac-3, mac-4, mac-5, mac-6, mac-7, mac-8, mac-9, mac-10]
     if: >-
-      always() && needs.test.result == 'success' && needs.mac.result != 'success' &&
-      (github.event_name != 'push' || startsWith(github.ref, 'refs/tags/'))
+      !cancelled() && needs.test.result == 'success' &&
+      (github.event_name != 'push' || startsWith(github.ref, 'refs/tags/')) &&
+      needs.mac.result != 'success' &&
+      needs.mac-2.result != 'success' &&
+      needs.mac-3.result != 'success' &&
+      needs.mac-4.result != 'success' &&
+      needs.mac-5.result != 'success' &&
+      needs.mac-6.result != 'success' &&
+      needs.mac-7.result != 'success' &&
+      needs.mac-8.result != 'success' &&
+      needs.mac-9.result != 'success' &&
+      needs.mac-10.result != 'success'
     uses: ./.github/workflows/mac.yml
     with:
       runner: macos-15-intel
+
+  # Whether any Mac attempt built the app, for the release job.
+  mac-built:
+    needs: [mac, mac-2, mac-3, mac-4, mac-5, mac-6, mac-7, mac-8, mac-9, mac-10, mac-intel]
+    if: >-
+      !cancelled() &&
+      (github.event_name != 'push' || startsWith(github.ref, 'refs/tags/'))
+    runs-on: ubuntu-latest
+    steps:
+      - name: Did any Mac attempt succeed?
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$RESULTS" | jq -e 'any(.[]; .result == "success")' >/dev/null
 
   # Snap (core24) is built by snapcraft inside an LXD container.
   # Snaps for x86_64 and arm64, each built on a runner of its own
@@ -270,14 +367,14 @@ jobs:
   # release with every package and a SHA256SUMS file. Check it over, then
   # publish it on GitHub.
   release:
-    needs: [build, snap, flatpak, arch, mac, mac-intel]
-    # Every package built, with the Mac app from either runner.
+    needs: [build, snap, flatpak, arch, mac-built]
+    # Every package built, with the Mac app from any attempt.
     if: >-
       always() &&
       (startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.release_tag, 'v')) &&
       needs.build.result == 'success' && needs.snap.result == 'success' &&
       needs.flatpak.result == 'success' && needs.arch.result == 'success' &&
-      (needs.mac.result == 'success' || needs.mac-intel.result == 'success')
+      needs.mac-built.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write

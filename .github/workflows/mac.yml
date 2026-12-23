@@ -1,9 +1,9 @@
 name: macOS build
 
 # The universal macOS build (Intel and Apple silicon in one app), on the
-# runner given. build.yml calls it on Apple-silicon runners first and, if
-# that doesn't succeed (usually because GitHub had no free Mac runner), on
-# the Intel runner. Run it by hand from the Actions tab to try a runner.
+# runner given. build.yml calls it on Apple silicon, up to ten times in a
+# row while GitHub has no runner free, then on the Intel runner as a last
+# resort. Run it by hand from the Actions tab to try a runner.
 
 on:
   workflow_call:
