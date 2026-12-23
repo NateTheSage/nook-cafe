@@ -41,7 +41,10 @@ jobs:
         env:
           # No certificate: don't let electron-builder look for one. The app
           # is still ad-hoc signed (build.mac.identity "-"), which Apple
-          # silicon needs to run it at all; it names no one.
+          # silicon needs to run it at all; it names no one. The hardened
+          # runtime is off (it's for notarization, which is on hold); turned
+          # on, it needs com.apple.security.cs.allow-jit in the entitlements,
+          # or the app stops at launch with a trap.
           CSC_IDENTITY_AUTO_DISCOVERY: false
         run: |
           # Spotlight indexing the new disk image can stop hdiutil ejecting it
@@ -81,7 +84,14 @@ jobs:
           sleep 15
           if ! kill -0 "$pid" 2>/dev/null; then
             code=0; wait "$pid" || code=$?
-            echo "::error::The app quit within 15 seconds (exit $code)"; exit 1
+            echo "::error::The app quit within 15 seconds (exit $code)"
+            sleep 5
+            report="$(ls -t ~/Library/Logs/DiagnosticReports/*.ips 2>/dev/null | head -n 1)"
+            if [ -n "$report" ]; then
+              echo "Crash report: $report"
+              head -c 6000 "$report"
+            fi
+            exit 1
           fi
           kill "$pid"
           echo "Started and kept running on $(uname -m)."
