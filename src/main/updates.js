@@ -5,8 +5,10 @@
 // is downloaded or installed; the notice opens the release page in the
 // browser. Sends nothing about the user beyond the request itself.
 //
-// Flatpaks from a repository (Nook Café's own, on GitHub Pages) and Snap
-// Store builds are updated by Flatpak or the store and don't check. A snap
+// Flatpaks from a repository (Nook Café's own, on GitHub Pages), Snap
+// Store builds and the Arch package (packaging/arch, from Nook Café's
+// pacman repository or the AUR; its launcher sets NOOK_UPDATED_BY=pacman)
+// are updated by Flatpak, the store or pacman and don't check. A snap
 // installed from a downloaded file (revision "x1", "x2"...) or the .flatpak
 // bundle from a GitHub release (NOOK_FLATPAK_BUNDLE, set by packaging/flatpak
 // and removed by packaging/flatpak/publish-repo.sh) never updates itself, so
@@ -38,7 +40,8 @@ const isNewer = (a, b) => {
 // Is this a build that a store updates for the user?
 const updatedByStore = (env = process.env) =>
   (!!env.FLATPAK_ID && env.NOOK_FLATPAK_BUNDLE !== '1') ||
-  (!!env.SNAP && !/^x\d+$/.test(env.SNAP_REVISION || ''))
+  (!!env.SNAP && !/^x\d+$/.test(env.SNAP_REVISION || '')) ||
+  env.NOOK_UPDATED_BY === 'pacman'
 
 // https://github.com/<owner>/<repo> -> its latest-release API URL.
 const latestReleaseApi = (projectUrl) => {

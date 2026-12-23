@@ -71,9 +71,9 @@ jobs:
           fi
           export GIT_SSH_COMMAND="ssh -i $keys/aur -o IdentitiesOnly=yes -o UserKnownHostsFile=$keys/known_hosts -o StrictHostKeyChecking=yes"
           git clone ssh://aur@aur.archlinux.org/nook-cafe-bin.git aur-repo
-          cp aur/PKGBUILD aur/.SRCINFO aur-repo/
+          cp aur/PKGBUILD aur/.SRCINFO aur/LICENSE aur-repo/
           cd aur-repo
-          git add PKGBUILD .SRCINFO
+          git add PKGBUILD .SRCINFO LICENSE
           if git diff --cached --quiet; then
             echo "The AUR already has nook-cafe-bin ${TAG#v}"
             exit 0

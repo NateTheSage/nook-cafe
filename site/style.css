@@ -157,7 +157,7 @@ pre {
   border: 1px solid var(--edge);
   color: var(--text);
   font-size: 0.8em;
-  overflow-x: auto; /* one line; scrolls on narrow screens */
+  overflow-x: auto; /* long lines scroll on narrow screens */
   text-align: left;
 }
 
@@ -170,15 +170,15 @@ pre {
 
 .downloads { margin-top: 30px; }
 
-.flatpak {
+.flatpak, .repo {
   margin-top: 34px;
   padding-top: 26px;
   border-top: 1px solid var(--edge);
 }
 
-.flatpak:focus { outline: none; }
+.flatpak:focus, .repo:focus { outline: none; }
 
-.flatpak h2 { margin-bottom: 4px; }
+.flatpak h2, .repo h2 { margin-bottom: 4px; }
 
 h2 {
   font-size: 1.15em;

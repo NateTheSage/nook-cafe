@@ -1,10 +1,12 @@
 # Maintainer: NateTheSage <42617513+NateTheSage@users.noreply.github.com>
 #
-# Nook Café for the AUR (nook-cafe-bin), from the release tarballs.
-# .github/workflows/aur.yml sets pkgver and the checksums from each published
-# release, builds and checks the package in an Arch container, and pushes it
-# to the AUR. To build it by hand: set pkgver, run `updpkgsums`, then
-# `makepkg -si`.
+# Nook Café from the release tarballs: nook-cafe-bin for the AUR, and
+# nook-cafe for Nook Café's own pacman repository (prepare.sh --repo).
+# packaging/arch/prepare.sh sets pkgver and the checksums from each
+# published release; the AUR and Site workflows build and check the package
+# in an Arch container. LICENSE is the repository's own, copied beside this
+# file. To build it by hand: copy LICENSE here, set pkgver, run `updpkgsums`,
+# then `makepkg -si`.
 
 pkgname=nook-cafe-bin
 _pkgname=nook-cafe
@@ -19,8 +21,10 @@ depends=('alsa-lib' 'at-spi2-core' 'glib2' 'gtk3' 'libcups' 'libxkbcommon' 'mesa
 provides=("$_pkgname")
 conflicts=("$_pkgname")
 options=('!strip' '!debug')
+source=('LICENSE')
 source_x86_64=("$url/releases/download/v$pkgver/nook-cafe-$pkgver-linux-x64.tar.gz")
 source_aarch64=("$url/releases/download/v$pkgver/nook-cafe-$pkgver-linux-arm64.tar.gz")
+sha256sums=('SKIP')
 sha256sums_x86_64=('SKIP')
 sha256sums_aarch64=('SKIP')
 
@@ -36,10 +40,14 @@ package() {
   # Chromium's sandbox helper, for kernels without unprivileged user namespaces.
   chmod 4755 "$pkgdir/opt/$_pkgname/chrome-sandbox"
 
-  install -d "$pkgdir/usr/bin"
-  ln -s "/opt/$_pkgname/$_pkgname" "$pkgdir/usr/bin/$_pkgname"
+  # pacman (or an AUR helper) updates this copy, so the launcher turns off
+  # the app's own new-version notice (src/main/updates.js, from 2.0.3).
+  install -Dm755 /dev/stdin "$pkgdir/usr/bin/$_pkgname" <<LAUNCHER
+#!/bin/sh
+NOOK_UPDATED_BY=pacman exec /opt/$_pkgname/$_pkgname "\$@"
+LAUNCHER
 
-  install -Dm644 "$srcdir/$dir/resources/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm644 "$srcdir/$dir/resources/icons/nook.png" \
     "$pkgdir/usr/share/icons/hicolor/512x512/apps/$_pkgname.png"
   install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/$_pkgname.desktop" <<DESKTOP

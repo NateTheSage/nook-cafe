@@ -5,17 +5,34 @@
 #     builds from a tarball this CI run made (copied into <dir>)
 #   packaging/arch/prepare.sh <dir> <version> release <SHA256SUMS>
 #     builds from the published release, with its checksums
+#
+# With --repo after those, the package is named nook-cafe, for Nook Café's
+# own pacman repository, rather than nook-cafe-bin, the AUR's name for it.
 set -eu
 
 dir=$1
 version=$2
 mode=$3
 file=$4
+repo=${5:-}
 here=$(cd "$(dirname "$0")" && pwd)
 
 mkdir -p "$dir"
 cp "$here/PKGBUILD" "$dir/PKGBUILD"
-sed -i "s/^pkgver=.*/pkgver=$version/; s/^pkgrel=.*/pkgrel=1/" "$dir/PKGBUILD"
+cp "$here/../../LICENSE" "$dir/LICENSE"
+license=$(sha256sum "$dir/LICENSE" | cut -d' ' -f1)
+sed -i "s/^pkgver=.*/pkgver=$version/; s/^pkgrel=.*/pkgrel=1/; s/^sha256sums=.*/sha256sums=('$license')/" "$dir/PKGBUILD"
+case "$repo" in
+  '') ;;
+  --repo)
+    # It is nook-cafe itself, so it doesn't provide or conflict with it.
+    sed -i "s/^pkgname=.*/pkgname=nook-cafe/; /^provides=/d; /^conflicts=/d" "$dir/PKGBUILD"
+    ;;
+  *)
+    echo "prepare: the fifth argument can only be --repo" >&2
+    exit 1
+    ;;
+esac
 
 sum_of() { grep " $1\$" "$file" | cut -d' ' -f1; }
 case "$mode" in
@@ -36,4 +53,4 @@ case "$mode" in
     exit 1
     ;;
 esac
-grep -E '^(pkgver|pkgrel|source_x86_64|sha256sums_)' "$dir/PKGBUILD"
+grep -E '^(pkgname|pkgver|pkgrel|source_x86_64|sha256sums)' "$dir/PKGBUILD"

@@ -46,12 +46,14 @@ Small releases that fix what 2.0.0 turns up.
       stay clear of Nintendo names (the package descriptions already are).
       Snap has no equivalent of our own Flatpak repository: snapd only
       installs from Canonical's store.
-- [ ] **AUR.** `nook-cafe-bin`, published by CI with each release from
-      `packaging/arch` (built and checked in an Arch container on every
-      build). Needs an AUR account (new accounts are paused for now) and
-      its SSH key as a GitHub secret; the
-      first package will be 2.0.3, the first release whose downloads
-      include the license file.
+- [ ] **Our own pacman repository, on GitHub Pages.** New AUR accounts are
+      paused (December 2026), so Arch users get a repository of ours
+      instead, like the Flatpak one: `nook-cafe` for x86_64 and aarch64,
+      built from `packaging/arch` with each release and signed with the
+      Flatpak repository's key. Copies installed from it update with
+      `pacman -Syu`, and from 2.0.3 on don't show the app's own update
+      notice. Starts with 2.0.2 (the recipe carries the license file
+      itself, since 2.0.2's downloads don't).
 - [x] **AppImage updates.** The AppImages carry AppImage's own update
       information, with a `.zsync` file beside each on the release, so
       Gear Lever, AppImageLauncher and AppImageUpdate can update them from
@@ -105,6 +107,11 @@ Small releases that fix what 2.0.0 turns up.
 
 ## 2.2 and later: ideas
 
+- **AUR.** `nook-cafe-bin`, for people who'd rather use an AUR helper than
+  add our repository. CI already builds and checks the recipe on every
+  build, and `.github/workflows/aur.yml` will publish it with each release
+  once there's an AUR account (new accounts are paused for now) and its
+  SSH key is a GitHub secret.
 - **Signed Windows builds and notarized macOS builds: on hold.** Signing
   would make SmartScreen and Gatekeeper friendlier, but it names a
   publisher on every download, and the options don't fit yet:

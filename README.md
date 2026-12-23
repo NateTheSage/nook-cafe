@@ -110,7 +110,7 @@ the newer file the same way.
 | --- | --- | --- |
 | `.deb` | Debian, Ubuntu, Mint, Pop!\_OS | Open it in your software center, or `sudo apt install ./nook-cafe-*.deb` |
 | `.rpm` | Fedora, RHEL, openSUSE | `sudo dnf install ./nook-cafe-*.rpm` (openSUSE: `sudo zypper install`) |
-| `.pacman` | Arch, Manjaro, EndeavourOS | `sudo pacman -U nook-cafe-*.pacman` |
+| pacman | Arch, Manjaro, EndeavourOS | See [Arch Linux](#arch-linux) below |
 | Flatpak | Any distribution with Flatpak, including immutable ones (Silverblue, SteamOS, Bazzite) | See [Flatpak](#flatpak) below |
 | `.AppImage` | Trying it without installing anything | `chmod +x nook-cafe-*.AppImage`, then run it |
 | `.snap` | Ubuntu and other systems with snapd | `sudo snap install --dangerous nook-cafe*.snap` |
@@ -153,6 +153,44 @@ are kept), then install from the repository.
 The runtime comes from Flathub, which Flatpak sets up the first
 time if it isn't there yet. Nook Café itself isn't on Flathub. Settings from
 the 1.x Flatpak (`camp.nook.nookdesktop`) don't carry over to the new app ID.
+
+### Arch Linux
+
+Nook Café has its own pacman repository, for Arch, Manjaro, EndeavourOS and
+other Arch-based systems, on x86_64 and aarch64. Add it once, and
+`pacman -Syu` keeps Nook Café up to date with the rest of your system.
+
+First, trust its signing key. It's the same key as the Flatpak
+repository's, with the fingerprint `958032F3 E74D3D92 CEE73087 10323BBF
+820FB5D5`. pacman trusts a key you sign this way for packages from any
+repository, so check that the fingerprint matches:
+
+```sh
+curl -fsSLO https://natethesage.github.io/nook-cafe/nook-cafe.gpg
+sudo pacman-key --add nook-cafe.gpg
+sudo pacman-key --lsign-key 958032F3E74D3D92CEE7308710323BBF820FB5D5
+```
+
+Then add these lines to the end of `/etc/pacman.conf`:
+
+```ini
+[nook-cafe]
+Server = https://natethesage.github.io/nook-cafe/arch/$arch
+```
+
+And install it:
+
+```sh
+sudo pacman -Syu nook-cafe
+```
+
+You can also download the `.pacman` file from the release and install it
+with `sudo pacman -U nook-cafe-*.pacman`; like the other files, it tells you
+when a new version is out. To move from the file to the repository, remove
+it first (`sudo pacman -R nook-cafe`; your settings are kept), then install
+from the repository.
+
+Nook Café isn't on the AUR yet; see the [roadmap](docs/ROADMAP.md).
 
 ## Tray on GNOME
 

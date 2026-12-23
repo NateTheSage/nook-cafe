@@ -34,7 +34,7 @@ function checkPage ({ out, html }) {
   }
   // Downloads are this version's files.
   const downloads = [...html.matchAll(/href="(https:\/\/github\.com\/[^"]+\/releases\/download\/[^"]+)"/g)].map(m => m[1])
-  assert.ok(downloads.length >= 9)
+  assert.ok(downloads.length >= 8)
   for (const link of downloads) {
     assert.ok(link.startsWith(RELEASE + `nook-cafe-${version}-`), link)
   }
@@ -43,7 +43,8 @@ function checkPage ({ out, html }) {
 
 test('the download page on its own says nothing about the Flatpak repository', { skip }, () => {
   const page = build()
-  assert.doesNotMatch(page.html, /flatpakref|flatpakrepo|nook-cafe\.gpg|id="flatpak"/)
+  assert.doesNotMatch(page.html, /flatpakref|flatpakrepo|nook-cafe\.gpg|id="flatpak"|id="arch"|pacman-key/)
+  assert.match(page.html, /linux-x64\.pacman"/, 'offers the .pacman file')
   assert.match(page.html, /linux-x86_64\.flatpak"/, 'offers the .flatpak file')
   assert.match(page.html, /class="main-pick" href="[^"]+\.AppImage"/, 'starts Linux with the AppImage')
   checkPage(page)
@@ -55,6 +56,12 @@ test('with --flatpak, the page shows how to install from the repository', { skip
   assert.match(page.html, /<section id="flatpak"/)
   assert.match(page.html, /flatpak install --user https:\/\/example\.test\/nook-cafe\/nook-cafe\.flatpakref/)
   assert.doesNotMatch(page.html, /linux-x86_64\.flatpak"/, "doesn't offer the .flatpak file")
+  // And the pacman repository, signed with the same key.
+  assert.match(page.html, /<a href="#arch">arch linux<\/a>/)
+  assert.match(page.html, /<section id="arch"/)
+  assert.match(page.html, /Server = https:\/\/example\.test\/nook-cafe\/arch\/\$arch/)
+  assert.match(page.html, /pacman-key --lsign-key 958032F3E74D3D92CEE7308710323BBF820FB5D5/)
+  assert.doesNotMatch(page.html, /linux-x64\.pacman"/, "doesn't offer the .pacman file")
   checkPage(page)
 })
 

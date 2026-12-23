@@ -81,8 +81,9 @@ whichever host is the main repository (with a push mirror, only the main one).
    the update. (Without Pages it skips with a notice, and without the
    `FLATPAK_GPG_PRIVATE_KEY` secret it publishes only the download page.)
 6. Downstream:
-   - **AUR:** publishing also starts **Actions → AUR**, which updates
-     `nook-cafe-bin` (see [AUR](#aur) below). Check that it succeeded.
+   - **AUR:** once it's set up, publishing also starts **Actions → AUR**,
+     which updates `nook-cafe-bin` (see [AUR](#aur) below). Check that it
+     succeeded.
      (Until it's set up, it checks the package but doesn't push.)
    - **Snap Store:** automatic once its secret is set (see
      [Snap Store](#snap-store) below); check that Actions → Snap Store
@@ -92,11 +93,13 @@ whichever host is the main repository (with a push mirror, only the main one).
 ## Site
 
 GitHub Pages serves Nook Café's site at
-<https://natethesage.github.io/nook-cafe/>: the download page (`site/`)
-and the Flatpak repository. `.github/workflows/site.yml`
-rebuilds it for each published release. To see the page locally,
-`npm run site` builds it into `dist/site` for the current version (add
-`-- --flatpak` for the version with the Flatpak repository's section).
+<https://natethesage.github.io/nook-cafe/>: the download page (`site/`),
+the Flatpak repository and the pacman repository (`arch/`).
+`.github/workflows/site.yml` rebuilds it for each published release. To
+see the page locally, `npm run site` builds it into `dist/site` for the
+current version (add `-- --flatpak` for the version with the repositories'
+sections). Pages takes sites up to 1 GB; the Site run logs the size (about
+230 MB for the pacman repository, plus the Flatpak repository).
 
 ### The download page
 
@@ -154,15 +157,34 @@ be updated any more, and everyone would have to remove Nook Café's remote
 and install again. If it leaks, someone could sign updates for it: make a
 new key, publish, and tell users to reinstall. Never replace it otherwise.
 
+### pacman repository
+
+Built by the Site workflow's `arch` job, in an Arch Linux container, with
+`packaging/arch/publish-repo.sh`. It makes the `nook-cafe` package for
+x86_64 and aarch64 from the release's tarballs (the same recipe as the AUR
+package, `packaging/arch/PKGBUILD`, named `nook-cafe` by
+`prepare.sh --repo`), signs each package and the database with the Flatpak
+repository's key, then installs it from the finished repository with
+signatures required and checks what it installed. Only the latest release
+is kept. It needs nothing beyond the Flatpak key: with the
+`FLATPAK_GPG_PRIVATE_KEY` secret, both repositories are published.
+
+The package's `nook-cafe` command is a launcher that sets
+`NOOK_UPDATED_BY=pacman`, so from 2.0.3 on the app leaves update notices
+to pacman. The release's `.pacman` file (from electron-builder) is also
+named `nook-cafe`, but its install script makes `/usr/bin/nook-cafe`
+itself, so pacman won't replace it in place: people remove the file's copy
+first, as the README says.
+
 ## AUR
 
-**Not set up yet.** (New AUR accounts were paused in December 2026
+**Not set up yet; a future item** (see the roadmap). Until then, Arch users
+have the pacman repository above. (New AUR accounts were paused in December 2026
 while the AUR dealt with automated sign-ups; the Arch news feed and the
 aur-general list say when registration reopens.) Until it is, the
-README's Arch row only offers the
-`.pacman` file; when the package is on the AUR, add it back (e.g. "From the
-AUR with your helper, e.g. `yay -S nook-cafe-bin` (updates with your
-system), or the file").
+README's Arch Linux section offers the pacman repository and the
+`.pacman` file; when the package is on the AUR, add it there (e.g. "or from
+the AUR with your helper: `yay -S nook-cafe-bin`").
 
 `nook-cafe-bin` on the AUR is built from the release's Linux tarballs, with
 the recipe in `packaging/arch/PKGBUILD`. Every CI build checks it: the
@@ -187,7 +209,9 @@ the AUR. Change the recipe here, not on the AUR: each release overwrites it.
 3. Store the private half (`aur-nook-cafe`) as the repository secret
    `AUR_SSH_PRIVATE_KEY`, then delete the file. Without the secret the AUR
    workflow still builds and checks the package, but doesn't push.
-4. The first push creates `nook-cafe-bin` on the AUR, with you as its
+4. The AUR package carries `LICENSE` beside `PKGBUILD` (2.0.2's
+   downloads don't include it), and the workflow pushes all three.
+5. The first push creates `nook-cafe-bin` on the AUR, with you as its
    maintainer. To publish the current release, run Actions → AUR → Run
    workflow with its tag.
 

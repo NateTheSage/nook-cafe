@@ -51,7 +51,12 @@
 <!-- /no-flatpak-repo -->
           <a href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-linux-amd64.deb">.deb</a>
           <a href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-linux-x86_64.rpm">.rpm</a>
+<!-- flatpak-repo -->
+          <a href="#arch">arch linux</a>
+<!-- /flatpak-repo -->
+<!-- no-flatpak-repo -->
           <a href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-linux-x64.pacman">.pacman</a>
+<!-- /no-flatpak-repo -->
         </div>
       </div>
       <p class="small">version @VERSION@. arm64 builds, the bsd package,
@@ -71,6 +76,24 @@
         it isn't there yet. everything is signed:
         <a href="nook-cafe.flatpakrepo">nook-cafe.flatpakrepo</a>,
         <a href="nook-cafe.gpg">nook-cafe.gpg</a>.</p>
+    </section>
+    <section id="arch" class="repo" aria-labelledby="arch-title" tabindex="-1">
+      <h2 id="arch-title">arch linux</h2>
+      <p class="small">add nook café's pacman repository and it updates
+        along with the rest of your system. first, trust its signing key:</p>
+      <pre>curl -fsSLO @URL@/nook-cafe.gpg
+sudo pacman-key --add nook-cafe.gpg
+sudo pacman-key --lsign-key 958032F3E74D3D92CEE7308710323BBF820FB5D5</pre>
+      <p class="small">then add these lines to the end of /etc/pacman.conf:</p>
+      <pre>[nook-cafe]
+Server = @URL@/arch/$arch</pre>
+      <p class="small">and install it:</p>
+      <pre>sudo pacman -Syu nook-cafe</pre>
+      <p class="small">for arch, manjaro, endeavouros and the like, on
+        x86_64 and aarch64. pacman trusts a key you sign for every
+        repository, so compare its fingerprint with the one in the
+        <a href="https://github.com/NateTheSage/nook-cafe#arch-linux">readme</a>
+        first.</p>
     </section>
 <!-- /flatpak-repo -->
 
