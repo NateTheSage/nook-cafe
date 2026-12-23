@@ -79,8 +79,11 @@
     </section>
     <section id="arch" class="repo" aria-labelledby="arch-title" tabindex="-1">
       <h2 id="arch-title">arch linux</h2>
-      <p class="small">add nook café's pacman repository and it updates
-        along with the rest of your system. first, trust its signing key:</p>
+      <p class="small">two ways to install: add nook café's pacman
+        repository, or install the .pacman file.</p>
+      <h3>the repository</h3>
+      <p class="small">it updates along with the rest of your system.
+        first, trust its signing key:</p>
       <pre>curl -fsSLO @URL@/nook-cafe.gpg
 sudo pacman-key --add nook-cafe.gpg
 sudo pacman-key --lsign-key 958032F3E74D3D92CEE7308710323BBF820FB5D5</pre>
@@ -94,6 +97,18 @@ Server = @URL@/arch/$arch</pre>
         repository, so compare its fingerprint with the one in the
         <a href="https://github.com/NateTheSage/nook-cafe#arch-linux">readme</a>
         first.</p>
+      <h3>the .pacman file</h3>
+      <p class="small">download it for
+        <a href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-linux-x64.pacman">x86_64</a>
+        or
+        <a href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-linux-aarch64.pacman">aarch64</a>,
+        then:</p>
+      <pre>sudo pacman -U nook-cafe-*.pacman</pre>
+      <p class="small">nothing to set up, but pacman won't update it: nook
+        café tells you when a new version is out, and you install the newer
+        file the same way. to switch to the repository later, remove it
+        first with <code>sudo pacman -R nook-cafe</code> (your settings are
+        kept).</p>
     </section>
 <!-- /flatpak-repo -->
 

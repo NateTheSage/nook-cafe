@@ -46,7 +46,7 @@ Small releases that fix what 2.0.0 turns up.
       stay clear of Nintendo names (the package descriptions already are).
       Snap has no equivalent of our own Flatpak repository: snapd only
       installs from Canonical's store.
-- [ ] **Our own pacman repository, on GitHub Pages.** New AUR accounts are
+- [x] **Our own pacman repository, on GitHub Pages,** live since 2.0.2. New AUR accounts are
       paused (December 2026), so Arch users get a repository of ours
       instead, like the Flatpak one: `nook-cafe` for x86_64 and aarch64,
       built from `packaging/arch` with each release and signed with the

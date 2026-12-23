@@ -179,6 +179,18 @@ pre {
 .flatpak:focus, .repo:focus { outline: none; }
 
 .flatpak h2, .repo h2 { margin-bottom: 4px; }
+.repo h3 {
+  font-size: 1em;
+  font-weight: 800;
+  margin: 22px 0 0;
+}
+code {
+  font-size: 0.9em;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+}
 
 h2 {
   font-size: 1.15em;
