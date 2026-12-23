@@ -146,6 +146,21 @@ Small releases that fix what 2.0.0 turns up.
   with the app, since the music servers have none.
 - **Music from more of the games,** such as Happy Home Designer, if a
   source for it turns up, and features that come with it.
+- **Package managers for Windows and macOS,** so they update like the
+  Linux repositories:
+  - **Scoop:** a bucket of our own (a small repository of manifests) for
+    the portable zip, updated by the release workflow; no review.
+  - **Homebrew:** a tap of our own (`brew tap NateTheSage/tap`), updated
+    by the release workflow. The main Homebrew cask list only takes signed,
+    notarized apps since Homebrew 5.0, so it waits on notarization. The
+    first launch still needs the "Open Anyway" step either way.
+  - **winget:** a manifest submitted to `microsoft/winget-pkgs` for each
+    release (automated checks, sometimes a person's review).
+  - **Microsoft Store:** free for individuals now, and Microsoft signs the
+    package, so no SmartScreen warning. Open questions: how the publisher
+    name shows, and whether its review accepts an app built on game music.
+  - Chocolatey only if people ask: its community repository is moderated
+    by hand.
 - **AUR.** `nook-cafe-bin`, for people who'd rather use an AUR helper than
   add our repository. CI already builds and checks the recipe on every
   build, and `.github/workflows/aur.yml` will publish it with each release
