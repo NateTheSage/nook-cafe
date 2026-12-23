@@ -59,7 +59,7 @@ test('with --flatpak, the page shows how to install from the repository', { skip
   assert.match(page.html, /class="download" href="[^"]+linux-x86_64\.flatpak">x86_64</)
   assert.match(page.html, /class="download" href="[^"]+linux-aarch64\.flatpak">aarch64</)
   // And the pacman repository, signed with the same key.
-  assert.match(page.html, /<a href="#arch">pacman<\/a>/)
+  assert.match(page.html, /<a href="#arch">\.pacman<\/a>/)
   assert.match(page.html, /<section id="arch"/)
   assert.match(page.html, /Server = https:\/\/example\.test\/nook-cafe\/arch\/\$arch/)
   assert.match(page.html, /pacman-key --lsign-key 958032F3E74D3D92CEE7308710323BBF820FB5D5/)
