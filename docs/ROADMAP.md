@@ -20,39 +20,38 @@ Small releases that fix what 2.0.0 turns up.
       been run on real hardware. Check install, the tray or menu bar, open on
       startup, close to tray and the update notice.
 - [x] **Our own Flatpak repository, on GitHub Pages,** live since 2.0.2.
-      Flathub isn't an
-      option: its rules require disclosing AI-written code and packaging
-      (much of 2.0 was written with an AI assistant) and leave acceptance to
-      the reviewers, and they turn away apps that may infringe trademarks or
-      copyright. Instead:
-      - Publishing a GitHub release also publishes its Flatpaks, signed, to
-        a Flatpak repository on GitHub Pages
-        (`natethesage.github.io/nook-cafe`).
-      - People install once from a `.flatpakref` link, and from then on
-        `flatpak update` and their software center keep Nook Café up to
-        date. The runtime still comes from Flathub.
-      - The site's front page is Nook Café's download page, for every
-        system, with Flatpak as one of the Linux choices.
-      - The `.flatpak` files on the releases stay standalone: like the
-        other downloads, they say when a new version is out, and you
-        install the newer file.
-      - Signed with its own key, kept as a GitHub secret
-        (`packaging/flatpak/nook-cafe.asc` is the public half).
-- [ ] **Snap Store.** Register the name and publish, so snaps update on their
-      own (steps in MAINTAINING.md). CI uploads each release once the
-      store credentials are a GitHub secret. New names are reviewed by hand, and
-      every upload goes through the store's automatic review. The listing
-      starts from the snap's own details, so it has to
-      stay clear of Nintendo names (the package descriptions already are).
-      Snap has no equivalent of our own Flatpak repository: snapd only
-      installs from Canonical's store.
-- [x] **Our own pacman repository, on GitHub Pages,** live since 2.0.2. New AUR accounts are
-      paused (December 2026), so Arch users get a repository of ours
-      instead, like the Flatpak one: `nook-cafe` for x86_64 and aarch64,
-      built from `packaging/arch` with each release and signed with the
-      Flatpak repository's key. Copies installed from it update with
-      `pacman -Syu`, and from 2.0.3 on don't show the app's own update
-      notice. Starts with 2.0.2 (the recipe carries the license file
+      Flathub isn't an option: its rules require disclosing AI-written code
+      and packaging (much of 2.0 was written with an AI assistant) and leave
+      acceptance to the reviewers, and they turn away apps that may infringe
+      trademarks or copyright. Instead:
+    - Publishing a GitHub release also publishes its Flatpaks, signed, to
+      a Flatpak repository on GitHub Pages
+      (`natethesage.github.io/nook-cafe`).
+    - People install once from a `.flatpakref` link, and from then on
+      `flatpak update` and their software center keep Nook Café up to
+      date. The runtime still comes from Flathub.
+    - The site's front page is Nook Café's download page, for every
+      system, with Flatpak as one of the Linux choices.
+    - The `.flatpak` files on the releases stay standalone: like the
+      other downloads, they say when a new version is out, and you
+      install the newer file.
+    - Signed with its own key, kept as a GitHub secret
+      (`packaging/flatpak/nook-cafe.asc` is the public half).
+- [ ] **Snap Store.** Register the name and publish, so snaps update on
+      their own (steps in MAINTAINING.md). CI uploads each release once the
+      store credentials are a GitHub secret. New names are reviewed by hand,
+      and every upload goes through the store's automatic review. The
+      listing starts from the snap's own details, so it has to stay clear of
+      Nintendo names (the package descriptions already are). Snap has no
+      equivalent of our own Flatpak repository: snapd only installs from
+      Canonical's store.
+- [x] **Our own pacman repository, on GitHub Pages,** live since 2.0.2. New
+      AUR accounts are paused (December 2026), so Arch users get a
+      repository of ours instead, like the Flatpak one: `nook-cafe` for
+      x86_64 and aarch64, built from `packaging/arch` with each release and
+      signed with the Flatpak repository's key. Copies installed from it
+      update with `pacman -Syu`, and from 2.0.3 on don't show the app's own
+      update notice. Starts with 2.0.2 (the recipe carries the license file
       itself, since 2.0.2's downloads don't).
 - [x] **AppImage updates.** The AppImages carry AppImage's own update
       information, with a `.zsync` file beside each on the release, so
@@ -86,17 +85,17 @@ Small releases that fix what 2.0.0 turns up.
       The Perch after closing time: a dark look in the same warm palette
       (dark coffee backgrounds, tan text, the leaf green for buttons and
       links).
-      - **Follow the system** is what makes it practical: a choice in the
-        look picker that shows The Perch while the desktop is in light
-        mode and Night Owl while it's in dark mode, switching as the
-        desktop does (Electron's `nativeTheme` on every platform). New
-        installs start on it; The Perch, Night Owl and Classic stay
-        available as fixed choices.
-      - Every color pair checked for contrast, and night versions of the
-        pieces drawn for light backgrounds: the tray icon and the tune
-        editor's background.
-      - The download page follows the visitor's system the same way
-        (`prefers-color-scheme`).
+    - **Follow the system** is what makes it practical: a choice in the
+      look picker that shows The Perch while the desktop is in light
+      mode and Night Owl while it's in dark mode, switching as the
+      desktop does (Electron's `nativeTheme` on every platform). New
+      installs start on it; The Perch, Night Owl and Classic stay
+      available as fixed choices.
+    - Every color pair checked for contrast, and night versions of the
+      pieces drawn for light backgrounds: the tray icon and the tune
+      editor's background.
+    - The download page follows the visitor's system the same way
+      (`prefers-color-scheme`).
 - [ ] **Accessibility pass:** screen reader labels for the sliders and the
       tune editor, and a check with NVDA, VoiceOver and Orca.
 - [ ] **Screenshots in CI:** move the README and promo image scripts into
@@ -106,17 +105,17 @@ Small releases that fix what 2.0.0 turns up.
 
 - [ ] **Seasons and weather:** one setting that picks each game's normal,
       rainy, snowy or cherry blossom version, as each game has them:
-      - **Off:** the version you choose, as now.
-      - **By date:** date ranges you set, e.g. snowy from December to
-        February and cherry blossom in early April. No network needed.
-      - **Live weather (opt-in):** rainy or snowy when it's raining or
-        snowing where you are, from [Open-Meteo](https://open-meteo.com/)
-        (free for non-commercial use, no account or key). You type a town
-        once; only coordinates rounded to about 10 km are kept, and there's
-        no IP lookup. It checks at most once an hour, only while this is
-        on, and falls back to *by date* without a network. Open-Meteo's
-        data is CC BY 4.0, so it's credited in the About box and
-        `app/credits.json`.
+    - **Off:** the version you choose, as now.
+    - **By date:** date ranges you set, e.g. snowy from December to
+      February and cherry blossom in early April. No network needed.
+    - **Live weather (opt-in):** rainy or snowy when it's raining or
+      snowing where you are, from [Open-Meteo](https://open-meteo.com/)
+      (free for non-commercial use, no account or key). You type a town
+      once; only coordinates rounded to about 10 km are kept, and there's
+      no IP lookup. It checks at most once an hour, only while this is
+      on, and falls back to *by date* without a network. Open-Meteo's
+      data is CC BY 4.0, so it's credited in the About box and
+      `app/credits.json`.
 - [ ] **Town tune sharing:** copy a tune as a short code and paste one in.
 - [ ] **Sleep timer and quiet hours:** stop after a while, and no chime at
       night.
@@ -169,8 +168,8 @@ Small releases that fix what 2.0.0 turns up.
 
 - **Automatic updates** for the builds that can do it safely (Windows and
   macOS once signed), using signed update files. The AppImage already
-  updates through AppImage tools. The update
-  notice stays for every other package.
+  updates through AppImage tools. The update notice stays for every other
+  package.
 
 ## Under the hood
 
