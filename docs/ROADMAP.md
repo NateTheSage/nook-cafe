@@ -67,7 +67,9 @@ tested.
       reporting, issue forms (bug reports ask for the OS and package type),
       and a short `CONTRIBUTING.md`.
 
-## 2.2: trust and polish
+## 2.2: Late Shift
+
+Trust and polish, and the café stays open after dark with Night Owl.
 
 - [ ] **Build attestations:** CI records, for every file on a release,
       that this repository's workflow built it from a given commit
@@ -102,7 +104,10 @@ tested.
 - [ ] **Screenshots in CI:** move the README and promo image scripts into
       `scripts/` so they can be regenerated after UI changes.
 
-## 2.3: around the clock
+## 2.3: Seasonal Menu
+
+Around the clock: the music follows the seasons, the weather and the
+week.
 
 - [ ] **Seasons and weather:** one setting that picks each game's normal,
       rainy, snowy or cherry blossom version, as each game has them:
@@ -123,7 +128,9 @@ tested.
 - [ ] **Concert options:** K.K. plays on Saturday nights by default, as
       now, or on the days and times you choose.
 
-## 2.4: languages and music sources
+## 2.4: Café Mundo
+
+More languages, and keeping an eye on the music sources.
 
 - [ ] **Translations:** add Japanese, Korean, Portuguese and Dutch, and go
       over the five existing languages, which each miss 14 newer strings
@@ -139,10 +146,10 @@ tested.
       source, instead of failing track by track. Nothing is checked while
       there's no network; downloaded music keeps playing as it does now.
 
-## 2.5: your own rhythm (tentative)
+## 2.5: Your Usual (tentative)
 
-Ways to fit the hourly loop to how people live, without changing what it
-is: each hour still plays its own song.
+Your own rhythm: ways to fit the hourly loop to how people live, without
+changing what it is. Each hour still plays its own song.
 
 - [ ] **A different clock:** play another time zone's hour, or shift the clock
       by a few hours, so people who work nights can hear daytime music on
