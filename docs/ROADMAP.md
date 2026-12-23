@@ -39,14 +39,16 @@ Small releases that fix what 2.0.0 turns up.
       - Signed with its own key, kept as a GitHub secret
         (`packaging/flatpak/nook-cafe.asc` is the public half).
 - [ ] **Snap Store.** Register the name and publish, so snaps update on their
-      own. Every new name and every upload is reviewed before it goes
-      public. The listing comes from the snap's own details, so it has to
+      own (steps in MAINTAINING.md). New names are reviewed by hand, and
+      every upload goes through the store's automatic review. The listing
+      starts from the snap's own details, so it has to
       stay clear of Nintendo names (the package descriptions already are).
       Snap has no equivalent of our own Flatpak repository: snapd only
       installs from Canonical's store.
 - [ ] **AUR.** `nook-cafe-bin`, published by CI with each release from
       `packaging/arch` (built and checked in an Arch container on every
-      build). Needs an AUR account and its SSH key as a GitHub secret; the
+      build). Needs an AUR account (new accounts are paused for now) and
+      its SSH key as a GitHub secret; the
       first package will be 2.0.3, the first release whose downloads
       include the license file.
 - [x] **AppImage updates.** The AppImages carry AppImage's own update

@@ -84,6 +84,8 @@ whichever host is the main repository (with a push mirror, only the main one).
    - **AUR:** publishing also starts **Actions → AUR**, which updates
      `nook-cafe-bin` (see [AUR](#aur) below). Check that it succeeded.
      (Until it's set up, it checks the package but doesn't push.)
+   - **Snap Store:** upload the release's two snaps (see
+     [Snap Store](#snap-store) below), until that's automated.
    - **FreeBSD:** bump `DISTVERSION` and run `make makesum`.
 
 ## Site
@@ -153,7 +155,10 @@ new key, publish, and tell users to reinstall. Never replace it otherwise.
 
 ## AUR
 
-**Not set up yet.** Until it is, the README's Arch row only offers the
+**Not set up yet.** (New AUR accounts were paused in December 2026
+while the AUR dealt with automated sign-ups; the Arch news feed and the
+aur-general list say when registration reopens.) Until it is, the
+README's Arch row only offers the
 `.pacman` file; when the package is on the AUR, add it back (e.g. "From the
 AUR with your helper, e.g. `yay -S nook-cafe-bin` (updates with your
 system), or the file").
@@ -188,6 +193,86 @@ the AUR. Change the recipe here, not on the AUR: each release overwrites it.
 The AUR's host key is checked against the fingerprint Arch published
 (Ed25519 `SHA256:RFzBCUItH9LZS0cKB5UE6ceAYhBD5C8GeOBip8Z11+4`); if Arch ever
 changes it, update `aur.yml`.
+
+## Snap Store
+
+**Not set up yet.** Until it is, the README only offers the `.snap` files,
+installed with `--dangerous` and never updated by snapd. When Nook Café is
+in the store, change the README's snap row to `sudo snap install nook-cafe`
+(updates on its own) and keep the file as the alternative.
+
+The store is the only way snaps update on their own: snapd installs only
+from Canonical's Snap Store, so there's no equivalent of our own Flatpak
+repository. CI already builds what the store needs. The `snap` job makes
+`nook-cafe-<version>-linux-amd64.snap` and `-arm64.snap` on runners of
+each architecture (strict confinement, `core24`, grade `stable`, from
+`build.snapcraft` in `package.json`), and the release carries both. Copies
+from the store don't show the app's update notice, since the store updates
+them; copies installed from a file (revision `x1`, `x2`...) do
+(`src/main/updates.js`).
+
+### Setting it up (once)
+
+1. **Make a Snap Store account** at <https://snapcraft.io> (an Ubuntu One
+   account). Its display name is shown publicly as the snap's publisher,
+   so pick one you're happy to have on the listing; it doesn't have to be
+   your legal name.
+2. **Install snapcraft and log in** on a Linux machine:
+
+   ```sh
+   sudo snap install snapcraft --classic
+   snapcraft login
+   ```
+
+3. **Register the name:** `snapcraft register nook-cafe`. New names are
+   reviewed by hand, usually within a business day. If `nook-cafe` isn't
+   available, choose another and set it as `build.linux.executableName` in
+   `package.json` so the snap's name matches.
+4. **Upload the latest release** by hand, both architectures, from its
+   downloads:
+
+   ```sh
+   snapcraft upload --release=stable nook-cafe-<version>-linux-amd64.snap
+   snapcraft upload --release=stable nook-cafe-<version>-linux-arm64.snap
+   ```
+
+   Each upload goes through the store's automatic review first. If it's
+   held for a person to look at (for example over an interface the snap
+   uses), the dashboard says why; ask in the
+   [store-requests](https://forum.snapcraft.io/c/store-requests)
+   category of the Snapcraft forum.
+5. **Fill in the listing** on the dashboard (snapcraft.io → My snaps →
+   nook-cafe → Listing): the icon (`icons/nook.png`), a few screenshots,
+   the website (<https://natethesage.github.io/nook-cafe/>), the source and
+   issue links, and the license (ISC). The summary and description start
+   from the snap's own details. Snaps from 2.0.3 on have the neutral ones;
+   2.0.2's still name the games, so if you start with 2.0.2, rewrite them
+   on the dashboard. Keep the listing clear of Nintendo names, like the
+   other package descriptions.
+
+### Releasing to it
+
+Until it's automated, upload each release's two snaps as in step 4 once
+the release is published. Channels: `stable` is what people get by
+default; `candidate`, `beta` and `edge` are there if you want testers to
+try a build first (`snapcraft upload --release=candidate ...`, then
+`snapcraft promote nook-cafe --from-channel candidate --to-channel stable`).
+
+### Automating it (later)
+
+A job in the release workflow could upload both snaps when a release is
+published, like the AUR job. It needs store credentials limited to this
+snap and to uploading and releasing, stored as the repository secret
+`SNAPCRAFT_STORE_CREDENTIALS`:
+
+```sh
+snapcraft export-login --snaps nook-cafe \
+  --acls package_access,package_push,package_update,package_release \
+  --expires 2027-12-31 snap-credentials
+```
+
+Store the file's contents (not its path) as the secret, then delete it.
+The credentials expire on the date given, so renew them before then.
 
 ## Known follow-ups
 
