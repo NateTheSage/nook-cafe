@@ -55,15 +55,17 @@ test('with --flatpak, the page shows how to install from the repository', { skip
   assert.match(page.html, /<a class="main-pick" href="#flatpak">/)
   assert.match(page.html, /<section id="flatpak"/)
   assert.match(page.html, /flatpak install --user https:\/\/example\.test\/nook-cafe\/nook-cafe\.flatpakref/)
-  assert.doesNotMatch(page.html, /linux-x86_64\.flatpak"/, "doesn't offer the .flatpak file")
+  // The .flatpak files are in the Flatpak section, as download buttons.
+  assert.match(page.html, /class="download" href="[^"]+linux-x86_64\.flatpak">x86_64</)
+  assert.match(page.html, /class="download" href="[^"]+linux-aarch64\.flatpak">aarch64</)
   // And the pacman repository, signed with the same key.
-  assert.match(page.html, /<a href="#arch">arch linux<\/a>/)
+  assert.match(page.html, /<a href="#arch">pacman<\/a>/)
   assert.match(page.html, /<section id="arch"/)
   assert.match(page.html, /Server = https:\/\/example\.test\/nook-cafe\/arch\/\$arch/)
   assert.match(page.html, /pacman-key --lsign-key 958032F3E74D3D92CEE7308710323BBF820FB5D5/)
   // The .pacman file moves into the Arch section, both architectures.
-  assert.match(page.html, /linux-x64\.pacman">x86_64</)
-  assert.match(page.html, /linux-aarch64\.pacman">aarch64</)
+  assert.match(page.html, /class="download" href="[^"]+linux-x64\.pacman">x86_64</)
+  assert.match(page.html, /class="download" href="[^"]+linux-aarch64\.pacman">aarch64</)
   assert.match(page.html, /sudo pacman -U nook-cafe-\*\.pacman/)
   checkPage(page)
 })

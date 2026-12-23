@@ -52,7 +52,7 @@
           <a href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-linux-amd64.deb">.deb</a>
           <a href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-linux-x86_64.rpm">.rpm</a>
 <!-- flatpak-repo -->
-          <a href="#arch">arch linux</a>
+          <a href="#arch">pacman</a>
 <!-- /flatpak-repo -->
 <!-- no-flatpak-repo -->
           <a href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-linux-x64.pacman">.pacman</a>
@@ -65,10 +65,12 @@
     </section>
 
 <!-- flatpak-repo -->
-    <section id="flatpak" class="flatpak" aria-labelledby="flatpak-title" tabindex="-1">
+    <section id="flatpak" class="repo" aria-labelledby="flatpak-title" tabindex="-1">
       <h2 id="flatpak-title">flatpak on linux</h2>
-      <p class="small">add nook café through flatpak and it updates along with
-        the rest of your apps.</p>
+      <p class="small">two ways to install: add nook café's flatpak
+        repository, or download the .flatpak file.</p>
+      <h3>the repository</h3>
+      <p class="small">it updates along with the rest of your apps.</p>
       <a class="install" href="nook-cafe.flatpakref">open in your software center</a>
       <p class="small">or, in a terminal:</p>
       <pre>flatpak install --user @URL@/nook-cafe.flatpakref</pre>
@@ -76,11 +78,24 @@
         it isn't there yet. everything is signed:
         <a href="nook-cafe.flatpakrepo">nook-cafe.flatpakrepo</a>,
         <a href="nook-cafe.gpg">nook-cafe.gpg</a>.</p>
+      <h3>the .flatpak file</h3>
+      <div class="file-buttons">
+        <a class="download" href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-linux-x86_64.flatpak">x86_64</a>
+        <a class="download" href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-linux-aarch64.flatpak">aarch64</a>
+      </div>
+      <p class="small">then, in a terminal:</p>
+      <pre>flatpak install --user nook-cafe-*.flatpak</pre>
+      <p class="small">flatpak won't update it: nook café tells you when a
+        new version is out, and you install the newer file the same way. to
+        switch to the repository later, remove it first (your settings are
+        kept):</p>
+      <pre>flatpak uninstall --user io.github.NateTheSage.nook-cafe</pre>
     </section>
     <section id="arch" class="repo" aria-labelledby="arch-title" tabindex="-1">
-      <h2 id="arch-title">arch linux</h2>
-      <p class="small">two ways to install: add nook café's pacman
-        repository, or install the .pacman file.</p>
+      <h2 id="arch-title">pacman on arch linux</h2>
+      <p class="small">for arch, manjaro, endeavouros and the like. two ways
+        to install: add nook café's pacman repository, or download the
+        .pacman file.</p>
       <h3>the repository</h3>
       <p class="small">it updates along with the rest of your system.
         first, trust its signing key:</p>
@@ -92,23 +107,22 @@ sudo pacman-key --lsign-key 958032F3E74D3D92CEE7308710323BBF820FB5D5</pre>
 Server = @URL@/arch/$arch</pre>
       <p class="small">and install it:</p>
       <pre>sudo pacman -Syu nook-cafe</pre>
-      <p class="small">for arch, manjaro, endeavouros and the like, on
-        x86_64 and aarch64. pacman trusts a key you sign for every
-        repository, so compare its fingerprint with the one in the
+      <p class="small">pacman trusts a key you sign for every repository, so
+        compare its fingerprint with the one in the
         <a href="https://github.com/NateTheSage/nook-cafe#arch-linux">readme</a>
         first.</p>
       <h3>the .pacman file</h3>
-      <p class="small">download it for
-        <a href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-linux-x64.pacman">x86_64</a>
-        or
-        <a href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-linux-aarch64.pacman">aarch64</a>,
-        then:</p>
+      <div class="file-buttons">
+        <a class="download" href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-linux-x64.pacman">x86_64</a>
+        <a class="download" href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-linux-aarch64.pacman">aarch64</a>
+      </div>
+      <p class="small">then, in a terminal:</p>
       <pre>sudo pacman -U nook-cafe-*.pacman</pre>
-      <p class="small">nothing to set up, but pacman won't update it: nook
-        café tells you when a new version is out, and you install the newer
-        file the same way. to switch to the repository later, remove it
-        first with <code>sudo pacman -R nook-cafe</code> (your settings are
-        kept).</p>
+      <p class="small">pacman won't update it: nook café tells you when a new
+        version is out, and you install the newer file the same way. to
+        switch to the repository later, remove it first (your settings are
+        kept):</p>
+      <pre>sudo pacman -R nook-cafe</pre>
     </section>
 <!-- /flatpak-repo -->
 

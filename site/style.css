@@ -170,27 +170,43 @@ pre {
 
 .downloads { margin-top: 30px; }
 
-.flatpak, .repo {
+.repo {
   margin-top: 34px;
   padding-top: 26px;
   border-top: 1px solid var(--edge);
 }
 
-.flatpak:focus, .repo:focus { outline: none; }
+.repo:focus { outline: none; }
 
-.flatpak h2, .repo h2 { margin-bottom: 4px; }
+.repo h2 { margin-bottom: 4px; }
 .repo h3 {
   font-size: 1em;
   font-weight: 800;
   margin: 22px 0 0;
 }
-code {
-  font-size: 0.9em;
-  padding: 1px 5px;
-  border-radius: 6px;
-  background: var(--panel);
-  border: 1px solid var(--edge);
+.file-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
 }
+.download {
+  padding: 6px 20px;
+  border-radius: 999px;
+  background: var(--leaf);
+  color: var(--card);
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 2px 0 var(--leaf-hover);
+}
+.download:hover { background: var(--leaf-hover); }
+
+/* The Linux list's flatpak and pacman links glide to their sections. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
 
 h2 {
   font-size: 1.15em;
