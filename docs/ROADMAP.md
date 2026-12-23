@@ -128,7 +128,7 @@ week.
 - [ ] **Concert options:** K.K. plays on Saturday nights by default, as
       now, or on the days and times you choose.
 
-## 2.4: Café Mundo
+## 2.4: Global Village
 
 More languages, and keeping an eye on the music sources.
 
