@@ -79,6 +79,7 @@
     "mac": {
       "category": "public.app-category.music",
       "icon": "icons/nook.icns",
+      "identity": "-",
       "hardenedRuntime": true,
       "gatekeeperAssess": false,
       "entitlements": "build/entitlements.mac.plist",

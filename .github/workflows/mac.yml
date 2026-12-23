@@ -39,7 +39,9 @@ jobs:
       - run: npm run test:unit
       - name: Build
         env:
-          # Builds are unsigned; don't let electron-builder look for certificates.
+          # No certificate: don't let electron-builder look for one. The app
+          # is still ad-hoc signed (build.mac.identity "-"), which Apple
+          # silicon needs to run it at all; it names no one.
           CSC_IDENTITY_AUTO_DISCOVERY: false
         run: |
           # Spotlight indexing the new disk image can stop hdiutil ejecting it
@@ -52,6 +54,21 @@ jobs:
             sleep 20
           done
           exit 1
+      # Apple silicon kills an app whose signature is broken the moment it
+      # starts, so check the signature and that the app keeps running.
+      - name: Check the app's signature and that it starts
+        run: |
+          app="$(ls -d dist/mac-universal/*.app)"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          "$app/Contents/MacOS/$(defaults read "$PWD/$app/Contents/Info" CFBundleExecutable)" &
+          pid=$!
+          sleep 15
+          if ! kill -0 "$pid" 2>/dev/null; then
+            code=0; wait "$pid" || code=$?
+            echo "::error::The app quit within 15 seconds (exit $code)"; exit 1
+          fi
+          kill "$pid"
+          echo "Started and kept running on $(uname -m)."
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nook-cafe-mac
