@@ -12,7 +12,7 @@ Some things stay the same whatever is on this list:
   the daily update check, which can be turned off.
 - No Nintendo names or artwork in the app's own branding.
 
-## 2.1: a home of its own
+## 2.1: To Go
 
 The next release: Nook Café's own download site and Flatpak and pacman
 repositories, AppImage updates, arm64 snaps, branded installers, and the
