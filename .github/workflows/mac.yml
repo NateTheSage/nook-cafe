@@ -94,6 +94,31 @@ jobs:
               echo "Crash report: $report"
               grep -E '"(exception|termination|asi|crashed)"|"symbol"' "$report" | head -n 60
             done
+            # Diagnosis: the ASAR integrity the app expects, and what its
+            # archives really hash to; then the same app with only the
+            # integrity check off, re-signed, launched again.
+            echo "== Stored integrity:"
+            plutil -extract ElectronAsarIntegrity json -o - "$app/Contents/Info.plist" || true
+            echo; echo "== Archives:"
+            ls -la "$app/Contents/Resources" | grep -i asar || true
+            for a in "$app"/Contents/Resources/*.asar; do
+              node -e '
+                const crypto = require("crypto")
+                const h = require("@electron/asar").getRawHeader(process.argv[1]).headerString
+                console.log(process.argv[1].split("/").pop(), crypto.createHash("sha256").update(h).digest("hex"))
+              ' "$a" || true
+            done
+            echo "== Without the integrity check:"
+            npx --no-install @electron/fuses write --app "$app" EnableEmbeddedAsarIntegrityValidation=off || true
+            codesign --force --deep --sign - "$app"
+            "$exe" &
+            pid2=$!
+            sleep 15
+            if kill -0 "$pid2" 2>/dev/null; then
+              kill "$pid2"; echo "::error::It runs with the integrity check off: the integrity check is the cause."
+            else
+              echo "::error::It still quits with the integrity check off: something else."
+            fi
             exit 1
           fi
           kill "$pid"
