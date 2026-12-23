@@ -1,12 +1,12 @@
 name: Snap Store
 
-# Uploads a release's snaps (amd64, and arm64 from 2.0.3 on) to the Snap Store when the
-# release is published, and releases them to the stable channel. By hand it
-# can upload the latest release to another channel, for testers. The snaps
-# are the release's own files, checked against its SHA256SUMS and their
-# metadata; the store reviews each upload automatically. Without the
-# SNAPCRAFT_STORE_CREDENTIALS secret it checks the snaps and stops before
-# uploading. Setup: MAINTAINING.md → Snap Store.
+# Uploads a release's snaps (amd64, and arm64 from 2.1.0 on) to the Snap
+# Store when the release is published, and releases them to the stable
+# channel. By hand it can upload the latest release to another channel, for
+# testers. The snaps are the release's own files, checked against its
+# SHA256SUMS and their metadata; the store reviews each upload
+# automatically. Without the SNAPCRAFT_STORE_CREDENTIALS secret it checks
+# the snaps and stops before uploading. Setup: MAINTAINING.md → Snap Store.
 
 on:
   release:
@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release to upload (the latest one, e.g. v2.0.3)
+        description: Release to upload (the latest one, e.g. v2.1.0)
         required: true
       channel:
         description: Channel to release it to
@@ -59,7 +59,7 @@ jobs:
           grep '\.snap$' SHA256SUMS | sha256sum -c -
           sudo apt-get install -y -q squashfs-tools >/dev/null
           # Each snap must be this release's, for its architecture. Releases
-          # before 2.0.3 have no arm64 snap.
+          # before 2.1.0 have no arm64 snap.
           : > ../arches
           for arch in amd64 arm64; do
             file="nook-cafe-$version-linux-$arch.snap"

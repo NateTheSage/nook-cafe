@@ -12,13 +12,21 @@ Some things stay the same whatever is on this list:
   the daily update check, which can be turned off.
 - No Nintendo names or artwork in the app's own branding.
 
-## 2.0.x: after the release
+## 2.1: a home of its own
 
-Small releases that fix what 2.0.0 turns up.
+The next release: Nook Café's own download site and Flatpak and pacman
+repositories, AppImage updates, arm64 snaps, branded installers, and the
+fixes and clean-ups since 2.0.2. It goes out once the Mac builds are tested
+and the Snap Store is set up.
 
-- [ ] **Windows and macOS on real machines.** Both are built by CI but haven't
-      been run on real hardware. Check install, the tray or menu bar, open on
-      startup, close to tray and the update notice.
+- [ ] **Windows and macOS on real machines.** Windows is done: the
+      installer and the portable version both work. Still to check: the Mac
+      disk image and zip (install, the menu bar, open on startup, close to
+      tray and the update notice).
+- [x] **Branded installers.** The Windows installer has Nook Café's
+      sidebar, header and colors, and a welcome page. The Mac disk image's
+      window shows where to drag the app and the first-launch steps for
+      Gatekeeper (`build/installer/make-images.js` draws both).
 - [x] **Our own Flatpak repository, on GitHub Pages,** live since 2.0.2.
       Flathub isn't an option: its rules require disclosing AI-written code
       and packaging (much of 2.0 was written with an AI assistant) and leave
@@ -50,7 +58,7 @@ Small releases that fix what 2.0.0 turns up.
       repository of ours instead, like the Flatpak one: `nook-cafe` for
       x86_64 and aarch64, built from `packaging/arch` with each release and
       signed with the Flatpak repository's key. Copies installed from it
-      update with `pacman -Syu`, and from 2.0.3 on don't show the app's own
+      update with `pacman -Syu`, and from 2.1.0 on don't show the app's own
       update notice. Starts with 2.0.2 (the recipe carries the license file
       itself, since 2.0.2's downloads don't).
 - [x] **AppImage updates.** The AppImages carry AppImage's own update
@@ -67,16 +75,17 @@ Small releases that fix what 2.0.0 turns up.
       reporting, issue forms (bug reports ask for the OS and package type),
       and a short `CONTRIBUTING.md`.
 
-## 2.1: trust and polish
+## 2.2: trust and polish
 
 - [ ] **Build attestations:** CI records, for every file on a release,
       that this repository's workflow built it from a given commit
       (`actions/attest-build-provenance`), so anyone can check a download
       with `gh attestation verify`. Free, and tied to the repository, not
       to a person.
-- [ ] **Clearer first-launch steps** for the unsigned Windows and macOS
-      builds, wherever people download them: the README, the download
-      page and the release notes, with what each warning looks like.
+- [ ] **Clearer first-launch steps** (the Mac disk image already shows them,
+      from 2.1) for the unsigned Windows and macOS builds, wherever people
+      download them: the README, the download page and the release notes,
+      with what each warning looks like.
 - [ ] **Media keys and the desktop's media controls:** play and pause from
       the keyboard, the Windows media overlay, macOS Now Playing and Linux
       MPRIS widgets, with the game and hour shown.
@@ -101,7 +110,7 @@ Small releases that fix what 2.0.0 turns up.
 - [ ] **Screenshots in CI:** move the README and promo image scripts into
       `scripts/` so they can be regenerated after UI changes.
 
-## 2.2: around the clock
+## 2.3: around the clock
 
 - [ ] **Seasons and weather:** one setting that picks each game's normal,
       rainy, snowy or cherry blossom version, as each game has them:
@@ -122,7 +131,7 @@ Small releases that fix what 2.0.0 turns up.
 - [ ] **Concert options:** K.K. plays on Saturday nights by default, as
       now, or on the days and times you choose.
 
-## 2.3: languages and music sources
+## 2.4: languages and music sources
 
 - [ ] **Translations:** add Japanese, Korean, Portuguese and Dutch, and go
       over the five existing languages, which each miss 14 newer strings
@@ -179,7 +188,7 @@ Small releases that fix what 2.0.0 turns up.
   - Microsoft builds trust in a signature over months of downloads, so no
     certificate stops the warnings right away.
 
-  Until then, the first-launch steps carry the load (2.1).
+  Until then, the first-launch steps carry the load (2.2).
 
 - **Automatic updates** for the builds that can do it safely (Windows and
   macOS once signed), using signed update files. The AppImage already

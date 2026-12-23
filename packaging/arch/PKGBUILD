@@ -10,7 +10,7 @@
 
 pkgname=nook-cafe-bin
 _pkgname=nook-cafe
-pkgver=2.0.3
+pkgver=2.1.0
 pkgrel=1
 pkgdesc='Cozy hourly game music for your desktop'
 arch=('x86_64' 'aarch64')
@@ -41,7 +41,7 @@ package() {
   chmod 4755 "$pkgdir/opt/$_pkgname/chrome-sandbox"
 
   # pacman (or an AUR helper) updates this copy, so the launcher turns off
-  # the app's own new-version notice (src/main/updates.js, from 2.0.3).
+  # the app's own new-version notice (src/main/updates.js, from 2.1.0).
   install -Dm755 /dev/stdin "$pkgdir/usr/bin/$_pkgname" <<LAUNCHER
 #!/bin/sh
 NOOK_UPDATED_BY=pacman exec /opt/$_pkgname/$_pkgname "\$@"

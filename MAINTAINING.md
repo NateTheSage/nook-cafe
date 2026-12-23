@@ -170,7 +170,7 @@ is kept. It needs nothing beyond the Flatpak key: with the
 `FLATPAK_GPG_PRIVATE_KEY` secret, both repositories are published.
 
 The package's `nook-cafe` command is a launcher that sets
-`NOOK_UPDATED_BY=pacman`, so from 2.0.3 on the app leaves update notices
+`NOOK_UPDATED_BY=pacman`, so from 2.1.0 on the app leaves update notices
 to pacman. The release's `.pacman` file (from electron-builder) is also
 named `nook-cafe`, but its install script makes `/usr/bin/nook-cafe`
 itself, so pacman won't replace it in place: people remove the file's copy
@@ -270,7 +270,7 @@ them; copies installed from a file (revision `x1`, `x2`...) do
    nook-cafe → Listing): the icon (`icons/nook.png`), a few screenshots,
    the website (<https://natethesage.github.io/nook-cafe/>), the source and
    issue links, and the license (ISC). The summary and description start
-   from the snap's own details. Snaps from 2.0.3 on have the neutral ones;
+   from the snap's own details. Snaps from 2.1.0 on have the neutral ones;
    2.0.2's still name the games, so if you start with 2.0.2, rewrite them
    on the dashboard. Keep the listing clear of Nintendo names, like the
    other package descriptions.
@@ -293,7 +293,7 @@ them; copies installed from a file (revision `x1`, `x2`...) do
 `.github/workflows/snap-store.yml` uploads each published release's snaps
 and releases them to `stable`. It only takes the latest release, checks
 the snaps against its `SHA256SUMS` and checks each one's name, version and
-architecture before uploading. Releases before 2.0.3 have no arm64 snap,
+architecture before uploading. Releases before 2.1.0 have no arm64 snap,
 so for those it uploads amd64 alone. Without the secret it checks the
 snaps and stops with a warning instead of uploading.
 
