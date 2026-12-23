@@ -149,10 +149,13 @@ and the Snap Store is set up.
 
 ## Later: ideas
 
-- **Wind sounds:** no game has windy versions of its hourly music, but
-  live weather could add an optional wind ambience on windy days, like the
-  rain sounds. It needs a freely licensed recording (CC0 or similar) shipped
-  with the app, since the music servers have none.
+- **Wind sounds (optional, low priority):** no game has windy versions of
+  its hourly music, but live weather could add an optional wind ambience on
+  windy days, like the rain sounds, with its own volume and switch. The
+  idea is to synthesize it in the app (shaped, slowly gusting noise that
+  follows the wind speed), so the sound is our own and tiny to ship. A
+  freely licensed recording (CC0 or similar) is the fallback. Not worth
+  much effort until the weather feature is in.
 - **Music from more of the games,** such as Happy Home Designer, if a
   source for it turns up, and features that come with it.
 - **Package managers for Windows and macOS,** so they update like the
