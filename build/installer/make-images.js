@@ -1,17 +1,21 @@
 'use strict'
 
-// Draws the Windows installer's images in The Perch's colors and writes
-// them as the 24-bit BMPs NSIS wants:
+// Draws the installers' images in The Perch's colors:
 //
-//   build/installerSidebar.bmp  164x314, the welcome and finish pages
-//   build/installerHeader.bmp   150x57, the top right of the other pages
+//   build/installerSidebar.bmp  164x314, the Windows installer's welcome
+//                               and finish pages (24-bit BMP, as NSIS wants)
+//   build/installerHeader.bmp   150x57, the top right of its other pages
+//   build/background.png        540x380, the Mac disk image's window, with
+//   build/background@2x.png     its Retina version (electron-builder joins
+//                               the two on the Mac build machine)
 //
 // Run it with Electron (already a dev dependency) after changing the icon
-// or the design, then commit the BMPs:
+// or the design, then commit the images:
 //
 //   npx electron build/installer/make-images.js
 //
-// build/installer.nsh sets the installer's own colors to match.
+// build/installer.nsh sets the Windows installer's own colors to match, and
+// package.json's build.dmg puts the Mac icons where the background expects.
 
 const fs = require('fs')
 const path = require('path')
@@ -23,6 +27,7 @@ const url = (file) => 'file://' + path.join(root, file).replace(/\\/g, '/')
 const colors = {
   page: '#f1dfbf',
   card: '#fff8e8',
+  panel: '#f8ecd6',
   edge: '#ead6b4',
   text: '#6b4c32',
   muted: '#806347'
@@ -75,6 +80,43 @@ const images = {
   }
 }
 
+// The Mac disk image's window: drag the app to Applications, and what to
+// expect the first time it opens. The app and Applications icons sit at
+// x 140 and 400, y 150 (package.json, build.dmg.contents); Finder writes
+// their names under them.
+const dmg = (scale) => ({
+  width: 540 * scale,
+  height: 380 * scale,
+  file: scale === 1 ? 'background.png' : `background@${scale}x.png`,
+  html: `
+    <body style="zoom:${scale};width:540px;height:380px;background:${colors.page}
+      url(${url('site/pattern.svg')}) center/90px;position:relative">
+      <div style="position:absolute;inset:0;background:${colors.page};opacity:0.92"></div>
+      <div class="mark" style="position:absolute;top:24px;width:100%;text-align:center;
+        font-size:26px">nook<sup style="font-size:10px">café</sup></div>
+      <svg style="position:absolute;left:196px;top:136px" width="148" height="28"
+        viewBox="0 0 148 28" fill="none" stroke="${colors.text}" stroke-width="3"
+        stroke-linecap="round" stroke-linejoin="round" opacity="0.75">
+        <path d="M4 14h134" stroke-dasharray="2 8"/>
+        <path d="M128 5l10 9-10 9"/>
+      </svg>
+      <div style="position:absolute;top:172px;left:196px;width:148px;text-align:center;
+        font-weight:800;font-size:12px;line-height:1.3;color:${colors.muted}">drag nook café<br>into applications</div>
+      <div style="position:absolute;left:34px;right:34px;top:250px;height:104px;
+        box-sizing:border-box;padding:12px 18px;border-radius:14px;background:${colors.card};
+        border:1px solid ${colors.edge};font-size:11.5px;line-height:1.45">
+        <div style="font-weight:900;font-size:12.5px;margin-bottom:3px">opening it the first time</div>
+        nook café isn't signed by Apple yet, so macOS stops it the first time.
+        open it once from applications, then go to <b>System Settings →
+        Privacy &amp; Security</b>
+        and choose <b>Open Anyway</b>. if macOS says it's damaged, see the
+        readme on github.
+      </div>
+    </body>`
+})
+images.background = dmg(1)
+images['background@2x'] = dmg(2)
+
 // A bottom-up, 24-bit BMP from Electron's BGRA bitmap.
 function bmp (bgra, width, height) {
   const row = Math.ceil((width * 3) / 4) * 4
@@ -103,7 +145,7 @@ function bmp (bgra, width, height) {
   return out
 }
 
-async function render (name, { width, height, html }) {
+async function render (name, { width, height, html, file }) {
   const win = new BrowserWindow({
     width,
     height,
@@ -112,9 +154,9 @@ async function render (name, { width, height, html }) {
     webPreferences: { offscreen: true, zoomFactor: 1 }
   })
   const page = `<!doctype html><meta charset="utf-8"><style>${style}</style>${html}`
-  const file = path.join(dir, `${name}.html`)
-  fs.writeFileSync(file, page)
-  await win.loadFile(file)
+  const pageFile = path.join(dir, `${name}.html`)
+  fs.writeFileSync(pageFile, page)
+  await win.loadFile(pageFile)
   await win.webContents.executeJavaScript('document.fonts.ready.then(() => true)')
   await new Promise((resolve) => setTimeout(resolve, 300))
   const image = (await win.webContents.capturePage({ x: 0, y: 0, width, height }))
@@ -123,8 +165,8 @@ async function render (name, { width, height, html }) {
   if (size.width !== width || size.height !== height) {
     throw new Error(`${name}: captured ${size.width}x${size.height}, wanted ${width}x${height}`)
   }
-  const out = path.join(root, 'build', `${name}.bmp`)
-  fs.writeFileSync(out, bmp(image.toBitmap(), width, height))
+  const out = path.join(root, 'build', file || `${name}.bmp`)
+  fs.writeFileSync(out, out.endsWith('.png') ? image.toPNG() : bmp(image.toBitmap(), width, height))
   win.destroy()
   console.log(`${path.relative(root, out)}: ${width}x${height}`)
 }
