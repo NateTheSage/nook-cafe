@@ -158,8 +158,8 @@ and the Snap Store is set up.
   much effort until the weather feature is in.
 - **Music from more of the games,** such as Happy Home Designer, if a
   source for it turns up, and features that come with it.
-- **Package managers for Windows and macOS,** so they update like the
-  Linux repositories:
+- **Updates on Windows and macOS: package managers and automatic
+  updates,** so these builds update like the Linux repositories do:
   - **Scoop:** a bucket of our own (a small repository of manifests) for
     the portable zip, updated by the release workflow; no review.
   - **Homebrew:** a tap of our own (`brew tap NateTheSage/tap`), updated
@@ -173,6 +173,11 @@ and the Snap Store is set up.
     name shows, and whether its review accepts an app built on game music.
   - Chocolatey only if people ask: its community repository is moderated
     by hand.
+  - **Automatic updates** inside the app, for the builds that can do it
+    safely (Windows and macOS once signed), using signed update files.
+    The AppImage already updates through AppImage tools. Builds from a
+    package manager leave updating to it, and the update notice stays for
+    every other package.
 - **AUR.** `nook-cafe-bin`, for people who'd rather use an AUR helper than
   add our repository. CI already builds and checks the recipe on every
   build, and `.github/workflows/aur.yml` will publish it with each release
@@ -214,10 +219,6 @@ and the Snap Store is set up.
   - A web version isn't planned: background audio in mobile browsers is
     unreliable, and it would mean a public page playing the music.
   - Best after 2.2's media controls, which a phone app would build on.
-- **Automatic updates** for the builds that can do it safely (Windows and
-  macOS once signed), using signed update files. The AppImage already
-  updates through AppImage tools. The update notice stays for every other
-  package.
 
 ## Under the hood
 
