@@ -190,6 +190,27 @@ and the Snap Store is set up.
 
   Until then, the first-launch steps carry the load (2.2).
 
+- **Phones: research first.** Nook Café on Android and iOS would not be a
+  port: Electron doesn't run on phones. The likely route is Capacitor,
+  which wraps the existing interface in a mobile app, on a shared core
+  split from the desktop-only parts (tray, open on startup, windows), plus
+  a phone layout. Things to find out before committing to it:
+  - **Android:** playing all day through a media playback service with a
+    notification, so the hour changes and chimes stay on time, and how
+    phone makers' battery savers interfere. Per-game downloads and a
+    Wi-Fi-only setting, since the whole library is large. Distribution
+    like the desktop builds: the APK on GitHub releases, Obtainium, and an
+    F-Droid repository of our own on GitHub Pages, signed with a key of
+    our own (no name or fee needed). Google Play and F-Droid's main
+    repository are unlikely to accept an app built on game music.
+  - **iOS: deferred.** Background audio works while music plays, but iOS
+    can't wake a paused app on the hour. The real blocker is distribution:
+    the App Store needs a paid account in a person's legal name or a legal
+    entity (as with notarization), and its review rejects apps that use
+    others' intellectual property. Revisit if either changes.
+  - A web version isn't planned: background audio in mobile browsers is
+    unreliable, and it would mean a public page playing the music.
+  - Best after 2.2's media controls, which a phone app would build on.
 - **Automatic updates** for the builds that can do it safely (Windows and
   macOS once signed), using signed update files. The AppImage already
   updates through AppImage tools. The update notice stays for every other
