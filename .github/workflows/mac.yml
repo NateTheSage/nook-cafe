@@ -47,6 +47,20 @@ jobs:
           # Spotlight indexing the new disk image can stop hdiutil ejecting it
           # ("Resource busy"), so turn it off, and try again if it still happens.
           sudo mdutil -a -i off || true
+          # On Intel runners dmgbuild crashes recording where the disk image's
+          # background sits (struct.error in mac_alias), so there the window
+          # gets the plain cream color and the same layout, without the
+          # background and its first-launch panel.
+          if [ "$(uname -m)" = x86_64 ]; then
+            echo "::warning::Intel runner: the disk image is built without its background"
+            node -e '
+              const fs = require("fs")
+              const p = JSON.parse(fs.readFileSync("package.json", "utf8"))
+              delete p.build.dmg.background
+              p.build.dmg.backgroundColor = "#fff8e8"
+              fs.writeFileSync("package.json", JSON.stringify(p, null, 2) + "\n")
+            '
+          fi
           for attempt in 1 2 3; do
             npm run dist:mac && exit 0
             echo "::warning::dist:mac failed (attempt $attempt), retrying"
