@@ -63,11 +63,14 @@ Small releases that fix what 2.0.0 turns up.
 
 ## 2.1: trust and polish
 
-- [ ] **Signed Windows builds,** so SmartScreen stops warning. Free signing
-      for open-source projects is available (for example the SignPath
-      Foundation); Azure Trusted Signing is a low-cost option.
-- [ ] **Notarized macOS builds,** so macOS opens the app without the
-      Privacy & Security step. Needs an Apple Developer account.
+- [ ] **Build attestations:** CI records, for every file on a release,
+      that this repository's workflow built it from a given commit
+      (`actions/attest-build-provenance`), so anyone can check a download
+      with `gh attestation verify`. Free, and tied to the repository, not
+      to a person.
+- [ ] **Clearer first-launch steps** for the unsigned Windows and macOS
+      builds, wherever people download them: the README, the download
+      page and the release notes, with what each warning looks like.
 - [ ] **Media keys and the desktop's media controls:** play and pause from
       the keyboard, the Windows media overlay, macOS Now Playing and Linux
       MPRIS widgets, with the game and hour shown.
@@ -96,6 +99,21 @@ Small releases that fix what 2.0.0 turns up.
       `scripts/` so they can be regenerated after UI changes.
 
 ## 2.2 and later: ideas
+
+- **Signed Windows builds and notarized macOS builds: on hold.** Signing
+  would make SmartScreen and Gatekeeper friendlier, but it names a
+  publisher on every download, and the options don't fit yet:
+  - **SignPath Foundation** signs open-source projects for free, as
+    "SignPath Foundation", with nobody's name on it; they decide which
+    projects to accept.
+  - **A certificate of our own** (Certum's open-source one, a commercial
+    one, or Azure Artifact Signing) is issued to a verified legal name:
+    a person's, or a registered business's. Apple's notarization is the
+    same: a person, or a legal entity (not a trade name).
+  - Microsoft builds trust in a signature over months of downloads, so no
+    certificate stops the warnings right away.
+
+  Until then, the first-launch steps carry the load (2.1).
 
 - **Automatic updates** for the builds that can do it safely (Windows and
   macOS once signed), using signed update files. The AppImage already
