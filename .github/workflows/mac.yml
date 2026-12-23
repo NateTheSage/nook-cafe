@@ -101,15 +101,9 @@ jobs:
             done
             echo; echo "== Fuses"
             npx --no-install @electron/fuses read --app "$app" || true
-            echo "== Which fuse? Copies of the app, each with one fuse at Electron's default"
-            try() {
+            run_for() { # label, command...: does it keep running for 12 s?
               label="$1"; shift
-              copy="$RUNNER_TEMP/try-$label/$(basename "$app")"
-              rm -rf "$RUNNER_TEMP/try-$label"; mkdir -p "$RUNNER_TEMP/try-$label"
-              ditto "$app" "$copy"
-              npx --no-install @electron/fuses write --app "$copy" "$@" >/dev/null
-              codesign --force --deep --sign - "$copy" 2>/dev/null
-              "$copy/Contents/MacOS/$(basename "$exe")" &
+              "$@" > "$RUNNER_TEMP/$label.log" 2>&1 &
               p=$!
               sleep 12
               if kill -0 "$p" 2>/dev/null; then
@@ -117,13 +111,27 @@ jobs:
               else
                 c=0; wait "$p" || c=$?; echo "::error::$label: quits (exit $c)"
               fi
+              tail -n 15 "$RUNNER_TEMP/$label.log"
             }
-            try cookie-encryption-off EnableCookieEncryption=off
-            try only-asar-off OnlyLoadAppFromAsar=off
-            try integrity-off EnableEmbeddedAsarIntegrityValidation=off
-            try run-as-node-on RunAsNode=on
-            try node-options-on EnableNodeOptionsEnvironmentVariable=on EnableNodeCliInspectArguments=on
-            try all-defaults EnableCookieEncryption=off OnlyLoadAppFromAsar=off EnableEmbeddedAsarIntegrityValidation=off RunAsNode=on EnableNodeOptionsEnvironmentVariable=on EnableNodeCliInspectArguments=on
+            res="$app/Contents/Resources"
+            echo "== 1. Plain Electron running our app's code"
+            npx --no-install asar extract "$res/app.asar" "$RUNNER_TEMP/ourapp"
+            run_for plain-electron-our-code \
+              node_modules/electron/dist/Electron.app/Contents/MacOS/Electron "$RUNNER_TEMP/ourapp" --enable-logging
+            echo "== 2. Our packaged app running a hello app"
+            hello="$RUNNER_TEMP/hello"; mkdir -p "$hello"
+            echo '{"name":"hello","main":"main.js"}' > "$hello/package.json"
+            echo 'require("electron").app.whenReady().then(() => console.log("hello is ready"))' > "$hello/main.js"
+            copy="$RUNNER_TEMP/try/$(basename "$app")"; mkdir -p "$RUNNER_TEMP/try"; ditto "$app" "$copy"
+            npx --no-install asar pack "$hello" "$copy/Contents/Resources/app.asar"
+            npx --no-install @electron/fuses write --app "$copy" EnableEmbeddedAsarIntegrityValidation=off >/dev/null
+            codesign --force --deep --sign - "$copy" 2>/dev/null
+            run_for our-package-hello-app "$copy/Contents/MacOS/$(basename "$exe")" --enable-logging
+            echo "== 3. A single-architecture build"
+            arch="$(uname -m)"; [ "$arch" = x86_64 ] && arch=x64
+            npx electron-builder --mac dir --"$arch" --publish never -c.directories.output="$RUNNER_TEMP/single" >/dev/null 2>&1 || echo "single build failed"
+            single="$(ls -d "$RUNNER_TEMP"/single/mac*/*.app | head -n 1)"
+            run_for single-arch "$(find "$single/Contents/MacOS" -maxdepth 1 -type f -perm -u+x | head -n 1)" --enable-logging
             exit 1
           fi
           kill "$pid"
