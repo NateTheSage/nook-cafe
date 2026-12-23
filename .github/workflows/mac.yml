@@ -60,7 +60,9 @@ jobs:
         run: |
           app="$(ls -d dist/mac-universal/*.app)"
           codesign --verify --deep --strict --verbose=2 "$app"
-          "$app/Contents/MacOS/$(defaults read "$PWD/$app/Contents/Info" CFBundleExecutable)" &
+          # The executable's name has the é, so take it from the folder.
+          exe="$(find "$app/Contents/MacOS" -maxdepth 1 -type f -perm -u+x | head -n 1)"
+          "$exe" &
           pid=$!
           sleep 15
           if ! kill -0 "$pid" 2>/dev/null; then
