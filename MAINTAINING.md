@@ -221,8 +221,10 @@ changes it, update `aur.yml`.
 
 ## Snap Store
 
-**Not set up yet.** Until it is, the README only offers the `.snap` files,
-installed with `--dangerous` and never updated by snapd. When Nook Café is
+**A future item, not set up yet** (the account exists). Until it is, the
+README only offers the `.snap` files, installed with `--dangerous` and
+never updated by snapd; the app's own notice says when a new version is
+out. When Nook Café is
 in the store, change the README's snap row to `sudo snap install nook-cafe`
 (updates on its own) and keep the file as the alternative.
 

@@ -16,8 +16,8 @@ Some things stay the same whatever is on this list:
 
 The next release: Nook Café's own download site and Flatpak and pacman
 repositories, AppImage updates, arm64 snaps, branded installers, and the
-fixes and clean-ups since 2.0.2. It goes out once the Mac builds are tested
-and the Snap Store is set up.
+fixes and clean-ups since 2.0.2. It goes out once the Mac builds are
+tested.
 
 - [ ] **Windows and macOS on real machines.** Windows is done: the
       installer and the portable version both work. Still to check: the Mac
@@ -45,14 +45,6 @@ and the Snap Store is set up.
       install the newer file.
     - Signed with its own key, kept as a GitHub secret
       (`packaging/flatpak/nook-cafe.asc` is the public half).
-- [ ] **Snap Store.** Register the name and publish, so snaps update on
-      their own (steps in MAINTAINING.md). CI uploads each release once the
-      store credentials are a GitHub secret. New names are reviewed by hand,
-      and every upload goes through the store's automatic review. The
-      listing starts from the snap's own details, so it has to stay clear of
-      Nintendo names (the package descriptions already are). Snap has no
-      equivalent of our own Flatpak repository: snapd only installs from
-      Canonical's store.
 - [x] **Our own pacman repository, on GitHub Pages,** live since 2.0.2. New
       AUR accounts are paused (December 2026), so Arch users get a
       repository of ours instead, like the Flatpak one: `nook-cafe` for
@@ -208,6 +200,16 @@ is: each hour still plays its own song.
     The AppImage already updates through AppImage tools. Builds from a
     package manager leave updating to it, and the update notice stays for
     every other package.
+- **Snap Store,** so snaps update on their own. Until then, the `.snap`
+  files on each release install by hand, and the app's own notice says
+  when a new one is out. The account exists; still to do: register the
+  name and publish (steps in MAINTAINING.md). The Snap Store workflow
+  uploads each release once the store credentials are a GitHub secret.
+  New names are reviewed by hand, and every upload goes through the
+  store's automatic review. The listing starts from the snap's own
+  details, so it has to stay clear of Nintendo names (the package
+  descriptions already are). Snap has no equivalent of our own Flatpak
+  repository: snapd only installs from Canonical's store.
 - **AUR.** `nook-cafe-bin`, for people who'd rather use an AUR helper than
   add our repository. CI already builds and checks the recipe on every
   build, and `.github/workflows/aur.yml` will publish it with each release
