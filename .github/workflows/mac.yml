@@ -79,18 +79,21 @@ jobs:
           codesign --verify --deep --strict --verbose=2 "$app"
           # The executable's name has the é, so take it from the folder.
           exe="$(find "$app/Contents/MacOS" -maxdepth 1 -type f -perm -u+x | head -n 1)"
-          "$exe" &
+          touch "$RUNNER_TEMP/launched"
+          # Electron's logging prints the reason behind a crash at startup.
+          ELECTRON_ENABLE_LOGGING=1 "$exe" --enable-logging &
           pid=$!
           sleep 15
           if ! kill -0 "$pid" 2>/dev/null; then
             code=0; wait "$pid" || code=$?
             echo "::error::The app quit within 15 seconds (exit $code)"
-            sleep 5
-            report="$(ls -t ~/Library/Logs/DiagnosticReports/*.ips 2>/dev/null | head -n 1)"
-            if [ -n "$report" ]; then
+            sleep 10
+            # macOS's crash report for the app, if it wrote one.
+            find ~/Library/Logs/DiagnosticReports /Library/Logs/DiagnosticReports \
+              -name 'Nook*' -newer "$RUNNER_TEMP/launched" 2>/dev/null | while read -r report; do
               echo "Crash report: $report"
-              head -c 6000 "$report"
-            fi
+              grep -E '"(exception|termination|asi|crashed)"|"symbol"' "$report" | head -n 60
+            done
             exit 1
           fi
           kill "$pid"
