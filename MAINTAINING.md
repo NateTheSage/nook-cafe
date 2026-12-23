@@ -84,8 +84,9 @@ whichever host is the main repository (with a push mirror, only the main one).
    - **AUR:** publishing also starts **Actions → AUR**, which updates
      `nook-cafe-bin` (see [AUR](#aur) below). Check that it succeeded.
      (Until it's set up, it checks the package but doesn't push.)
-   - **Snap Store:** upload the release's two snaps (see
-     [Snap Store](#snap-store) below), until that's automated.
+   - **Snap Store:** automatic once its secret is set (see
+     [Snap Store](#snap-store) below); check that Actions → Snap Store
+     passed.
    - **FreeBSD:** bump `DISTVERSION` and run `make makesum`.
 
 ## Site
@@ -250,29 +251,39 @@ them; copies installed from a file (revision `x1`, `x2`...) do
    on the dashboard. Keep the listing clear of Nintendo names, like the
    other package descriptions.
 
+6. **Let CI upload releases:** make store credentials limited to this
+   snap and to uploading and releasing it:
+
+   ```sh
+   snapcraft export-login --snaps nook-cafe \
+     --acls package_access,package_push,package_update,package_release \
+     --expires 2027-12-31 snap-credentials
+   ```
+
+   Store the file's contents (not its path) as the repository secret
+   `SNAPCRAFT_STORE_CREDENTIALS`, then delete the file. They expire on the
+   date given; make new ones and replace the secret before then.
+
 ### Releasing to it
 
-Until it's automated, upload each release's two snaps as in step 4 once
-the release is published. Channels: `stable` is what people get by
-default; `candidate`, `beta` and `edge` are there if you want testers to
-try a build first (`snapcraft upload --release=candidate ...`, then
-`snapcraft promote nook-cafe --from-channel candidate --to-channel stable`).
+`.github/workflows/snap-store.yml` uploads each published release's snaps
+and releases them to `stable`. It only takes the latest release, checks
+the snaps against its `SHA256SUMS` and checks each one's name, version and
+architecture before uploading. Releases before 2.0.3 have no arm64 snap,
+so for those it uploads amd64 alone. Without the secret it checks the
+snaps and stops with a warning instead of uploading.
 
-### Automating it (later)
-
-A job in the release workflow could upload both snaps when a release is
-published, like the AUR job. It needs store credentials limited to this
-snap and to uploading and releasing, stored as the repository secret
-`SNAPCRAFT_STORE_CREDENTIALS`:
+To upload by hand, or to give testers a build first: Actions → Snap Store
+→ Run workflow, with the tag and a channel (`candidate`, `beta` or
+`edge`). Then, when it's ready for everyone:
 
 ```sh
-snapcraft export-login --snaps nook-cafe \
-  --acls package_access,package_push,package_update,package_release \
-  --expires 2027-12-31 snap-credentials
+snapcraft promote nook-cafe --from-channel candidate --to-channel stable
 ```
 
-Store the file's contents (not its path) as the secret, then delete it.
-The credentials expire on the date given, so renew them before then.
+If the store's review holds an upload, the job fails with its reason.
+Nothing is released until the review passes, and the dashboard shows
+what's waiting.
 
 ## Known follow-ups
 

@@ -39,7 +39,8 @@ Small releases that fix what 2.0.0 turns up.
       - Signed with its own key, kept as a GitHub secret
         (`packaging/flatpak/nook-cafe.asc` is the public half).
 - [ ] **Snap Store.** Register the name and publish, so snaps update on their
-      own (steps in MAINTAINING.md). New names are reviewed by hand, and
+      own (steps in MAINTAINING.md). CI uploads each release once the
+      store credentials are a GitHub secret. New names are reviewed by hand, and
       every upload goes through the store's automatic review. The listing
       starts from the snap's own details, so it has to
       stay clear of Nintendo names (the package descriptions already are).

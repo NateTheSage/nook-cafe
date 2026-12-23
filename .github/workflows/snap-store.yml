@@ -1,0 +1,96 @@
+name: Snap Store
+
+# Uploads a release's snaps (amd64, and arm64 from 2.0.3 on) to the Snap Store when the
+# release is published, and releases them to the stable channel. By hand it
+# can upload the latest release to another channel, for testers. The snaps
+# are the release's own files, checked against its SHA256SUMS and their
+# metadata; the store reviews each upload automatically. Without the
+# SNAPCRAFT_STORE_CREDENTIALS secret it checks the snaps and stops before
+# uploading. Setup: MAINTAINING.md → Snap Store.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release to upload (the latest one, e.g. v2.0.3)
+        required: true
+      channel:
+        description: Channel to release it to
+        type: choice
+        options: [stable, candidate, beta, edge]
+        default: stable
+
+permissions:
+  contents: read
+
+concurrency:
+  group: snap-store
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+      CHANNEL: ${{ inputs.channel || 'stable' }}
+    steps:
+      - name: Check the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Only the latest published release: uploading an older one to a
+          # channel would take its users back to it.
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          if [ "$TAG" != "$latest" ]; then
+            echo "::error::$TAG is not the latest published release ($latest)"
+            exit 1
+          fi
+      - name: Download and check the snaps
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${TAG#v}
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -D snaps -p '*.snap' -p SHA256SUMS
+          cd snaps
+          grep '\.snap$' SHA256SUMS | sha256sum -c -
+          sudo apt-get install -y -q squashfs-tools >/dev/null
+          # Each snap must be this release's, for its architecture. Releases
+          # before 2.0.3 have no arm64 snap.
+          : > ../arches
+          for arch in amd64 arm64; do
+            file="nook-cafe-$version-linux-$arch.snap"
+            if [ ! -f "$file" ]; then
+              [ "$arch" = arm64 ] || { echo "::error::The release has no $file"; exit 1; }
+              echo "::notice::$TAG has no arm64 snap, so only amd64 is uploaded"
+              continue
+            fi
+            meta=$(unsquashfs -cat "$file" meta/snap.yaml)
+            name=$(printf '%s\n' "$meta" | sed -n 's/^name: *//p' | tr -d "'\"")
+            snap_version=$(printf '%s\n' "$meta" | sed -n 's/^version: *//p' | tr -d "'\"")
+            if [ "$name" != nook-cafe ] || [ "$snap_version" != "$version" ] ||
+              ! printf '%s\n' "$meta" | grep -A3 '^architectures:' | grep -q -- "- $arch"; then
+              echo "::error::$file says name '$name', version '$snap_version', not nook-cafe $version for $arch"
+              exit 1
+            fi
+            echo "$file: nook-cafe $version for $arch"
+            echo "$arch" >> ../arches
+          done
+      - name: Upload to the Snap Store
+        env:
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+        run: |
+          if [ -z "$SNAPCRAFT_STORE_CREDENTIALS" ]; then
+            echo "::warning::The SNAPCRAFT_STORE_CREDENTIALS secret isn't set, so nothing was uploaded (see MAINTAINING.md)"
+            exit 0
+          fi
+          sudo snap install snapcraft --classic
+          snapcraft whoami
+          # One at a time; the store reviews each before releasing it.
+          for arch in $(cat arches); do
+            snapcraft upload --release="$CHANNEL" "snaps/nook-cafe-${TAG#v}-linux-$arch.snap"
+          done
+          snapcraft status nook-cafe
