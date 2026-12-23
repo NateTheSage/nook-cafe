@@ -146,7 +146,7 @@ More languages, and keeping an eye on the music sources.
       source, instead of failing track by track. Nothing is checked while
       there's no network; downloaded music keeps playing as it does now.
 
-## 2.5: Your Usual (tentative)
+## 2.5: Window Seat (tentative)
 
 Your own rhythm: ways to fit the hourly loop to how people live, without
 changing what it is. Each hour still plays its own song.
