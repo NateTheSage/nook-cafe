@@ -90,6 +90,20 @@ whichever host is the main repository (with a push mirror, only the main one).
      passed.
    - **FreeBSD:** bump `DISTVERSION` and run `make makesum`.
 
+### A hotfix for an earlier release
+
+When `main` already holds work for the next minor release, fix the last
+release on a branch of its own instead:
+
+1. Branch `hotfix/X.Y.Z` from the last release's tag (for example
+   `git switch -c hotfix/2.0.3 v2.0.2`) and add only the fix.
+2. Bump the version and add the release notes there, as in steps 1–2.
+3. Push the branch, then run **Actions → Release** on it (pick the branch
+   under "Use workflow from"). The rest is the same.
+4. Afterwards, add the same release-log and metainfo entries on `main`, so
+   the next release's changelog includes the hotfix, and make sure the fix
+   itself is on `main` too.
+
 ## Site
 
 GitHub Pages serves Nook Café's site at

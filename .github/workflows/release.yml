@@ -1,6 +1,7 @@
 name: Release
 
-# The Release button: Actions > Release > Run workflow, on main. Builds and
+# The Release button: Actions > Release > Run workflow, on main (or on a
+# hotfix/X.Y.Z branch, for a fix to an earlier release). Builds and
 # tests every package, then tags the commit vX.Y.Z (the version in
 # package.json) and makes a draft release with the packages, a SHA256SUMS
 # file and the notes from app/release-log.json. Nothing is tagged if a build
@@ -34,7 +35,10 @@ jobs:
           WANTED: ${{ inputs.version }}
         run: |
           fail() { echo "::error::$*"; exit 1; }
-          [ "$GITHUB_REF" = refs/heads/main ] || fail "Run the release from main, not $GITHUB_REF_NAME."
+          case "$GITHUB_REF" in
+            refs/heads/main | refs/heads/hotfix/*) ;;
+            *) fail "Run the release from main or a hotfix/ branch, not $GITHUB_REF_NAME." ;;
+          esac
           version=$(node -p 'require("./package.json").version')
           [ "${WANTED#v}" = "$version" ] || fail "package.json says $version, not $WANTED. Bump the version first."
           tag="v$version"
