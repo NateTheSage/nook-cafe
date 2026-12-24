@@ -14,15 +14,16 @@ Some things stay the same whatever is on this list:
 
 ## 2.1: To Go
 
-The next release: Nook Café's own download site and Flatpak and pacman
-repositories, AppImage updates, arm64 snaps, branded installers, and the
-fixes and clean-ups since 2.0.2. It goes out once the Mac builds are
-tested.
+Nook Café's own download site and Flatpak and pacman repositories,
+AppImage updates, arm64 snaps, branded installers, and the fixes and
+clean-ups since 2.0.2, with 2.0.3's Mac fix.
 
-- [ ] **Windows and macOS on real machines.** Windows is done: the
-      installer and the portable version both work. Still to check: the Mac
-      disk image and zip (install, the menu bar, open on startup, close to
-      tray and the update notice).
+- [x] **Windows and macOS on real machines.** The Windows installer and
+      portable version, and the Mac disk image and zip, tested on real
+      machines. Testing the Mac found that every Mac build until then
+      crashed at launch; 2.0.3 fixed it (the é in the app's name was
+      stored two ways), and CI now starts the Mac app on every build to
+      make sure it runs.
 - [x] **Branded installers.** The Windows installer has Nook Café's
       sidebar, header and colors, and a welcome page. The Mac disk image's
       window shows where to drag the app and the first-launch steps for

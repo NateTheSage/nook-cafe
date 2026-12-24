@@ -42,6 +42,23 @@
   </screenshots>
   <releases>
 
+    <release version="2.1.0" date="2026-12-24">
+      <description>
+        <ul>
+          <li>A signed Flatpak repository of its own on GitHub Pages: add it once and Nook Café updates with flatpak update</li>
+          <li>A download page with every package, and a signed pacman repository for Arch Linux</li>
+          <li>The hourly chime is balanced against the music</li>
+          <li>A lighter app inside: settings in one place, and jQuery removed</li>
+        </ul>
+      </description>
+    </release>
+    <release version="2.0.3" date="2026-12-24">
+      <description>
+        <ul>
+          <li>A fix for the Mac app, which crashed as soon as it opened; nothing changes on Linux</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.0.2" date="2026-12-21">
       <description>
         <ul>
