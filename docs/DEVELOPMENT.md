@@ -19,7 +19,11 @@ npm run dist:win     # one installer for x64 + arm64, portable exe, zips
 npm run dist:mac     # universal (Intel + Apple Silicon) dmg and zip; run on macOS
 npm run dist:unix    # platform-neutral app + launcher for BSD / system Electron
 npm run site         # the download page (site/) in dist/site, to preview
+npm run screenshots  # retake docs/screenshots/promo*.png from the app
 ```
+
+Retake the screenshots after changing how the window looks: the README and
+software centers (the Flatpak's listing) show them.
 
 | Platform | Packages | Notes |
 | --- | --- | --- |

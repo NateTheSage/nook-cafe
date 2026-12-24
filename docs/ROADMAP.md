@@ -121,8 +121,9 @@ Trust and polish, and the café stays open after dark with Night Owl.
       window the way Orca does, over AT-SPI, and checks every control has
       a name.
     - [ ] Try it with NVDA (Windows) and VoiceOver (macOS).
-- [ ] **Screenshots in CI:** move the README and promo image scripts into
-      `scripts/` so they can be regenerated after UI changes.
+- [x] **Screenshots from a script:** `npm run screenshots` drives the real
+      app in each look and lays out the promo images (README, software
+      centers), in `scripts/screenshots`.
 
 ## 2.3: Seasonal Menu
 
