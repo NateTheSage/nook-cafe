@@ -226,6 +226,20 @@ Support" extension (preinstalled on Ubuntu) to get the tray icon. Without it,
 closing the window minimizes it to the taskbar and the music keeps playing;
 quit from Settings, or turn off "Keep playing when the window is closed".
 
+## Screen readers
+
+Every button, list and slider has a name, and the town tune's notes are read
+in words. Move around with Tab, Shift+Tab and the arrow keys; Escape goes
+back from the K.K. playlist and the tune editor.
+
+**Known limitation on Windows:** Narrator's own cursor and NVDA's mouse
+tracking find the whole window instead of the control you're on. This is a
+bug in Electron, which Nook Café is built on
+([electron/electron#42945](https://github.com/electron/electron/issues/42945)),
+not yet fixed in a release. Moving with the keyboard reads each control as
+usual. Closing the window sends Nook Café to the tray, so there's no window
+left to read; minimize it instead to keep it within reach.
+
 ## Credits
 
 - **mn6** – created Nook, from the original browser extension to Nook Desktop.

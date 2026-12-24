@@ -129,7 +129,12 @@ media controls, and NVDA and VoiceOver.
       announced, and Electron's hidden default menu removed. CI reads the
       window the way Orca does, over AT-SPI, and checks every control has
       a name.
-    - [ ] Try it with NVDA (Windows) and VoiceOver (macOS).
+    - [x] Tried on Windows with Narrator and NVDA: the keyboard reads
+          every control. Narrator's cursor and NVDA's mouse tracking find
+          the whole window instead, an Electron bug
+          ([electron#42945](https://github.com/electron/electron/issues/42945)),
+          noted in the README and 2.2.0's notes as a known limitation.
+    - [ ] Try it with VoiceOver (macOS).
 - [x] **Screenshots from a script:** `npm run screenshots` drives the real
       app in each look and lays out the promo images (README, software
       centers), in `scripts/screenshots`.
@@ -157,6 +162,16 @@ week.
       night.
 - [ ] **Concert options:** K.K. plays on Saturday nights by default, as
       now, or on the days and times you choose.
+- [ ] **Screen readers on Windows, past Electron's bug:** since Electron 30
+      an empty pane the size of the window sits over the page in what
+      Windows screen readers see, so Narrator's cursor and NVDA's mouse
+      tracking find the whole window
+      ([electron#42945](https://github.com/electron/electron/issues/42945)).
+      Try, on a test branch, building the main window as a `BaseWindow`
+      whose content view is the page's `WebContentsView` itself, so
+      there's no pane over it, keeping its transparent frameless look,
+      first show and tray show/hide; test with Narrator and NVDA. Drop it
+      if an Electron release fixes the bug first.
 
 ## 2.4: Global Village
 
