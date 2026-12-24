@@ -1,7 +1,7 @@
 {
   "name": "nook-cafe",
   "productName": "Nook Café",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Cozy hourly game music for your desktop",
   "homepage": "https://github.com/NateTheSage/nook-cafe",
   "main": "index.js",
@@ -88,8 +88,8 @@
       "entitlements": "build/entitlements.mac.plist",
       "entitlementsInherit": "build/entitlements.mac.plist",
       "extendInfo": {
-        "CFBundleName": "Nook Cafe\u0301",
-        "CFBundleDisplayName": "Nook Cafe\u0301"
+        "CFBundleName": "Nook Café",
+        "CFBundleDisplayName": "Nook Café"
       },
       "artifactName": "nook-cafe-${version}-mac-${arch}.${ext}",
       "target": [

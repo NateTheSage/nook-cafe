@@ -70,7 +70,9 @@ clean-ups since 2.0.2, with 2.0.3's Mac fix.
 
 ## 2.2: Late Shift
 
-Trust and polish, and the café stays open after dark with Night Owl.
+Trust and polish, and the café stays open after dark with Night Owl. Ready
+to release as 2.2.0; still to check on real machines: the Windows and macOS
+media controls, and NVDA and VoiceOver.
 
 - [x] **Build attestations:** CI records, for every file on a release,
       that this repository's workflow built it from a given commit
