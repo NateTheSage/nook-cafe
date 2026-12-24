@@ -44,7 +44,7 @@ jobs:
       - name: Test dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb dbus python3-gi weston
+          sudo apt-get install -y xvfb dbus python3-gi weston at-spi2-core gir1.2-atspi-2.0
           # Ubuntu 24.04 blocks the user namespaces Chromium's sandbox uses.
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: npm ci

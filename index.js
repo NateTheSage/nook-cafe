@@ -275,6 +275,11 @@ const createWindows = (startHidden) => {
     icon: path.join(lookIconDir(currentLook()), 'nook.png'),
     webPreferences: securePrefs('ui.js')
   })
+  // No menu bar: the window has no frame to show one in, but Electron's
+  // default menu would still be listed for screen readers, and brings
+  // shortcuts (reload, full screen, developer tools) that don't fit this
+  // window. macOS keeps its app menu in the system menu bar.
+  if (process.platform !== 'darwin') win.removeMenu()
   win.loadURL(appProtocol.pageUrl('main/index.html'))
 
   // Show the window once its first frame is painted. On Wayland, Chromium
@@ -315,6 +320,7 @@ const createWindows = (startHidden) => {
     webPreferences: securePrefs('player.js')
   })
   playerWin.setSkipTaskbar(true)
+  if (process.platform !== 'darwin') playerWin.removeMenu()
   playerWin.loadURL(appProtocol.pageUrl('hidden/index.html'))
 }
 

@@ -101,6 +101,13 @@ let progress
 // unless "Keep playing when the window is closed" is off.
 const minimizeString = () => '<button id="close" data-i18n-title="Minimize">\uf068</button>'
 
+// An icon button's tooltip, which is also its name for screen readers: the
+// icon itself reads as nothing.
+const setTitle = (el, text) => {
+  el.title = text
+  el.setAttribute('aria-label', text)
+}
+
 const closeTitle = () => {
   if (!settings.closeToBackground) return 'Exit Nook'
   return trayAvailable ? 'Minimize to tray' : 'closeKeepsPlaying'
@@ -109,14 +116,14 @@ const updateCloseTitle = () => {
   const exit = $('#exit')
   if (!exit) return
   exit.setAttribute('data-i18n-title', closeTitle())
-  exit.title = i18n(closeTitle())
+  setTitle(exit, i18n(closeTitle()))
 }
 
 const template = () => `
 <div class="container overlay">
-  <div class="error"><div></div></div>
+  <div class="error"><div role="alert"></div></div>
   <div class="header">
-      <span class="title"><span id="openGithub" role="link" data-i18n-title="Project page">nook<span class="brand-sub">café</span></span> |
+      <span class="title"><span id="openGithub" role="link" tabindex="0" data-i18n-title="Project page">nook<span class="brand-sub">café</span></span> |
           <button id="settings" data-i18n-title="Settings" role="link"></button>
           <button id="home" class="hidden" data-i18n-title="Home" role="link"></button>
           <button id="pause" data-i18n-title="Pause" data-i18n-title-alt="Play"></button>
@@ -140,7 +147,7 @@ const template = () => `
               </label>
           </div>
           <div class="game-select">
-              <select id="gameSelect">
+              <select id="gameSelect" data-i18n-label="game">
                   <option value="population-growing" data-i18n="AC: Population Growing (GC)"></option>
                   <option value="population-growing-snowy" data-i18n="AC: Population Growing (GC) [Snowy]"></option>
                   <option value="population-growing-cherry" data-i18n="AC: Population Growing (GC) [Sakura]"></option>
@@ -361,7 +368,7 @@ const pause = (state) => {
   btn.classList.toggle('paused', !!state)
   // Icon font glyphs: play while paused, pause while playing.
   btn.textContent = state ? ICON_PLAY : ICON_PAUSE
-  btn.title = i18n(btn.getAttribute(state ? 'data-i18n-title-alt' : 'data-i18n-title'))
+  setTitle(btn, i18n(btn.getAttribute(state ? 'data-i18n-title-alt' : 'data-i18n-title')))
 }
 
 const ICON_SOUND = '\uf028'
@@ -373,7 +380,7 @@ const mute = (state) => {
   btn.classList.toggle('muted', !!state)
   btn.setAttribute('aria-pressed', String(!!state))
   btn.textContent = state ? ICON_MUTED : ICON_SOUND
-  btn.title = i18n(btn.getAttribute(state ? 'data-i18n-title-alt' : 'data-i18n-title'))
+  setTitle(btn, i18n(btn.getAttribute(state ? 'data-i18n-title-alt' : 'data-i18n-title')))
 }
 
 const settingsControls = () => $$('.settings input, .settings button, .settings select')
@@ -397,6 +404,25 @@ const startDownload = (button) => {
 }
 
 // Show a button's "done" text (data-i18n-alt) for a second.
+// The tune editor's sliders, for screen readers: "note 3", and the note in
+// words ("low G", "C", "rest") rather than its position on the slider.
+const tuneSliderNames = (root = document) => {
+  $$('.creator .inputs input', root).forEach((input, i) => {
+    input.setAttribute('aria-label', `${i18n('note')} ${i + 1}`)
+    noteText(input)
+  })
+}
+const noteText = (input) => {
+  const note = TUNES[input.value - 1]
+  const words = { zZz: 'rest', '-': 'hold', '?': 'random' }
+  let text
+  if (words[note]) text = i18n(words[note])
+  else if (note === 'G0') text = `${i18n('low')} G`
+  else if (note.endsWith('2')) text = `${i18n('high')} ${note[0]}`
+  else text = note[0]
+  input.setAttribute('aria-valuetext', text)
+}
+
 const flash = (button) => {
   button.textContent = i18n(button.getAttribute('data-i18n-alt'))
   setTimeout(() => { button.textContent = i18n(button.getAttribute('data-i18n')) }, 1000)
@@ -429,7 +455,10 @@ const changeLang = (lang, manual, arg) => {
     root.innerHTML = template()
   }
 
-  for (const el of $$('[data-i18n-title]', root)) el.title = i18n(el.getAttribute('data-i18n-title'))
+  for (const el of $$('[data-i18n-title]', root)) setTitle(el, i18n(el.getAttribute('data-i18n-title')))
+  // Names for controls that have no visible label of their own.
+  for (const el of $$('[data-i18n-label]', root)) el.setAttribute('aria-label', i18n(el.getAttribute('data-i18n-label')))
+  tuneSliderNames(root)
   // Translations are plain text, never markup.
   for (const el of $$('[data-i18n]', root)) el.textContent = i18n(el.getAttribute('data-i18n'))
 
@@ -500,6 +529,7 @@ const showSettings = (changes) => {
     $$('.creator .inputs input').forEach((input, i) => {
       input.value = TUNES.indexOf(changes.tune[i]) + 1
       input.setAttribute('c', input.value)
+      noteText(input)
     })
   }
 }
@@ -574,6 +604,11 @@ const exec = () => {
   })
 
   on('.title #openGithub', 'click', () => nook.send('openProject'))
+  on('.title #openGithub', 'keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return
+    e.preventDefault()
+    nook.send('openProject')
+  })
 
   on('#credits', 'click', () => showPage('credits', '#home'))
   on('#changelog', 'click', () => showPage('changelog', '#home'))
@@ -665,6 +700,7 @@ const exec = () => {
     const slider = e.currentTarget
     nook.send('player:preview', ['playNote', slider.value])
     slider.setAttribute('c', slider.value)
+    noteText(slider)
   })
 
   on('#save_tune', 'click', (e) => {

@@ -51,7 +51,7 @@ test('every string the app asks for exists in English', () => {
   const root = path.join(__dirname, '..', '..')
   const page = fs.readFileSync(path.join(root, 'app', 'main', 'js', 'main.js'), 'utf8')
   const used = new Set()
-  for (const m of page.matchAll(/data-i18n(?:-title|-alt|-title-alt)?="([^"]+)"/g)) used.add(m[1])
+  for (const m of page.matchAll(/data-i18n(?:-title|-alt|-title-alt|-label)?="([^"]+)"/g)) used.add(m[1])
   for (const m of page.matchAll(/i18n\('([^']+)'\)/g)) used.add(m[1])
   // closeTitle(): the close button's tooltips.
   for (const key of ['Exit Nook', 'Minimize to tray', 'closeKeepsPlaying']) {

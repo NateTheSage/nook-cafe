@@ -114,8 +114,13 @@ Trust and polish, and the café stays open after dark with Night Owl.
       editor's background.
     - The download page follows the visitor's system the same way
       (`prefers-color-scheme`).
-- [ ] **Accessibility pass:** screen reader labels for the sliders and the
-      tune editor, and a check with NVDA, VoiceOver and Orca.
+- [x] **Accessibility pass:** names for the header's icon buttons, the
+      game list and the tune editor's sliders ("note 3", with the note in
+      words: "low G", "rest"), the wordmark reachable by keyboard, errors
+      announced, and Electron's hidden default menu removed. CI reads the
+      window the way Orca does, over AT-SPI, and checks every control has
+      a name.
+    - [ ] Try it with NVDA (Windows) and VoiceOver (macOS).
 - [ ] **Screenshots in CI:** move the README and promo image scripts into
       `scripts/` so they can be regenerated after UI changes.
 
