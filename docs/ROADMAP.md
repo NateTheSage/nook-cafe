@@ -194,6 +194,25 @@ week.
       first show and tray show/hide; test with Narrator and NVDA. Drop it
       if an Electron release fixes the bug first.
 
+- [ ] **APT and DNF repositories on the site** (2.3, or later): Debian,
+      Ubuntu, Fedora and openSUSE get updates with the system's own, as Arch
+      does from the pacman repository.
+    - **APT:** the `.deb` files for x86_64 and arm64 in `pool/`, with a
+      signed `InRelease`/`Release` and `Packages`. The download page and
+      README show adding the key (with `signed-by`) and the sources line.
+    - **DNF/zypper:** a signed `repodata/` and a `nook-cafe.repo` file. The
+      repository's index points at the `.rpm` files on the GitHub release
+      (`xml:base`), so they don't take up room on the site. The `.rpm`
+      files are signed in the Build, before the attestation, so the
+      release's copies are the signed ones.
+    - Both signed with the key the site already uses for Flatpak and
+      pacman; no new key.
+    - **Room:** GitHub Pages allows 1 GB a site. The site is about 450 MB;
+      the debs add about 190 MB. Only the current version is kept.
+    - **Tests:** CI installs from the finished repositories in Debian and
+      Fedora containers, with signatures required, before publishing, as
+      it does for pacman.
+
 ## 2.4: Global Village
 
 More languages, and keeping an eye on the music sources.
