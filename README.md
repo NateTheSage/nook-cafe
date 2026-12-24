@@ -89,7 +89,14 @@ It tells you when a newer version is out.
 | Linux | `.AppImage`, `.deb`, `.rpm`, `.pacman`, `.flatpak`, `.snap` or `.tar.gz`, for x86_64 or arm64 |
 | FreeBSD and other Unix | `unix-app.tar.gz`, which runs on your system's Electron |
 
-`SHA256SUMS` lists every file's checksum.
+`SHA256SUMS` lists every file's checksum. From 2.2 on, every file also has a
+build attestation, a signed record that this repository's release workflow
+built it, so you can check that a download is the real thing with the
+[GitHub CLI](https://cli.github.com/):
+
+```bash
+gh attestation verify nook-cafe-2.2.0-win-setup.exe --repo NateTheSage/nook-cafe
+```
 
 The Windows and macOS builds aren't signed yet, so the first launch needs one
 extra step:

@@ -72,11 +72,12 @@ clean-ups since 2.0.2, with 2.0.3's Mac fix.
 
 Trust and polish, and the café stays open after dark with Night Owl.
 
-- [ ] **Build attestations:** CI records, for every file on a release,
+- [x] **Build attestations:** CI records, for every file on a release,
       that this repository's workflow built it from a given commit
-      (`actions/attest-build-provenance`), so anyone can check a download
-      with `gh attestation verify`. Free, and tied to the repository, not
-      to a person.
+      (`actions/attest`), so anyone can check a download with
+      `gh attestation verify`. Free, and tied to the repository, not to a
+      person. The release job makes them before the draft, so no release
+      goes out without them.
 - [ ] **Clearer first-launch steps** (the Mac disk image already shows them,
       from 2.1) for the unsigned Windows and macOS builds, wherever people
       download them: the README, the download page and the release notes,

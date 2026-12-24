@@ -66,7 +66,9 @@ whichever host is the main repository (with a push mirror, only the main one).
    Run workflow**, enter the version and run it. It builds and tests every
    package, and only if all of them succeed does it tag the commit `vX.Y.Z`
    and make a **draft** release with the packages, a `SHA256SUMS` file and
-   the notes from `app/release-log.json`. It refuses to run if the version
+   the notes from `app/release-log.json`. Before the draft it records a
+   build attestation for every file (see the README for checking one, and
+   the repository's *Attestations* page). It refuses to run if the version
    doesn't match `package.json`, the tag already exists, or the release log
    has no entry for it.
    (Pushing a `vX.Y.Z` tag yourself does the same. If you made the draft by
