@@ -1,0 +1,28 @@
+name: Attestation test
+on:
+  push:
+    branches: [test/attestations]
+permissions:
+  contents: read
+jobs:
+  attest:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - run: mkdir packages && echo "Nook Café attestation test $GITHUB_RUN_ID" > packages/attest-test.txt && cat packages/attest-test.txt
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: packages/*
+      - name: Verify, then tamper and expect a refusal
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify packages/attest-test.txt --repo "$GITHUB_REPOSITORY"
+          echo x >> packages/attest-test.txt
+          if gh attestation verify packages/attest-test.txt --repo "$GITHUB_REPOSITORY"; then
+            echo "::error::A changed file passed"; exit 1
+          fi
+          echo "A changed file was refused, as it should be."
