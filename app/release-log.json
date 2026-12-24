@@ -7,6 +7,7 @@
         "New settings to fade the sound out and in when you pause and play, or mute and unmute, instead of at once, over a length you choose (half a second to five seconds)",
         "Screen readers hear a name for every button, and the town tune's notes in words (\"note 3, high E\")",
         "The K.K. playlist and town tune editor have a back button, and Escape goes back to settings too",
+        "On Windows, new installs go in a folder named \"Nook Cafe\" rather than \"nook-cafe\". An existing install updates in place",
         "Every download has a build attestation, so you can check it was built from Nook Café's own source: gh attestation verify FILE --repo NateTheSage/nook-cafe",
         "Clearer steps for opening Nook Café the first time on Windows and macOS, on the download page and in the README",
         "The download page follows your system's dark mode too, and software centers show Nook Café's own look and colors"

@@ -5,6 +5,18 @@
 ; cream for the header, welcome and finish pages, and its coffee brown
 ; for their text. Saved as UTF-8 with a byte order mark, for the é.
 
+; The install folder: "Nook Cafe" (%LOCALAPPDATA%\Programs\Nook Cafe, or
+; Program Files\Nook Cafe for everyone). electron-builder names it after the
+; app only when the name is plain ASCII, so for "Nook Café" it fell back to
+; the package name, nook-cafe. The "e" stays plain: accented letters in the
+; app's paths are what broke the Mac app before 2.0.3. An update keeps the
+; folder it was installed in (the registry's InstallLocation), so only new
+; installs, or installs after uninstalling, use the new name.
+!ifdef APP_FILENAME
+  !undef APP_FILENAME
+!endif
+!define APP_FILENAME "Nook Cafe"
+
 !define MUI_BGCOLOR "FFF8E8"
 !define MUI_TEXTCOLOR "6B4C32"
 
