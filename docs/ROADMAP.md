@@ -86,9 +86,16 @@ Trust and polish, and the café stays open after dark with Night Owl.
       from 2.1) for the unsigned Windows and macOS builds, wherever people
       download them: the README, the download page and the release notes,
       with what each warning looks like.
-- [ ] **Media keys and the desktop's media controls:** play and pause from
+- [x] **Media keys and the desktop's media controls:** play and pause from
       the keyboard, the Windows media overlay, macOS Now Playing and Linux
-      MPRIS widgets, with the game and hour shown.
+      MPRIS widgets, with the game and hour shown, and the icon as cover
+      art. Through Chromium's Media Session (`app/hidden/media.js`); tested
+      on Linux over MPRIS in CI.
+    - [ ] Check the Windows overlay and macOS Now Playing on real machines.
+    - [ ] The snap: strict confinement doesn't let it register the MPRIS
+          name Chromium uses (`org.mpris.MediaPlayer2.chromium.*`), so its
+          desktop controls stay off until that's sorted out with the store.
+          The Flatpak is allowed to register it.
 - [x] **Volume and mute in the tray menu.** Mute (also a button beside
       pause in the window) silences everything without pausing, so the
       hour keeps its place; music and rain volume submenus in steps of 10.

@@ -4,6 +4,13 @@
 // downloads and settings all go through the global `nook` (src/preload/player.js).
 
 const { chimeKit, beepVoice } = window.NookNotes // app/hidden/notes.js
+// The desktop's media controls and media keys (app/hidden/media.js).
+const media = window.NookMedia.createMediaControls({
+  mediaSession: navigator.mediaSession,
+  Audio: window.Audio,
+  MediaMetadata: window.MediaMetadata,
+  onCommand: (command) => nook.send('media', command)
+})
 const NookLoudness = window.NookLoudness // app/hidden/loudness.js
 
 // Each note's slice of chime.ogg, in seconds.
@@ -154,6 +161,7 @@ const soundLoaded = async (a, isSound = true, label) => {
         sound.start()
         await fadeSound('sound', true)
         nook.send('playing', label)
+        media.nowPlaying(label)
       } else {
         rain = a
         rain.start()
@@ -190,6 +198,8 @@ const stopAudio = async (mode = 'sound') => {
     }
     if (mode === 'sound' || mode === 'all') {
       nook.send('playing', [])
+      // Paused, the desktop keeps showing what will play on.
+      if (!paused) media.nowPlaying(null)
       if (!sound) {
         resolve('skip stop')
       } else {
@@ -212,10 +222,12 @@ const stopAudio = async (mode = 'sound') => {
 const pauseClicked = async () => {
   if (!paused) {
     paused = true
+    media.setPlaying(false)
     await stopAudio('all')
     return 'done'
   } else {
     paused = false
+    media.setPlaying(true)
     playRain()
     await startAudio()
     return 'done'
@@ -405,6 +417,7 @@ const doMain = async (settings) => {
   tune = settings.tune
   paused = settings.paused
   setMuted(settings.muted)
+  media.setPlaying(!paused)
   gameRain = settings.gameRain
   peacefulRain = settings.peacefulRain
   kkEnabled = settings.kkEnabled

@@ -456,6 +456,12 @@ const registerPlayerIpc = () => {
     if (fromWindow(event, 'player') && Array.isArray(args) && PLAYER_MESSAGES.has(args[0])) toWindow(args)
   })
 
+  // Play or pause from the desktop's media controls or a media key.
+  ipcMain.on('media', (event, command) => {
+    if (!fromWindow(event, 'player')) return
+    if (command === 'play' || command === 'pause') applyPreferences({ paused: command === 'pause' })
+  })
+
   ipcMain.on('playing', (event, args) => {
     if (!fromWindow(event, 'player')) return
     const [game, track] = Array.isArray(args) ? args : []

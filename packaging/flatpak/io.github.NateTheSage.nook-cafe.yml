@@ -33,6 +33,9 @@ finish-args:
   # org.kde.StatusNotifierItem-<pid>-<n>; inside the sandbox the app is pid 2.
   - --talk-name=org.kde.StatusNotifierWatcher
   - --own-name=org.kde.StatusNotifierItem-2-1
+  # The desktop's media controls and media keys (MPRIS): Chromium registers
+  # org.mpris.MediaPlayer2.chromium.instance<pid>.
+  - --own-name=org.mpris.MediaPlayer2.chromium.*
   # A bundle installed from a file is never updated by a store, so it checks
   # GitHub for new versions (src/main/updates.js). publish-repo.sh removes
   # this for the Flatpak repository, whose copies `flatpak update` updates.

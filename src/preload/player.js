@@ -6,7 +6,7 @@
 
 const { contextBridge, ipcRenderer } = require('electron')
 
-const SEND = new Set(['toWindow', 'playing'])
+const SEND = new Set(['toWindow', 'playing', 'media'])
 
 const toArrayBuffer = (bytes) =>
   bytes ? bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) : null
