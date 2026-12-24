@@ -24,7 +24,8 @@ window.NookNotes = (() => {
 
   // sprites: { name: [startSeconds, endSeconds] }. Returns an object with a
   // play() for each sprite, plus setVolume(v) and stop().
-  const chimeKit = (context, buffer, sprites, volume) => {
+  // output: where the notes go (the player's master volume, for mute).
+  const chimeKit = (context, buffer, sprites, volume, output = context.destination) => {
     let latest = null // { source, gain }
     const kit = {
       setVolume (v) {
@@ -48,7 +49,7 @@ window.NookNotes = (() => {
           const gain = context.createGain()
           source.buffer = buffer
           gain.gain.value = volume
-          source.connect(gain).connect(context.destination)
+          source.connect(gain).connect(output)
           source.start(context.currentTime, start, end - start)
           latest = { source, gain }
           source.onended = () => {
@@ -62,7 +63,7 @@ window.NookNotes = (() => {
     return kit
   }
 
-  const beepVoice = (context, { volume = 0.05, release = 0.2 } = {}) => {
+  const beepVoice = (context, { volume = 0.05, release = 0.2, output = context.destination } = {}) => {
     let latest = null
     return {
       play ({ pitch }) {
@@ -71,7 +72,7 @@ window.NookNotes = (() => {
         osc.type = 'triangle'
         osc.frequency.value = frequency(pitch)
         gain.gain.value = volume
-        osc.connect(gain).connect(context.destination)
+        osc.connect(gain).connect(output)
         osc.start()
         latest = { osc, gain }
         osc.onended = () => { osc.disconnect(); gain.disconnect() }

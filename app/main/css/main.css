@@ -351,6 +351,13 @@ button.download {
     font-size: 21px;
 }
 
+.title button#mute {
+    left: calc(110px + var(--title-shift));
+    top: 11px;
+    position: absolute;
+    font-size: 21px;
+}
+
 .title button#home {
     left: calc(54px + var(--title-shift));
     top: 10px;

@@ -56,6 +56,8 @@
     "failedToLoadRainSound": "加载雨声出错。",
     "Play": "播放",
     "Pause": "暂停",
+    "Mute": "静音",
+    "Unmute": "取消静音",
     "failedToDownload": "下载音乐失败。",
     "AC: Population Growing (GC) [Snowy]": "动物森友会 (GC) [雪天]",
     "AC: Population Growing (GC) [Sakura]": "动物森友会 (GC) [樱花季]",

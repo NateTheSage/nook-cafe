@@ -134,7 +134,7 @@ const applyPreferences = async (changes) => {
   Object.assign(prefs, changes)
   toPages(changes)
   if ('look' in changes) applyLook(changes.look)
-  if ('paused' in changes && tray) tray.update({ paused: changes.paused })
+  if (['paused', 'muted', 'soundVol', 'rainVol'].some(n => n in changes) && tray) tray.update(traySettings())
   // These change what should be kept offline.
   if (('game' in changes || 'musicSource' in changes) && library) library.scheduleAutoSync(2000)
   await saveAll(changes)
@@ -155,6 +155,10 @@ const changePreference = async (name, value) => {
 }
 
 const togglePause = () => applyPreferences({ paused: !prefs.paused })
+const toggleMute = () => applyPreferences({ muted: !prefs.muted })
+
+// What the tray shows of the settings.
+const traySettings = () => ({ paused: prefs.paused, muted: prefs.muted, soundVol: prefs.soundVol, rainVol: prefs.rainVol })
 
 // ---- Window visibility ------------------------------------------------------
 
@@ -414,7 +418,7 @@ const registerUiIpc = () => {
       prefs = preferences.read(settings, { kkSongs })
       showChangelog = false
       applyLook(prefs.look)
-      tray.update({ paused: prefs.paused })
+      tray.update(traySettings())
       showUpdateState(updates.state()) // checks are back on by default
       // Restart both pages from the default settings.
       win.webContents.reload()
@@ -503,11 +507,13 @@ if (!app.requestSingleInstanceLock()) {
       trayIconDir: lookIconDir(currentLook()),
       onToggleWindow: toggleWindow,
       onTogglePause: togglePause,
+      onToggleMute: toggleMute,
+      onSetVolume: (name, value) => applyPreferences({ [name]: value }),
       onOpenUpdate: () => openUpdatePage(),
       onQuit: quit
     })
     await tray.refresh()
-    tray.update({ paused: prefs.paused })
+    tray.update(traySettings())
 
     // First start of this version: show what's new.
     if (settings.get('latestVersion').version !== app.getVersion()) {

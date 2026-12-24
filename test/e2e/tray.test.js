@@ -41,7 +41,8 @@ test('the tray menu says "Hide window" while the window is shown, "Show window" 
   assert.strictEqual(await h.waitFor(() => toggleLabel(tray.items()) === 'Hide window' && 'ok', { message: 'Hide window' }), 'ok')
   const [item] = tray.items()
   assert(item.iconPixmapSizes.length > 0 || item.iconName, 'the item has an icon')
-  assert.deepStrictEqual(item.menu.map(i => i.label).slice(-2), ['Pause', 'Quit Nook Café'])
+  const top = item.menu.filter(i => !i.parent).map(i => i.label)
+  assert.deepStrictEqual(top.slice(-5), ['Pause', 'Mute', 'Music volume', 'Rain volume', 'Quit Nook Café'])
 
   await run.ui.click('#exit')
   await h.waitFor(async () => !(await h.windowState(run.app)).visible, { message: 'hidden to tray' })
@@ -100,4 +101,24 @@ test('on Wayland the window still appears at startup', async (t) => {
   const run = await h.launch({ server, env, args: ['--ozone-platform=wayland'] })
   t.after(async () => { await run.app.close().catch(() => {}); h.removeHome(run.home) })
   await h.waitFor(async () => (await h.windowState(run.app)).visible, { message: 'window shown on Wayland' })
+})
+
+test('the tray mutes and sets the volume, and the window follows', async (t) => {
+  if (!findPython()) return t.skip('needs Python with PyGObject (python3-gi)')
+  const { tray, run } = await withTray(t)
+  await run.ui.waitForSelector('#mute')
+  const item = (label, parent = null) => tray.items()[0].menu.find(i => i.label === label && i.parent === parent)
+
+  await h.waitFor(() => tray.click('Mute'), { message: 'clicked Mute' })
+  await h.waitFor(async () => (await run.ui.getAttribute('#mute', 'aria-pressed')) === 'true', { message: 'window shows muted' })
+  await h.waitFor(() => item('Mute').checked, { message: 'Mute ticked in the tray' })
+  assert.strictEqual(await run.player.evaluate('muted && master.gain.value === 0'), true)
+
+  await h.waitFor(() => tray.click('80%', 'Music volume'), { message: 'clicked 80%' })
+  await h.waitFor(async () => (await run.ui.inputValue('#music')) === '80', { message: 'window slider at 80' })
+  await h.waitFor(() => item('80%', 'Music volume').checked, { message: '80% ticked' })
+  assert.strictEqual(await run.player.evaluate('soundVol'), 0.8)
+
+  await h.waitFor(() => tray.click('Mute'), { message: 'clicked Mute again' })
+  await h.waitFor(async () => (await run.ui.getAttribute('#mute', 'aria-pressed')) === 'false', { message: 'unmuted' })
 })

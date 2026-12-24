@@ -34,7 +34,13 @@ const startFakeTray = async () => {
     if (r.status !== 0) throw new Error(`tray query failed: ${r.stderr}`)
     return JSON.parse(r.stdout)
   }
-  return { stop: () => child.kill(), items }
+  // Choose a menu item (in submenu parent), as a tray host does when it's
+  // clicked. False if the menu changed under it; try again.
+  const click = (label, parent) => {
+    const r = spawnSync(python, [SCRIPT, '--click', label, ...(parent ? [parent] : [])], { encoding: 'utf8' })
+    return r.status === 0
+  }
+  return { stop: () => child.kill(), items, click }
 }
 
 module.exports = { startFakeTray, findPython }

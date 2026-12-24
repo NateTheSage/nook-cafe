@@ -39,22 +39,55 @@ const shareTrayIconDir = (env = process.env, fs = require('fs')) => {
   return dir
 }
 
+// The volume steps offered in the tray, as the volume submenus' choices.
+const VOLUME_STEPS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+
+// The step a volume set in the window (any 0-100) is shown at.
+const nearestStep = (v) => VOLUME_STEPS.reduce((best, s) => Math.abs(s - v) < Math.abs(best - v) ? s : best)
+
+// The tray menu for a state, with the actions to call. Kept apart from
+// Electron so it can be tested.
+const menuTemplate = (appName, state, actions) => {
+  const { playing, paused, muted, soundVol, rainVol, windowVisible, update } = state
+  const volumeMenu = (name, value) => VOLUME_STEPS.map(step => ({
+    label: `${step}%`,
+    type: 'radio',
+    checked: step === nearestStep(value),
+    click: () => actions.setVolume(name, step)
+  }))
+  return [
+    { label: playing, enabled: false },
+    { type: 'separator' },
+    { label: windowVisible ? 'Hide window' : 'Show window', click: () => actions.toggleWindow() },
+    { label: paused ? 'Play' : 'Pause', click: () => actions.togglePause() },
+    { label: 'Mute', type: 'checkbox', checked: !!muted, click: () => actions.toggleMute() },
+    { label: 'Music volume', submenu: volumeMenu('soundVol', soundVol) },
+    { label: 'Rain volume', submenu: volumeMenu('rainVol', rainVol) },
+    // A newer version is out: open its release page.
+    ...(update ? [{ type: 'separator' }, { label: `Get ${appName} ${update}…`, click: () => actions.openUpdate() }] : []),
+    { type: 'separator' },
+    { label: `Quit ${appName}`, click: () => actions.quit() }
+  ]
+}
+
 const isWayland = () =>
   process.env.XDG_SESSION_TYPE === 'wayland' || !!process.env.WAYLAND_DISPLAY
 
 class TrayController {
   // iconDir holds the macOS template icon; trayIconDir the current look's
   // tray icon (see setIconDir).
-  constructor ({ appName = 'Nook Café', iconDir, trayIconDir = iconDir, onToggleWindow, onTogglePause, onOpenUpdate = () => {}, onQuit }) {
+  constructor ({ appName = 'Nook Café', iconDir, trayIconDir = iconDir, onToggleWindow, onTogglePause, onToggleMute = () => {}, onSetVolume = () => {}, onOpenUpdate = () => {}, onQuit }) {
     this.appName = appName
     this.iconDir = iconDir
     this.trayIconDir = trayIconDir
     this.onToggleWindow = onToggleWindow
     this.onTogglePause = onTogglePause
+    this.onToggleMute = onToggleMute
+    this.onSetVolume = onSetVolume
     this.onOpenUpdate = onOpenUpdate
     this.onQuit = onQuit
     this.tray = null
-    this.state = { playing: `${appName} – playing nothing`, paused: false, windowVisible: false, update: null } // the window starts hidden until it's shown
+    this.state = { playing: `${appName} – playing nothing`, paused: false, muted: false, soundVol: 50, rainVol: 50, windowVisible: false, update: null } // the window starts hidden until it's shown
   }
 
   // Can a tray icon actually be seen right now?
@@ -103,19 +136,16 @@ class TrayController {
 
   render () {
     if (!this.tray || this.tray.isDestroyed()) return
-    const { playing, paused, windowVisible, update } = this.state
-    this.tray.setToolTip(playing)
+    this.tray.setToolTip(this.state.muted ? `${this.state.playing} (muted)` : this.state.playing)
     // On Linux the menu must be set again whenever it changes.
-    this.tray.setContextMenu(Menu.buildFromTemplate([
-      { label: playing, enabled: false },
-      { type: 'separator' },
-      { label: windowVisible ? 'Hide window' : 'Show window', click: () => this.onToggleWindow() },
-      { label: paused ? 'Play' : 'Pause', click: () => this.onTogglePause() },
-      // A newer version is out: open its release page.
-      ...(update ? [{ type: 'separator' }, { label: `Get ${this.appName} ${update}…`, click: () => this.onOpenUpdate() }] : []),
-      { type: 'separator' },
-      { label: `Quit ${this.appName}`, click: () => this.onQuit() }
-    ]))
+    this.tray.setContextMenu(Menu.buildFromTemplate(menuTemplate(this.appName, this.state, {
+      toggleWindow: () => this.onToggleWindow(),
+      togglePause: () => this.onTogglePause(),
+      toggleMute: () => this.onToggleMute(),
+      setVolume: (name, value) => this.onSetVolume(name, value),
+      openUpdate: () => this.onOpenUpdate(),
+      quit: () => this.onQuit()
+    })))
   }
 
   get active () {
@@ -128,4 +158,4 @@ class TrayController {
   }
 }
 
-module.exports = { TrayController, shareTrayIconDir }
+module.exports = { TrayController, shareTrayIconDir, menuTemplate, nearestStep, VOLUME_STEPS }

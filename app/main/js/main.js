@@ -19,6 +19,7 @@ const setHidden = (selector, hidden) => { for (const el of $$(selector)) el.clas
 let i18n
 let blinkers
 let paused = false
+let muted = false
 
 // Loaded from the main process at startup (see nook.init()).
 let translations = {}
@@ -119,6 +120,7 @@ const template = () => `
           <button id="settings" data-i18n-title="Settings" role="link"></button>
           <button id="home" class="hidden" data-i18n-title="Home" role="link"></button>
           <button id="pause" data-i18n-title="Pause" data-i18n-title-alt="Play"></button>
+          <button id="mute" data-i18n-title="Mute" data-i18n-title-alt="Unmute" aria-pressed="false"></button>
       </span>
       <div class="buttonbox">
           ${minimizeString()}
@@ -362,6 +364,18 @@ const pause = (state) => {
   btn.title = i18n(btn.getAttribute(state ? 'data-i18n-title-alt' : 'data-i18n-title'))
 }
 
+const ICON_SOUND = '\uf028'
+const ICON_MUTED = '\uf6a9'
+
+const mute = (state) => {
+  const btn = $('#mute')
+  if (!btn) return
+  btn.classList.toggle('muted', !!state)
+  btn.setAttribute('aria-pressed', String(!!state))
+  btn.textContent = state ? ICON_MUTED : ICON_SOUND
+  btn.title = i18n(btn.getAttribute(state ? 'data-i18n-title-alt' : 'data-i18n-title'))
+}
+
 const settingsControls = () => $$('.settings input, .settings button, .settings select')
 
 const setCooldown = () => {
@@ -475,6 +489,10 @@ const showSettings = (changes) => {
     paused = changes.paused
     pause(paused)
   }
+  if (has('muted')) {
+    muted = changes.muted
+    mute(muted)
+  }
   if (has('kkEnabled')) {
     for (const input of $$('.kk-customize input')) input.checked = changes.kkEnabled.includes(input.dataset.title)
   }
@@ -547,6 +565,12 @@ const exec = () => {
     paused = !paused
     pause(paused)
     setSetting('paused', paused)
+  })
+
+  on('#mute', 'click', () => {
+    muted = !muted
+    mute(muted)
+    setSetting('muted', muted)
   })
 
   on('.title #openGithub', 'click', () => nook.send('openProject'))

@@ -56,6 +56,8 @@
     "failedToLoadRainSound": "le chargement du son de pluie a échoué",
     "Play": "Jouer",
     "Pause": "Pause",
+    "Mute": "Couper le son",
+    "Unmute": "Rétablir le son",
     "failedToDownload": "le téléchargement de la musique a échoué",
     "AC: Population Growing (GC) [Snowy]": "AC: Population Growing (GC) [Neige]",
     "AC: Population Growing (GC) [Sakura]": "AC: Population Growing (GC) [Sakura]",

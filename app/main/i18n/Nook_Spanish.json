@@ -56,6 +56,8 @@
     "failedToLoadRainSound": "no se pudo cargar el sonido de la lluvia.",
     "Play": "Reproducir",
     "Pause": "Pausar",
+    "Mute": "Silenciar",
+    "Unmute": "Activar sonido",
     "failedToDownload": "no se pudo descargar la música.",
     "AC: Population Growing (GC) [Snowy]": "AC: Población: ¡en aumento! (GC) [Nevando]",
     "AC: Population Growing (GC) [Sakura]": "AC: Población: ¡en aumento! (GC) [Sakura]",

@@ -22,6 +22,7 @@ test('with nothing stored, every setting reads as its default', () => {
   assert.strictEqual(values.tuneEnabled, true)
   assert.strictEqual(values.closeToBackground, true)
   assert.strictEqual(values.paused, false)
+  assert.strictEqual(values.muted, false)
   assert.strictEqual(values.look, 'cafe')
   assert.strictEqual(values.musicSource, 'nook')
   assert.deepStrictEqual(values.kkEnabled, kkSongs)
@@ -51,13 +52,15 @@ test('a stored value that isn\'t valid reads as the default', () => {
     game: { game: '../../etc' },
     look: { look: 'neon' },
     tune: { tune: ['G1'] },
-    paused: { paused: 'yes' }
+    paused: { paused: 'yes' },
+    muted: { muted: 1 }
   }), context)
   assert.strictEqual(values.soundVol, 50)
   assert.strictEqual(values.game, 'new-leaf')
   assert.strictEqual(values.look, 'cafe')
   assert.deepStrictEqual(values.tune, preferences.DEFAULT_TUNE)
   assert.strictEqual(values.paused, false)
+  assert.strictEqual(values.muted, false)
 })
 
 test('changes are checked: wrong types, unknown values and unknown names are refused', () => {

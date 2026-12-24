@@ -54,6 +54,8 @@ let tune
 let tuneEnabled
 let beepTimeout
 let paused = false
+let muted = false
+let master // every sound goes through it; at 0 while muted
 let gameRain
 let peacefulRain
 let kkEnabled
@@ -97,6 +99,23 @@ const games = [
 const getContext = () => {
   if (!audioContext) audioContext = new AudioContext()
   return audioContext
+}
+
+// Where every sound goes. Mute turns this down, so the music keeps its place
+// and its fades and the chime's balance are untouched.
+const output = () => {
+  const context = getContext()
+  if (!master) {
+    master = context.createGain()
+    master.gain.value = muted ? 0 : 1
+    master.connect(context.destination)
+  }
+  return master
+}
+
+const setMuted = (value) => {
+  muted = value
+  if (master) master.gain.setValueAtTime(muted ? 0 : 1, getContext().currentTime)
 }
 
 const kkPlaylist = () => (kkEnabled && kkEnabled.length ? kkEnabled : kkSongs)
@@ -248,7 +267,7 @@ const playSound = async (track) => {
   source.buffer = audioBuffer
   soundGain = context.createGain()
   soundGain.gain.value = 0
-  source.connect(soundGain).connect(context.destination)
+  source.connect(soundGain).connect(output())
   source.loop = !grandFather && track.type !== 'kk'
   // Some sources publish loop points: play the intro once, then loop the body.
   const loop = res.loop
@@ -281,7 +300,7 @@ const playRain = async () => {
   source.buffer = audioBuffer
   rainGain = context.createGain()
   rainGain.gain.value = 0
-  source.connect(rainGain).connect(context.destination)
+  source.connect(rainGain).connect(output())
   source.loop = !grandFather
 
   await soundLoaded(source, false)
@@ -338,6 +357,7 @@ const applySettings = async (changes) => {
     rainVol = changes.rainVol / 100
     if (rainGain) rainGain.gain.value = rainVol
   }
+  if (has('muted')) setMuted(changes.muted)
   if (has('tune')) tune = changes.tune
   if (has('tuneEnabled')) tuneEnabled = changes.tuneEnabled
   if (has('kkEnabled')) kkEnabled = changes.kkEnabled
@@ -384,6 +404,7 @@ const doMain = async (settings) => {
   tuneEnabled = settings.tuneEnabled
   tune = settings.tune
   paused = settings.paused
+  setMuted(settings.muted)
   gameRain = settings.gameRain
   peacefulRain = settings.peacefulRain
   kkEnabled = settings.kkEnabled
@@ -395,8 +416,8 @@ const doMain = async (settings) => {
   } catch (err) {
     console.error(err)
   }
-  chime = chimeKit(getContext(), chimeBuffer, CHIME_SPRITES, chimeVolume())
-  beep = beepVoice(getContext())
+  chime = chimeKit(getContext(), chimeBuffer, CHIME_SPRITES, chimeVolume(), output())
+  beep = beepVoice(getContext(), { output: output() })
 
   setTimeout(async () => {
     await playRain()

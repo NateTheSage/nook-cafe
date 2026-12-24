@@ -85,7 +85,9 @@ Trust and polish, and the café stays open after dark with Night Owl.
 - [ ] **Media keys and the desktop's media controls:** play and pause from
       the keyboard, the Windows media overlay, macOS Now Playing and Linux
       MPRIS widgets, with the game and hour shown.
-- [ ] **Volume and mute in the tray menu.**
+- [x] **Volume and mute in the tray menu.** Mute (also a button beside
+      pause in the window) silences everything without pausing, so the
+      hour keeps its place; music and rain volume submenus in steps of 10.
 - [ ] **Night Owl, and following the system's dark mode.** Night Owl is
       The Perch after closing time: a dark look in the same warm palette
       (dark coffee backgrounds, tan text, the leaf green for buttons and

@@ -7,7 +7,12 @@
 #   fake-tray-watcher.py --query  print, as JSON, what a real host would read
 #                                 from each registered item: its icon
 #                                 properties (and a hash of the
-#                                 picture) and its menu's labels.
+#                                 picture) and its menu's items.
+#   fake-tray-watcher.py --click LABEL [PARENT]
+#                                 click a menu item (in submenu PARENT), as
+#                                 a host does when it's chosen. The menu is
+#                                 read again first: its item ids change
+#                                 whenever the app rebuilds it.
 import hashlib
 import json
 import os
@@ -58,13 +63,16 @@ def serve():
     GLib.MainLoop().run()
 
 
-def labels(layout):
-    _id, props, children = layout
+def labels(layout, parent=None):
+    # Every item, submenus' too, in order; parent is the submenu's label.
+    item_id, props, children = layout
     out = []
-    if props.get('visible', True) and props.get('type') != 'separator' and 'label' in props:
-        out.append({'label': props['label'], 'enabled': props.get('enabled', True)})
+    shown = props.get('visible', True) and props.get('type') != 'separator' and 'label' in props
+    if shown:
+        out.append({'id': item_id, 'label': props['label'], 'enabled': props.get('enabled', True),
+                    'checked': props.get('toggle-state', 0) == 1, 'parent': parent})
     for child in children:
-        out.extend(labels(child))
+        out.extend(labels(child, props['label'] if shown else parent))
     return out
 
 
@@ -82,7 +90,7 @@ def icon_hash(props):
     return ''
 
 
-def query():
+def query(click=None):
     bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
 
     def call(dest, path, iface, method, args, reply):
@@ -99,6 +107,14 @@ def query():
                      GLib.Variant('(s)', (ITEM,)), '(a{sv})')[0]
         menu = call(dest, props['Menu'], 'com.canonical.dbusmenu', 'GetLayout',
                     GLib.Variant('(iias)', (0, -1, [])), '(u(ia{sv}av))')[1]
+        if click is not None:
+            label, parent = click
+            found = [i for i in labels(menu) if i['label'] == label and i['parent'] == parent]
+            if not found:
+                sys.exit('no item %r in %r' % (label, parent))
+            call(dest, props['Menu'], 'com.canonical.dbusmenu', 'Event',
+                 GLib.Variant('(isvu)', (found[0]['id'], 'clicked', GLib.Variant('s', ''), 0)), '()')
+            continue
         result.append({
             'iconName': props.get('IconName', ''),
             'iconThemePath': props.get('IconThemePath', ''),
@@ -107,8 +123,15 @@ def query():
             'menu': labels(menu),
             'iconHash': icon_hash(props),
         })
-    print(json.dumps(result))
+    if click is None:
+        print(json.dumps(result))
 
 
 if __name__ == '__main__':
-    query() if '--query' in sys.argv else serve()
+    if '--query' in sys.argv:
+        query()
+    elif '--click' in sys.argv:
+        args = sys.argv[sys.argv.index('--click') + 1:]
+        query(click=(args[0], args[1] if len(args) > 1 else None))
+    else:
+        serve()

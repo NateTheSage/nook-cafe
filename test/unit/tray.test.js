@@ -45,3 +45,47 @@ test('if the folder can\'t be created, TMPDIR is left alone', () => {
   assert.strictEqual(shareTrayIconDir(env, { mkdirSync: () => { throw new Error('EACCES') } }), null)
   assert.strictEqual(env.TMPDIR, '/tmp')
 })
+
+const { menuTemplate, nearestStep, VOLUME_STEPS } = require('../../src/main/tray')
+
+const state = { playing: 'New Leaf, 3pm', paused: false, muted: false, soundVol: 50, rainVol: 50, windowVisible: true, update: null }
+const recorder = () => {
+  const calls = []
+  const actions = new Proxy({}, { get: (_, name) => (...args) => calls.push([name, ...args]) })
+  return { calls, actions }
+}
+const find = (items, label) => items.find(i => i.label === label)
+
+test('the tray menu has play/pause, mute and both volumes, then quit', () => {
+  const items = menuTemplate('Nook Café', state, recorder().actions)
+  assert.deepStrictEqual(items.filter(i => i.label).map(i => i.label),
+    ['New Leaf, 3pm', 'Hide window', 'Pause', 'Mute', 'Music volume', 'Rain volume', 'Quit Nook Café'])
+  assert.strictEqual(find(items, 'Mute').type, 'checkbox')
+  assert.strictEqual(find(items, 'Mute').checked, false)
+  assert.strictEqual(find(menuTemplate('Nook Café', { ...state, muted: true }, {}), 'Mute').checked, true)
+})
+
+test('choosing Mute, or a volume step, calls the matching action', () => {
+  const { calls, actions } = recorder()
+  const items = menuTemplate('Nook Café', state, actions)
+  find(items, 'Mute').click()
+  find(find(items, 'Music volume').submenu, '80%').click()
+  find(find(items, 'Rain volume').submenu, '0%').click()
+  assert.deepStrictEqual(calls, [['toggleMute'], ['setVolume', 'soundVol', 80], ['setVolume', 'rainVol', 0]])
+})
+
+test('each volume submenu ticks the step nearest the volume set in the window', () => {
+  const items = menuTemplate('Nook Café', { ...state, soundVol: 47, rainVol: 100 }, {})
+  const ticked = (label) => find(items, label).submenu.filter(i => i.checked).map(i => i.label)
+  assert.deepStrictEqual(ticked('Music volume'), ['50%'])
+  assert.deepStrictEqual(ticked('Rain volume'), ['100%'])
+  assert.deepStrictEqual(find(items, 'Music volume').submenu.map(i => i.label), VOLUME_STEPS.map(s => `${s}%`))
+  assert.strictEqual(nearestStep(0), 0)
+  assert.strictEqual(nearestStep(4), 0)
+  assert.strictEqual(nearestStep(96), 100)
+})
+
+test('a new version adds its item before quit', () => {
+  const labels = menuTemplate('Nook Café', { ...state, update: '2.3.0' }, {}).filter(i => i.label).map(i => i.label)
+  assert.deepStrictEqual(labels.slice(-2), ['Get Nook Café 2.3.0…', 'Quit Nook Café'])
+})

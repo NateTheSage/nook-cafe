@@ -44,6 +44,7 @@ const PREFERENCES = {
   openOnStartup: { field: 'enabled', fallback: false, check: bool },
   closeToBackground: { field: 'enabled', fallback: true, check: bool },
   paused: { field: 'paused', fallback: false, check: bool },
+  muted: { field: 'muted', fallback: false, check: bool },
   lang: { field: 'lang', fallback: 'en', check: oneOf(LANGUAGES) },
   look: { field: 'look', fallback: 'cafe', check: oneOf(LOOKS) },
   musicSource: { field: 'source', fallback: sources.DEFAULT_SOURCE, check: oneOf(Object.keys(sources.SOURCES)) }
