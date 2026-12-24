@@ -70,9 +70,9 @@ clean-ups since 2.0.2, with 2.0.3's Mac fix.
 
 ## 2.2: Late Shift
 
-Trust and polish, and the café stays open after dark with Night Owl. Ready
-to release as 2.2.0; still to check on real machines: the Windows and macOS
-media controls, and NVDA and VoiceOver.
+Trust and polish, and the café stays open after dark with Night Owl. Tested
+on real Windows and Mac machines, with Narrator, NVDA and VoiceOver; ready to
+release as 2.2.0 on Christmas Eve.
 
 - [x] **Build attestations:** CI records, for every file on a release,
       that this repository's workflow built it from a given commit
@@ -97,7 +97,9 @@ media controls, and NVDA and VoiceOver.
       and previous skip songs and go back through them, there and in the
       tray. Through Chromium's Media Session (`app/hidden/media.js`);
       tested on Linux over MPRIS in CI.
-    - [ ] Check the Windows overlay and macOS Now Playing on real machines.
+    - [x] Checked the Windows overlay and macOS Now Playing on real
+          machines. K.K. skipping and the timeline fix came after, and are
+          checked on the test build of Christmas Eve.
     - [ ] The snap: strict confinement doesn't let it register the MPRIS
           name Chromium uses (`org.mpris.MediaPlayer2.chromium.*`), so its
           desktop controls stay off until that's sorted out with the store.
@@ -134,7 +136,7 @@ media controls, and NVDA and VoiceOver.
           the whole window instead, an Electron bug
           ([electron#42945](https://github.com/electron/electron/issues/42945)),
           noted in the README and 2.2.0's notes as a known limitation.
-    - [ ] Try it with VoiceOver (macOS).
+    - [x] Tried with VoiceOver on macOS: works as designed.
 - [x] **Screenshots from a script:** `npm run screenshots` drives the real
       app in each look and lays out the promo images (README, software
       centers), in `scripts/screenshots`.
