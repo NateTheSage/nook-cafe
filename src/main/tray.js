@@ -12,6 +12,7 @@
 const { Tray, Menu, nativeImage } = require('electron')
 const path = require('path')
 const dbus = require('./dbus')
+const { SLEEP_MINUTES } = require('./sleep')
 
 const WATCHER = 'org.kde.StatusNotifierWatcher'
 
@@ -45,10 +46,23 @@ const VOLUME_STEPS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
 // The step a volume set in the window (any 0-100) is shown at.
 const nearestStep = (v) => VOLUME_STEPS.reduce((best, s) => Math.abs(s - v) < Math.abs(best - v) ? s : best)
 
+// "15 minutes", "1 hour", "1.5 hours": the tray is in English, like its
+// other items.
+const sleepLength = (minutes) => minutes < 60
+  ? `${minutes} minutes`
+  : `${minutes / 60} hour${minutes === 60 ? '' : 's'}`
+
+// "Sleep timer (stops at 11:45 PM)", in the computer's own clock style.
+const sleepLabel = (sleep) => {
+  if (!sleep || !sleep.endsAt) return 'Sleep timer'
+  const time = new Date(sleep.endsAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+  return `Sleep timer (stops at ${time})`
+}
+
 // The tray menu for a state, with the actions to call. Kept apart from
 // Electron so it can be tested.
 const menuTemplate = (appName, state, actions) => {
-  const { playing, paused, muted, soundVol, rainVol, windowVisible, update, canSkip } = state
+  const { playing, paused, muted, soundVol, rainVol, windowVisible, update, canSkip, sleep } = state
   const volumeMenu = (name, value) => VOLUME_STEPS.map(step => ({
     label: `${step}%`,
     type: 'radio',
@@ -67,6 +81,15 @@ const menuTemplate = (appName, state, actions) => {
     { label: 'Mute', type: 'checkbox', checked: !!muted, click: () => actions.toggleMute() },
     { label: 'Music volume', submenu: volumeMenu('soundVol', soundVol) },
     { label: 'Rain volume', submenu: volumeMenu('rainVol', rainVol) },
+    {
+      label: sleepLabel(sleep),
+      submenu: [null, ...SLEEP_MINUTES].map(minutes => ({
+        label: minutes ? sleepLength(minutes) : 'Off',
+        type: 'radio',
+        checked: minutes === ((sleep && sleep.minutes) || null),
+        click: () => actions.sleep(minutes)
+      }))
+    },
     // A newer version is out: open its release page.
     ...(update ? [{ type: 'separator' }, { label: `Get ${appName} ${update}…`, click: () => actions.openUpdate() }] : []),
     { type: 'separator' },
@@ -80,7 +103,7 @@ const isWayland = () =>
 class TrayController {
   // iconDir holds the macOS template icon; trayIconDir the current look's
   // tray icon (see setIconDir).
-  constructor ({ appName = 'Nook Café', iconDir, trayIconDir = iconDir, onToggleWindow, onTogglePause, onToggleMute = () => {}, onSetVolume = () => {}, onSkip = () => {}, onOpenUpdate = () => {}, onQuit }) {
+  constructor ({ appName = 'Nook Café', iconDir, trayIconDir = iconDir, onToggleWindow, onTogglePause, onToggleMute = () => {}, onSetVolume = () => {}, onSkip = () => {}, onSleep = () => {}, onOpenUpdate = () => {}, onQuit }) {
     this.appName = appName
     this.iconDir = iconDir
     this.trayIconDir = trayIconDir
@@ -89,10 +112,11 @@ class TrayController {
     this.onToggleMute = onToggleMute
     this.onSetVolume = onSetVolume
     this.onSkip = onSkip
+    this.onSleep = onSleep
     this.onOpenUpdate = onOpenUpdate
     this.onQuit = onQuit
     this.tray = null
-    this.state = { playing: `${appName} – playing nothing`, paused: false, muted: false, soundVol: 50, rainVol: 50, windowVisible: false, update: null, canSkip: false } // the window starts hidden until it's shown
+    this.state = { playing: `${appName} – playing nothing`, paused: false, muted: false, soundVol: 50, rainVol: 50, windowVisible: false, update: null, canSkip: false, sleep: null } // the window starts hidden until it's shown
   }
 
   // Can a tray icon actually be seen right now?
@@ -149,6 +173,7 @@ class TrayController {
       toggleMute: () => this.onToggleMute(),
       setVolume: (name, value) => this.onSetVolume(name, value),
       skip: (direction) => this.onSkip(direction),
+      sleep: (minutes) => this.onSleep(minutes),
       openUpdate: () => this.onOpenUpdate(),
       quit: () => this.onQuit()
     })))
@@ -164,4 +189,4 @@ class TrayController {
   }
 }
 
-module.exports = { TrayController, shareTrayIconDir, menuTemplate, nearestStep, VOLUME_STEPS }
+module.exports = { TrayController, shareTrayIconDir, menuTemplate, nearestStep, sleepLength, VOLUME_STEPS }

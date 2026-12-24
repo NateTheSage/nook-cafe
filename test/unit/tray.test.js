@@ -46,7 +46,7 @@ test('if the folder can\'t be created, TMPDIR is left alone', () => {
   assert.strictEqual(env.TMPDIR, '/tmp')
 })
 
-const { menuTemplate, nearestStep, VOLUME_STEPS } = require('../../src/main/tray')
+const { menuTemplate, nearestStep, sleepLength, VOLUME_STEPS } = require('../../src/main/tray')
 
 const state = { playing: 'New Leaf, 3pm', paused: false, muted: false, soundVol: 50, rainVol: 50, windowVisible: true, update: null }
 const recorder = () => {
@@ -56,10 +56,10 @@ const recorder = () => {
 }
 const find = (items, label) => items.find(i => i.label === label)
 
-test('the tray menu has play/pause, mute and both volumes, then quit', () => {
+test('the tray menu has play/pause, mute, both volumes and the sleep timer, then quit', () => {
   const items = menuTemplate('Nook Café', state, recorder().actions)
   assert.deepStrictEqual(items.filter(i => i.label).map(i => i.label),
-    ['New Leaf, 3pm', 'Hide window', 'Pause', 'Mute', 'Music volume', 'Rain volume', 'Quit Nook Café'])
+    ['New Leaf, 3pm', 'Hide window', 'Pause', 'Mute', 'Music volume', 'Rain volume', 'Sleep timer', 'Quit Nook Café'])
   assert.strictEqual(find(items, 'Mute').type, 'checkbox')
   assert.strictEqual(find(items, 'Mute').checked, false)
   assert.strictEqual(find(menuTemplate('Nook Café', { ...state, muted: true }, {}), 'Mute').checked, true)
@@ -97,4 +97,21 @@ test('while a K.K. song plays, next and previous song follow play/pause', () => 
   find(items, 'Next song').click()
   find(items, 'Previous song').click()
   assert.deepStrictEqual(calls, [['skip', 'next'], ['skip', 'previous']])
+})
+
+test('the sleep timer submenu: off, or a length; while on, it says when it stops', () => {
+  const { calls, actions } = recorder()
+  const off = find(menuTemplate('Nook Café', state, actions), 'Sleep timer')
+  assert.deepStrictEqual(off.submenu.map(i => i.label), ['Off', '15 minutes', '30 minutes', '45 minutes', '1 hour', '1.5 hours', '2 hours'])
+  assert.deepStrictEqual(off.submenu.filter(i => i.checked).map(i => i.label), ['Off'])
+  find(off.submenu, '30 minutes').click()
+  find(off.submenu, 'Off').click()
+  assert.deepStrictEqual(calls, [['sleep', 30], ['sleep', null]])
+
+  const endsAt = new Date(2026, 11, 24, 23, 45).getTime()
+  const items = menuTemplate('Nook Café', { ...state, sleep: { minutes: 30, endsAt } }, actions)
+  const on = items.find(i => i.label && i.label.startsWith('Sleep timer'))
+  assert.match(on.label, /^Sleep timer \(stops at 11:45/)
+  assert.deepStrictEqual(on.submenu.filter(i => i.checked).map(i => i.label), ['30 minutes'])
+  assert.strictEqual(sleepLength(90), '1.5 hours')
 })

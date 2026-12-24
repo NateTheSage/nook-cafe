@@ -546,6 +546,7 @@ html:not(.keyboard) :focus-visible {
 /* The small lists: the fade length, and the concert and quiet hours. The
    arrow's band fits them, with the arrow in its middle. */
 .settings label.fade-length select,
+.settings label.sleep-timer select,
 .settings .schedule select {
     width: auto;
     height: 2em;
@@ -1323,4 +1324,20 @@ button#quitApp {
 .settings .schedule .day input:disabled + span {
     opacity: 0.5;
     cursor: default;
+}
+
+/* The sleep timer, at the top of settings, and when it will stop. */
+.settings label.sleep-timer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.settings p.sleep-status {
+    margin: 2px 0 8px 25px;
+    text-align: left;
+    font-weight: normal;
+    font-size: 11px;
+    color: var(--text-muted);
+    min-height: 1em;
 }

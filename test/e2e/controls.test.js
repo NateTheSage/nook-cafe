@@ -141,6 +141,21 @@ test('K.K. concerts play on the days and hours chosen', async () => {
   assert.deepStrictEqual(run.pageErrors, [])
 })
 
+test('the sleep timer, from the window: it says when the music stops', async () => {
+  await openSettings()
+  assert.strictEqual(await run.ui.inputValue('#sleepTimer'), '0', 'off at launch')
+  assert.deepStrictEqual(await run.ui.$$eval('#sleepTimer option', options => options.map(o => o.textContent)),
+    ['off', '15 minutes', '30 minutes', '45 minutes', '1 hour', '1.5 hours', '2 hours'])
+  await run.ui.selectOption('#sleepTimer', '45')
+  await h.waitFor(async () => /^stops at \S/.test(await run.ui.textContent('.sleep-status')), { message: 'when it stops' })
+  const endsAt = await run.app.evaluate(() => global.__sleepTimer.state().endsAt)
+  const minutes = (endsAt - Date.now()) / 60000
+  assert.ok(minutes > 44 && minutes <= 45, `ends in 45 minutes (${minutes})`)
+  await run.ui.selectOption('#sleepTimer', '0')
+  await h.waitFor(async () => (await run.ui.textContent('.sleep-status')) === '', { message: 'off again' })
+  assert.strictEqual(await run.app.evaluate(() => global.__sleepTimer.state().endsAt), null)
+})
+
 test('quiet hours are saved and reach the player', async () => {
   await openSettings()
   // Quiet hours are for the town tune, so they're off while it is.

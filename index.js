@@ -19,6 +19,7 @@ const { settings } = require('./src/main/settings')
 const preferences = require('./src/main/preferences')
 const { Library } = require('./src/main/library')
 const { TrayController, shareTrayIconDir } = require('./src/main/tray')
+const { SleepTimer, SLEEP_FADE_SECONDS } = require('./src/main/sleep')
 const autostart = require('./src/main/autostart')
 const appProtocol = require('./src/main/app-protocol')
 const sources = require('./src/main/sources')
@@ -167,6 +168,22 @@ const changePreference = async (name, value) => {
 }
 
 const togglePause = () => applyPreferences({ paused: !prefs.paused })
+
+// The sleep timer (src/main/sleep.js). When it ends, the music fades out
+// slowly and pauses. The window and tray show when it will.
+const sleepTimer = new SleepTimer({
+  onEnd: () => {
+    if (prefs.paused) return
+    toPlayer(['sleepFade', SLEEP_FADE_SECONDS])
+    applyPreferences({ paused: true })
+  },
+  onChange: (state) => {
+    toWindow(['sleepTimer', state])
+    if (tray) tray.update({ sleep: state })
+  }
+})
+// Tests (unpackaged only) end it early rather than wait.
+if (TESTING) global.__sleepTimer = sleepTimer
 const toggleMute = () => applyPreferences({ muted: !prefs.muted })
 
 // What the tray shows of the settings.
@@ -358,7 +375,8 @@ const registerUiIpc = () => {
       musicOfferAnswered: !!settings.get('musicOffer').answer,
       updates: updates.state(),
       trayAvailable: await tray.refresh(),
-      darkMode: nativeTheme.shouldUseDarkColors
+      darkMode: nativeTheme.shouldUseDarkColors,
+      sleep: sleepTimer.state()
     }
   })
 
@@ -373,6 +391,10 @@ const registerUiIpc = () => {
     if (fromWindow(event, 'ui')) openUpdatePage()
   })
 
+  ipcMain.handle('sleep:set', (event, minutes) => {
+    if (!fromWindow(event, 'ui')) return null
+    return sleepTimer.set(minutes)
+  })
   ipcMain.handle('settings:set', (event, name, value) => {
     if (!fromWindow(event, 'ui')) return null
     return changePreference(name, value)
@@ -541,6 +563,7 @@ if (!app.requestSingleInstanceLock()) {
       onToggleMute: toggleMute,
       onSetVolume: (name, value) => applyPreferences({ [name]: value }),
       onSkip: (direction) => toPlayer(['skip', direction === 'previous' ? 'previous' : 'next']),
+      onSleep: (minutes) => sleepTimer.set(minutes),
       onOpenUpdate: () => openUpdatePage(),
       onQuit: quit
     })

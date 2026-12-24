@@ -71,6 +71,7 @@ let master // every sound goes through it; at 0 while muted
 let fadePause = false
 let fadeMute = false
 let fadeInOnStart = false // playing again: fade in once the first sound starts
+let sleepFade = 0 // the sleep timer ended: fade the next pause over this many seconds
 let pauseFading = false // fading out to pause
 let pauseCount = 0 // which pause or play is the latest
 let fadeSeconds = 1.5 // the fade length, chosen in settings
@@ -265,9 +266,11 @@ const pauseClicked = async () => {
     media.setPlaying(false)
     updateSkip()
     fadeInOnStart = false
-    if (fadePause && (sound || rain)) {
+    const fade = sleepFade || (fadePause ? fadeSeconds : 0)
+    sleepFade = 0
+    if (fade && (sound || rain)) {
       pauseFading = true
-      await rampOutput(0, fadeSeconds)
+      await rampOutput(0, fade)
       if (count !== pauseCount) return 'superseded' // played again meanwhile
       pauseFading = false
     }
@@ -476,6 +479,7 @@ const restartSound = async () => {
 
 // Commands from the window: notes played while composing the town tune.
 const handleCommand = async ([command, value]) => {
+  if (command === 'sleepFade') sleepFade = Number(value) || 0
   if (command === 'skip') await skipSong(value)
   else if (command === 'playNote') await playBeep(value, 350)
   else if (command === 'playTune') await playBeeps(value)

@@ -42,7 +42,7 @@ test('the tray menu says "Hide window" while the window is shown, "Show window" 
   const [item] = tray.items()
   assert(item.iconPixmapSizes.length > 0 || item.iconName, 'the item has an icon')
   const top = item.menu.filter(i => !i.parent).map(i => i.label)
-  assert.deepStrictEqual(top.slice(-5), ['Pause', 'Mute', 'Music volume', 'Rain volume', 'Quit Nook Café'])
+  assert.deepStrictEqual(top.slice(-6), ['Pause', 'Mute', 'Music volume', 'Rain volume', 'Sleep timer', 'Quit Nook Café'])
 
   await run.ui.click('#exit')
   await h.waitFor(async () => !(await h.windowState(run.app)).visible, { message: 'hidden to tray' })
@@ -137,4 +137,30 @@ test('while K.K. plays, the tray offers the next and previous song', async (t) =
   await h.waitFor(async () => { const s = await run.player.evaluate('kkNow'); return s && s !== first }, { message: 'another song' })
   await h.waitFor(() => tray.click('Previous song'), { message: 'clicked Previous song' })
   await h.waitFor(async () => (await run.player.evaluate('kkNow')) === first, { message: 'back again' })
+})
+
+test('the sleep timer, from the tray: the window shows when it stops, and the music fades out and pauses', async (t) => {
+  if (!findPython()) return t.skip('needs Python with PyGObject (python3-gi)')
+  const { tray, run } = await withTray(t)
+  const top = () => tray.items()[0].menu.filter(i => i.parent === null).map(i => i.label)
+  await h.waitFor(() => top().includes('Sleep timer'), { message: 'Sleep timer in the menu' })
+  await h.waitFor(() => run.player.evaluate('!!sound'), { message: 'music playing' })
+
+  await h.waitFor(() => tray.click('30 minutes', 'Sleep timer'), { message: 'clicked 30 minutes' })
+  const label = await h.waitFor(() => top().find(l => /^Sleep timer \(stops at .+\)$/.test(l)), { message: 'the tray says when it stops' })
+  await h.waitFor(async () => (await run.ui.inputValue('#sleepTimer')) === '30', { message: 'the window shows 30 minutes' })
+  const status = await run.ui.textContent('.sleep-status')
+  assert.match(status, /^stops at \S/, 'the window says when it stops')
+  assert.ok(label.includes(status.replace('stops at ', '')), `same time in the tray (${label}) and window (${status})`)
+
+  // Ending it (rather than waiting half an hour): a slow fade, then paused.
+  await run.app.evaluate(() => global.__sleepTimer.end())
+  await h.waitFor(() => run.player.evaluate('paused && pauseFading'), { message: 'fading out' })
+  await new Promise(resolve => setTimeout(resolve, 2000))
+  const level = await run.player.evaluate('master.gain.value')
+  assert.ok(level > 0.3 && level < 0.95, `still fading after 2 seconds of 10 (${level})`)
+  await h.waitFor(async () => (await run.ui.getAttribute('#pause', 'title')) === 'Play', { message: 'the window shows paused' })
+  await h.waitFor(() => top().includes('Sleep timer') && top().includes('Play'), { message: 'the tray: timer off, Play' })
+  assert.strictEqual(await run.ui.inputValue('#sleepTimer'), '0')
+  assert.strictEqual(await run.ui.textContent('.sleep-status'), '')
 })

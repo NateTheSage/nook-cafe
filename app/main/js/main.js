@@ -177,6 +177,14 @@ const template = () => `
       </div>
       <div class="settings page hidden">
           <p data-i18n="player settings" role="heading" aria-level="1"></p>
+          <label class="sleep-timer">
+              <span data-i18n="Sleep timer"></span>
+              <select id="sleepTimer">
+                <option value="0" data-i18n="off"></option>
+                ${SLEEP_MINUTES.map(n => `<option value="${n}"></option>`).join('')}
+              </select>
+          </label>
+          <p class="sleep-status tiny" aria-live="polite"></p>
           <label>
               <input id="grandFather" type="checkbox"/>
               <span data-i18n="Grandfather clock mode"></span> <span class="tiny" data-i18n="(plays once, no loop)"></span>
@@ -514,6 +522,27 @@ const scheduleNames = (root, lang) => {
   }
 }
 
+// The sleep timer's lengths ("15 minutes", "1 hour", "1.5 hours") in the
+// window's language, and when it will stop the music.
+const SLEEP_MINUTES = [15, 30, 45, 60, 90, 120]
+let sleep = { minutes: null, endsAt: null }
+const sleepNames = (root, lang) => {
+  const locale = localeOf(lang)
+  const minutes = new Intl.NumberFormat(locale, { style: 'unit', unit: 'minute', unitDisplay: 'long' })
+  const hours = new Intl.NumberFormat(locale, { style: 'unit', unit: 'hour', unitDisplay: 'long' })
+  for (const option of $$('#sleepTimer option', root)) {
+    const n = Number(option.value)
+    if (n) option.textContent = n < 60 ? minutes.format(n) : hours.format(n / 60)
+  }
+}
+const showSleep = () => {
+  setValue('#sleepTimer', sleep.minutes || 0)
+  const status = $('.sleep-status')
+  if (!status || !i18n) return
+  const time = sleep.endsAt && new Date(sleep.endsAt).toLocaleTimeString(localeOf(settings.lang), { hour: 'numeric', minute: '2-digit' })
+  status.textContent = time ? `${i18n('stops at')} ${time}` : ''
+}
+
 // The fade lengths, written out in the window's language with its own
 // numbers and plurals ("1.5 seconds", "1,5 secondes", "1.5秒").
 const FADE_SECONDS = [0.5, 1, 1.5, 2, 3, 5]
@@ -556,8 +585,10 @@ const changeLang = (lang, manual, arg) => {
   tuneSliderNames(root)
   fadeLengthNames(root, lang)
   scheduleNames(root, lang)
+  sleepNames(root, lang)
   // Translations are plain text, never markup.
   for (const el of $$('[data-i18n]', root)) el.textContent = i18n(el.getAttribute('data-i18n'))
+  if (manual) showSleep()
 
   let changelogHtml = ''
   Object.keys(changelog).forEach(e => {
@@ -585,6 +616,7 @@ const changeLang = (lang, manual, arg) => {
 
     $('.container').classList.add('visible')
     showSettings(settings)
+    showSleep()
     showUpdates()
 
     if (arg.showChangelog) {
@@ -754,6 +786,10 @@ const exec = () => {
   onSettingChange('.settings #townTune', 'tuneEnabled')
   onSettingChange('.settings #closeToBackground', 'closeToBackground')
   onSettingChange('.settings #kkSaturday', 'kkSaturday')
+  on('.settings #sleepTimer', 'change', async (e) => {
+    sleep = await nook.setSleepTimer(Number(e.currentTarget.value)) || sleep
+    showSleep()
+  })
   onSettingChange('.settings #quietHours', 'quietHours')
   onSettingChange('.settings #quietStart', 'quietRange', (el) => ({ ...settings.quietRange, start: Number(el.value) }))
   onSettingChange('.settings #quietEnd', 'quietRange', (el) => ({ ...settings.quietRange, end: Number(el.value) }))
@@ -934,6 +970,9 @@ document.addEventListener('pointerdown', () => {
 const onMessage = (arg) => {
   if (arg[0] === 'bar') {
     if (progress) progress.go(+arg[1])
+  } else if (arg[0] === 'sleepTimer') {
+    sleep = arg[1] || sleep
+    showSleep()
   } else if (arg[0] === 'darkMode') {
     darkMode = !!arg[1]
     showLook(lookSetting)
@@ -978,6 +1017,7 @@ const start = async () => {
   if (data.updates) updateState = data.updates
   settings = data.settings
   darkMode = !!data.darkMode
+  if (data.sleep) sleep = data.sleep
   showLook(settings.look)
   nook.onMessage(onMessage)
   nook.onSettings(onSettings)
