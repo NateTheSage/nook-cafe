@@ -82,10 +82,12 @@ Trust and polish, and the café stays open after dark with Night Owl.
       Software, Discover and Bazaar showed mn6's original Classic
       screenshot; it now shows The Perch first, then Classic, served from
       the site, and has brand colors for its banner.
-- [ ] **Clearer first-launch steps** (the Mac disk image already shows them,
-      from 2.1) for the unsigned Windows and macOS builds, wherever people
-      download them: the README, the download page and the release notes,
-      with what each warning looks like.
+- [x] **Clearer first-launch steps** for the unsigned Windows and macOS
+      builds, with what each warning says and which buttons to choose
+      (SmartScreen, the browser's download warning, macOS 15's Privacy &
+      Security "Open Anyway", and earlier macOS): in the README, a section
+      of the download page linked from the Windows and Mac downloads, the
+      release notes, and (from 2.1) the Mac disk image.
 - [x] **Media keys and the desktop's media controls:** play and pause from
       the keyboard, the Windows media overlay, macOS Now Playing and Linux
       MPRIS widgets, with the game and hour shown, and the icon as cover

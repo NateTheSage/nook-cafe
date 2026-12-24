@@ -98,14 +98,29 @@ built it, so you can check that a download is the real thing with the
 gh attestation verify nook-cafe-2.2.0-win-setup.exe --repo NateTheSage/nook-cafe
 ```
 
-The Windows and macOS builds aren't signed yet, so the first launch needs one
-extra step:
+### Opening it the first time on Windows and macOS
 
-- **Windows:** if SmartScreen says "Windows protected your PC", choose
-  *More info*, then *Run anyway*.
-- **macOS:** open the app once, then go to *System Settings → Privacy &
-  Security* and choose *Open Anyway*. If macOS says the app "is damaged",
-  run `xattr -dr com.apple.quarantine "/Applications/Nook Café.app"`.
+The Windows and macOS builds aren't signed by Microsoft or Apple yet, so each
+asks once before opening Nook Café:
+
+- **Windows:** your browser may say the file "isn't commonly downloaded":
+  choose *Keep* (in Edge, under *…*, then *Show more* and *Keep anyway*).
+  Opening it, a blue window says **"Windows protected your PC"**: Microsoft
+  Defender SmartScreen "prevented an unrecognized app from starting". Choose
+  *More info*; it shows "Unknown publisher" and a *Run anyway* button.
+- **macOS 15 Sequoia and later:** drag Nook Café into Applications and open
+  it. macOS says **"Nook Café" Not Opened**: "Apple could not verify "Nook
+  Café" is free of malware". Choose *Done*, open *System Settings → Privacy &
+  Security*, scroll down to "Nook Café was blocked to protect your Mac", and
+  choose *Open Anyway*, then *Open Anyway* again and your password.
+- **macOS 14 and earlier:** Control-click the app, choose *Open*, then *Open*
+  again.
+- If macOS says the app **"is damaged and can't be opened"**, run
+  `xattr -dr com.apple.quarantine "/Applications/Nook Café.app"` in
+  Terminal, then open it again.
+
+Each asks only the first time. The Mac disk image's window shows these steps
+too.
 
 ### Which Linux package?
 

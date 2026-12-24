@@ -255,6 +255,14 @@ h3 {
 
 .system .main-pick:hover { background: var(--leaf-hover); text-decoration: none; }
 
+/* A note under a system's downloads, quieter than a download. */
+.system .note-link {
+  margin-top: 4px;
+  font-size: 0.85em;
+  font-weight: 700;
+  color: var(--muted);
+}
+
 .links {
   display: flex;
   flex-wrap: wrap;

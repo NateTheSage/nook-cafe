@@ -409,7 +409,7 @@ jobs:
             const log = require("./app/release-log.json")
             const items = log[process.env.TAG.replace(/^v/, "")] || []
             console.log(items.map(i => "- " + i).join("\n"))
-            console.log("\nThe Windows and macOS builds are not signed yet; see the README for how to open them.")
+            console.log("\nThe Windows and macOS builds are not signed yet, so each asks once before opening: see [opening it the first time](https://natethesage.github.io/nook-cafe/#first-launch).")
             console.log("Every file has a build attestation: check a download with \x60gh attestation verify FILE --repo NateTheSage/nook-cafe\x60.")
           ' > notes.md
           # The tag must match the version the packages were built as.

@@ -31,11 +31,13 @@
           <h3>windows</h3>
           <a class="main-pick" href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-win-setup.exe">installer</a>
           <a href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-win-portable.exe">portable</a>
+          <a class="note-link" href="#first-launch">opening it the first time</a>
         </div>
         <div class="system">
           <h3>mac</h3>
           <a class="main-pick" href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-mac-universal.dmg">disk image</a>
           <a href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-mac-universal.zip">zip</a>
+          <a class="note-link" href="#first-launch">opening it the first time</a>
         </div>
         <div class="system">
           <h3>linux</h3>
@@ -62,6 +64,36 @@
       <p class="small">version @VERSION@. arm64 builds, the bsd package,
         checksums and install notes are on the
         <a href="https://github.com/NateTheSage/nook-cafe/releases/tag/v@VERSION@">release page</a>.</p>
+    </section>
+
+    <section id="first-launch" class="repo" aria-labelledby="first-launch-title" tabindex="-1">
+      <h2 id="first-launch-title">opening it the first time</h2>
+      <p class="small">nook café for windows and mac isn't signed by microsoft
+        or apple yet, so each asks once before opening it. you can check a
+        download is the real one with its
+        <a href="https://github.com/NateTheSage/nook-cafe#installing">build attestation</a>.</p>
+      <h3>windows</h3>
+      <p class="small">your browser may say the file "isn't commonly
+        downloaded": choose <b>keep</b> (in edge, under <b>…</b>, then
+        <b>show more</b> and <b>keep anyway</b>).</p>
+      <p class="small">opening it, a blue window says <b>"windows protected your
+        pc"</b> and that microsoft defender smartscreen "prevented an
+        unrecognized app from starting". choose <b>more info</b>: it shows the
+        app's name and "unknown publisher", and a <b>run anyway</b> button.
+        windows asks this once.</p>
+      <h3>mac</h3>
+      <p class="small">drag nook café into applications, then open it. macos
+        15 sequoia and later say <b>"nook café" not opened</b>: "apple could
+        not verify "nook café" is free of malware". choose <b>done</b>, open
+        <b>system settings → privacy &amp; security</b>, scroll down to "nook
+        café was blocked to protect your mac" and choose <b>open anyway</b>,
+        then <b>open anyway</b> again and your password. macos asks this
+        once.</p>
+      <p class="small">on macos 14 and earlier, control-click the app, choose
+        <b>open</b>, then <b>open</b> again.</p>
+      <p class="small">if macos says the app "is damaged and can't be opened",
+        run this in terminal, then open it again:</p>
+      <pre>xattr -dr com.apple.quarantine "/Applications/Nook Café.app"</pre>
     </section>
 
 <!-- flatpak-repo -->
