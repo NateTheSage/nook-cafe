@@ -104,8 +104,9 @@ media controls, and NVDA and VoiceOver.
       pause in the window) silences everything without pausing, so the
       hour keeps its place; music and rain volume submenus in steps of 10.
 - [x] **Fades for pause and mute:** two settings, off by default, fade the
-      whole sound out and in over 1.5 seconds when pausing and playing, or
-      muting and unmuting, from the window, the tray or the media keys.
+      whole sound out and in when pausing and playing, or muting and
+      unmuting, from the window, the tray or the media keys, over a length
+      chosen in settings (0.5 to 5 seconds; 1.5 by default).
 - [x] **Night Owl, and following the system's dark mode.** Night Owl is
       The Perch after closing time: dark coffee backgrounds, tan text, a
       lighter leaf green for controls and links, and its own icon, tray

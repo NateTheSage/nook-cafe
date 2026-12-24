@@ -121,3 +121,9 @@ test('the looks: follow the system, The Perch, Night Owl and Classic', () => {
   }
   assert.strictEqual(preferences.check('look', 'dark', context), undefined)
 })
+
+test('the fade length is one of the lengths offered', () => {
+  assert.strictEqual(preferences.read(store(), context).fadeSeconds, 1.5)
+  for (const n of [0.5, 1, 1.5, 2, 3, 5]) assert.strictEqual(preferences.check('fadeSeconds', n, context), n)
+  for (const n of [0, 4, -1, '2', 60]) assert.strictEqual(preferences.check('fadeSeconds', n, context), undefined)
+})

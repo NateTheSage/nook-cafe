@@ -70,7 +70,7 @@ let fadeMute = false
 let fadeInOnStart = false // playing again: fade in once the first sound starts
 let pauseFading = false // fading out to pause
 let pauseCount = 0 // which pause or play is the latest
-const FADE_SECONDS = 1.5
+let fadeSeconds = 1.5 // the fade length, chosen in settings
 let gameRain
 let peacefulRain
 let kkEnabled
@@ -145,7 +145,7 @@ const setMuted = (value, { fade = false } = {}) => {
   muted = value
   // While pausing or starting again, that fade sets the level when it ends.
   if (!master || pauseFading || fadeInOnStart) return
-  rampOutput(outputLevel(), fade ? FADE_SECONDS : 0)
+  rampOutput(outputLevel(), fade ? fadeSeconds : 0)
 }
 
 const kkPlaylist = () => (kkEnabled && kkEnabled.length ? kkEnabled : kkSongs)
@@ -180,7 +180,7 @@ const soundLoaded = async (a, isSound = true, label) => {
     } else {
       if (fadeInOnStart) {
         fadeInOnStart = false
-        rampOutput(outputLevel(), FADE_SECONDS)
+        rampOutput(outputLevel(), fadeSeconds)
       }
       if (isSound) {
         sound = a
@@ -254,7 +254,7 @@ const pauseClicked = async () => {
     fadeInOnStart = false
     if (fadePause && (sound || rain)) {
       pauseFading = true
-      await rampOutput(0, FADE_SECONDS)
+      await rampOutput(0, fadeSeconds)
       if (count !== pauseCount) return 'superseded' // played again meanwhile
       pauseFading = false
     }
@@ -268,7 +268,7 @@ const pauseClicked = async () => {
     if (pauseFading) {
       // Played again while it was still fading out: fade back in.
       pauseFading = false
-      rampOutput(outputLevel(), FADE_SECONDS)
+      rampOutput(outputLevel(), fadeSeconds)
       return 'done'
     }
     if (fadePause) {
@@ -422,6 +422,7 @@ const applySettings = async (changes) => {
   }
   if (has('fadePause')) fadePause = changes.fadePause
   if (has('fadeMute')) fadeMute = changes.fadeMute
+  if (has('fadeSeconds')) fadeSeconds = changes.fadeSeconds
   if (has('muted')) setMuted(changes.muted, { fade: fadeMute })
   if (has('tune')) tune = changes.tune
   if (has('tuneEnabled')) tuneEnabled = changes.tuneEnabled
@@ -471,6 +472,7 @@ const doMain = async (settings) => {
   paused = settings.paused
   fadePause = settings.fadePause
   fadeMute = settings.fadeMute
+  fadeSeconds = settings.fadeSeconds
   setMuted(settings.muted)
   media.setPlaying(!paused)
   gameRain = settings.gameRain

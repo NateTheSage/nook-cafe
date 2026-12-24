@@ -20,6 +20,7 @@ const LANGUAGES = require('../../app/main/i18n/languages.json').map(l => l.code)
 const LOOKS = ['system', 'cafe', 'night', 'classic']
 const TUNE_NOTES = ['zZz', '-', 'G0', 'A1', 'B1', 'C1', 'D1', 'E1', 'F1', 'G1', 'A2', 'B2', 'C2', 'D2', 'E2', '?']
 const TUNE_LENGTH = 16
+const FADE_SECONDS = [0.5, 1, 1.5, 2, 3, 5]
 const DEFAULT_TUNE = ['G1', 'E2', '-', 'G1', 'F1', 'D2', '-', 'B2', 'C2', 'zZz', '?', 'zZz', 'C1', '-', 'zZz', 'zZz']
 
 // Each check returns the value to store, or undefined to refuse it.
@@ -50,6 +51,7 @@ const PREFERENCES = {
   // Fade the sound out and in over a moment, rather than at once.
   fadePause: { field: 'enabled', fallback: false, check: bool },
   fadeMute: { field: 'enabled', fallback: false, check: bool },
+  fadeSeconds: { field: 'seconds', fallback: 1.5, check: oneOf(FADE_SECONDS) },
   lang: { field: 'lang', fallback: 'en', check: oneOf(LANGUAGES) },
   look: { field: 'look', fallback: 'system', check: oneOf(LOOKS) },
   musicSource: { field: 'source', fallback: sources.DEFAULT_SOURCE, check: oneOf(Object.keys(sources.SOURCES)) }

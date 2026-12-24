@@ -4,7 +4,7 @@
         "Follow the system: The Perch while your desktop is in light mode and Night Owl in dark mode, switching when it does. New installs start on it; if you're updating, your look stays as it was",
         "Media keys and your desktop's media controls play and pause the music, and show the hour and game, on Windows, macOS and Linux (not yet in the snap)",
         "Mute, and the music and rain volumes, in the tray menu, with a mute button beside pause",
-        "New settings to fade the sound out and in when you pause and play, or mute and unmute, instead of at once",
+        "New settings to fade the sound out and in when you pause and play, or mute and unmute, instead of at once, over a length you choose (half a second to five seconds)",
         "Screen readers hear a name for every button, and the town tune's notes in words (\"note 3, high E\")",
         "The K.K. playlist and town tune editor have a back button, and Escape goes back to settings too",
         "Every download has a build attestation, so you can check it was built from Nook Café's own source: gh attestation verify FILE --repo NateTheSage/nook-cafe",

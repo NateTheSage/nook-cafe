@@ -520,6 +520,27 @@ html:not(.keyboard) :focus-visible {
     display: block;
 }
 
+.settings label.fade-length {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 47px;
+}
+
+.settings label.fade-length select {
+    width: auto;
+    height: 2em;
+    font-size: 12px;
+    padding: 0 2.4em 0 0.7em;
+    background-size: 1.1em, auto;
+    background-position: right 0.5em center, 0 0;
+}
+
+.settings label.fade-length select:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
 .settings label span.tiny {
     font-size: 10px;
     display: inline-block;

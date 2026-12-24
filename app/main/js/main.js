@@ -197,6 +197,12 @@ const template = () => `
               <input id="fadeMute" type="checkbox"/>
               <span data-i18n="Fade in and out when muting"></span>
           </label>
+          <label class="fade-length">
+              <span data-i18n="Fade length"></span>
+              <select id="fadeSeconds">
+                ${FADE_SECONDS.map(n => `<option value="${n}"></option>`).join('')}
+              </select>
+          </label>
           <div class="towntune-setting">
             <label>
                 <input id="townTune" type="checkbox"/>
@@ -440,6 +446,15 @@ const flash = (button) => {
   setTimeout(() => { button.textContent = i18n(button.getAttribute('data-i18n')) }, 1000)
 }
 
+// The fade lengths, written out in the window's language with its own
+// numbers and plurals ("1.5 seconds", "1,5 secondes", "1.5秒").
+const FADE_SECONDS = [0.5, 1, 1.5, 2, 3, 5]
+const fadeLengthNames = (root, lang) => {
+  const locale = lang === 'cn' ? 'zh-CN' : lang
+  const format = new Intl.NumberFormat(locale, { style: 'unit', unit: 'second', unitDisplay: 'long' })
+  for (const option of $$('#fadeSeconds option', root)) option.textContent = format.format(Number(option.value))
+}
+
 const changeLang = (lang, manual, arg) => {
   if (!translations[lang]) lang = 'en' // unknown or corrupted setting
   i18n = key => {
@@ -471,6 +486,7 @@ const changeLang = (lang, manual, arg) => {
   // Names for controls that have no visible label of their own.
   for (const el of $$('[data-i18n-label]', root)) el.setAttribute('aria-label', i18n(el.getAttribute('data-i18n-label')))
   tuneSliderNames(root)
+  fadeLengthNames(root, lang)
   // Translations are plain text, never markup.
   for (const el of $$('[data-i18n]', root)) el.textContent = i18n(el.getAttribute('data-i18n'))
 
@@ -522,6 +538,12 @@ const showSettings = (changes) => {
     if (has(id)) setChecked(`#${id}`, changes[id])
   }
   if (has('tuneEnabled')) setChecked('#townTune', changes.tuneEnabled)
+  if (has('fadeSeconds')) setValue('#fadeSeconds', changes.fadeSeconds)
+  if (has('fadePause') || has('fadeMute')) {
+    // The length only matters while one of the fades is on.
+    const select = $('#fadeSeconds')
+    if (select) select.disabled = !settings.fadePause && !settings.fadeMute
+  }
   if (has('closeToBackground')) updateCloseTitle()
   if (has('lang')) setValue('#langSelect', changes.lang)
   if (has('musicSource')) setValue('#sourceSelect', changes.musicSource)
@@ -650,6 +672,7 @@ const exec = () => {
   onSettingChange('.settings #peacefulRain', 'peacefulRain')
   onSettingChange('.settings #fadePause', 'fadePause')
   onSettingChange('.settings #fadeMute', 'fadeMute')
+  onSettingChange('.settings #fadeSeconds', 'fadeSeconds', (el) => Number(el.value))
   onSettingChange('.settings #townTune', 'tuneEnabled')
   onSettingChange('.settings #closeToBackground', 'closeToBackground')
   onSettingChange('.settings #kkSaturday', 'kkSaturday')

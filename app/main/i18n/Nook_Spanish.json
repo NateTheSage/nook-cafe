@@ -22,6 +22,7 @@
     "Use no-thunder rain sound": "Usar sonido de lluvia sin truenos",
     "Fade in and out when pausing": "Fundido al pausar y reanudar",
     "Fade in and out when muting": "Fundido al silenciar y reactivar el sonido",
+    "Fade length": "Duración del fundido",
     "look": "aspecto",
     "lookSystem": "Como el sistema",
     "lookCafe": "The Perch",
