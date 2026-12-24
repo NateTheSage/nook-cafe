@@ -30,6 +30,10 @@ test('under the hardened runtime, Electron gets the entitlements it needs', () =
     'com.apple.security.cs.allow-jit', // V8 compiles code as it runs
     'com.apple.security.cs.disable-library-validation' // ad-hoc signed frameworks
   ]) {
-    assert.match(plist, new RegExp(`<key>${key.replace(/\./g, '\\.')}</key>\\s*<true/>`), `${key} is missing`)
+    // The value is the tag after the key, so look there, as plain text
+    const at = plist.indexOf(`<key>${key}</key>`)
+    assert.ok(at !== -1, `${key} is missing`)
+    const value = plist.slice(at + `<key>${key}</key>`.length).trimStart()
+    assert.ok(value.startsWith('<true/>'), `${key} isn't set to true`)
   }
 })
