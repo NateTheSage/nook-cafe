@@ -25,7 +25,7 @@
     "mirror-audio": "node scripts/mirror-audio.js",
     "check:electron": "node scripts/check-electron.js"
   },
-  "author": "mn6",
+  "author": "NateTheSage",
   "contributors": [
     "OpenSauce04"
   ],
@@ -44,6 +44,7 @@
   "build": {
     "appId": "io.github.NateTheSage.nook-cafe",
     "productName": "Nook Café",
+    "copyright": "Copyright © 2022-2024 mn6, OpenSauce04 and Nook Desktop contributors; © 2026 NateTheSage and Nook Café contributors",
     "files": [
       "index.js",
       "src/**",
