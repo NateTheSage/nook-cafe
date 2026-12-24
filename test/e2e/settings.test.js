@@ -103,7 +103,14 @@ test('the changelog and credits pages render', async (t) => {
 
 test('a setting changed just before quitting is saved, and kept on the next start', async (t) => {
   const run = await h.launch({ server })
-  t.after(async () => { await run.app.close().catch(() => {}); h.removeHome(run.home) })
+  const later = {}
+  // Close both apps before removing their home, or the restarted one may
+  // still be writing to it.
+  t.after(async () => {
+    await run.app.close().catch(() => {})
+    if (later.again) await later.again.app.close().catch(() => {})
+    h.removeHome(run.home)
+  })
   await h.openSettings(run.ui)
   const exited = h.exitCode(run.app)
   await run.ui.click('label:has(#closeToBackground)')
@@ -111,8 +118,7 @@ test('a setting changed just before quitting is saved, and kept on the next star
   assert.strictEqual(await exited, 0)
   assert.deepStrictEqual(h.readSetting(run.data, 'closeToBackground'), { enabled: false })
 
-  const again = await h.launch({ server, home: run.home })
-  t.after(() => again.app.close().catch(() => {}))
+  const again = later.again = await h.launch({ server, home: run.home })
   await h.openSettings(again.ui)
   assert.strictEqual(await again.ui.isChecked('#closeToBackground'), false)
 })

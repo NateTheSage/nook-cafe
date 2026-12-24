@@ -111,7 +111,14 @@ test('updating from 2.1 keeps The Perch for someone who never chose a look', asy
 
 test('choosing classic changes the page and the window icon, and is kept after a restart', async (t) => {
   const run = await h.launch({ server })
-  t.after(async () => { await run.app.close().catch(() => {}); h.removeHome(run.home) })
+  const later = {}
+  // Close both apps before removing their home, or the restarted one may
+  // still be writing to it.
+  t.after(async () => {
+    await run.app.close().catch(() => {})
+    if (later.again) await later.again.app.close().catch(() => {})
+    h.removeHome(run.home)
+  })
   await h.openSettings(run.ui)
   await watchWindowIcon(run.app)
   await run.ui.selectOption('#lookSelect', 'classic')
@@ -126,8 +133,7 @@ test('choosing classic changes the page and the window icon, and is kept after a
   }
   await run.app.close()
 
-  const again = await h.launch({ server, home: run.home })
-  t.after(() => again.app.close().catch(() => {}))
+  const again = later.again = await h.launch({ server, home: run.home })
   assert.strictEqual((await pageLook(again.ui)).look, 'classic')
   await h.openSettings(again.ui)
   assert.strictEqual(await again.ui.inputValue('#lookSelect'), 'classic')

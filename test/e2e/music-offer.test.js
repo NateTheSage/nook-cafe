@@ -40,7 +40,14 @@ test('a new install offers to download all the music, above the changelog', asyn
 
 test('"not now" keeps to the usual downloads and is not asked again', async (t) => {
   const run = await h.launch({ server })
-  t.after(async () => { await run.app.close().catch(() => {}); h.removeHome(run.home) })
+  const later = {}
+  // Close both apps before removing their home, or the restarted one may
+  // still be writing to it.
+  t.after(async () => {
+    await run.app.close().catch(() => {})
+    if (later.again) await later.again.app.close().catch(() => {})
+    h.removeHome(run.home)
+  })
   await run.ui.click('#offerNotNow')
   await h.waitFor(async () => !(await offerShown(run.ui)), { message: 'offer hidden' })
   assert.deepStrictEqual(h.readSetting(run.data, 'musicOffer'), { answer: 'later' })
@@ -57,8 +64,7 @@ test('"not now" keeps to the usual downloads and is not asked again', async (t) 
   assert.strictEqual(await run.ui.isEnabled('#downloadKK'), true)
   await run.app.close()
 
-  const again = await h.launch({ server, home: run.home })
-  t.after(() => again.app.close().catch(() => {}))
+  const again = later.again = await h.launch({ server, home: run.home })
   assert.strictEqual(await offerShown(again.ui), false)
 })
 
