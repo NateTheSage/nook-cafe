@@ -212,6 +212,20 @@ week.
     - **Tests:** CI installs from the finished repositories in Debian and
       Fedora containers, with signatures required, before publishing, as
       it does for pacman.
+- [ ] **The download page's Linux card, for more ways to install** (2.3):
+      with Flatpak, pacman, and APT and DNF repositories, the Linux card's
+      row of links, and the separate Flatpak and pacman sections below it,
+      get crowded.
+    - The Linux card goes back to a small card like Windows' and Mac's,
+      with one button per way to install: Flatpak, Debian/Ubuntu,
+      Fedora/openSUSE, Arch, snap and AppImage.
+    - Choosing one expands the card in place to show how: the repository's
+      commands to copy for the ones that have one, or the download for
+      x86_64 and arm64 for the rest. One open at a time.
+    - Works without JavaScript (each button links to its section, as now)
+      and by keyboard, with the open one announced to screen readers.
+    - Keeps the site's `flatpak-repo` markers, so the page still makes
+      sense before a repository is set up.
 
 ## 2.4: Global Village
 
