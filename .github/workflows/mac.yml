@@ -113,25 +113,25 @@ jobs:
               fi
               tail -n 15 "$RUNNER_TEMP/$label.log"
             }
-            res="$app/Contents/Resources"
-            echo "== 1. Plain Electron running our app's code"
-            npx --no-install asar extract "$res/app.asar" "$RUNNER_TEMP/ourapp"
-            run_for plain-electron-our-code \
-              node_modules/electron/dist/Electron.app/Contents/MacOS/Electron "$RUNNER_TEMP/ourapp" --enable-logging
-            echo "== 2. Our packaged app running a hello app"
-            hello="$RUNNER_TEMP/hello"; mkdir -p "$hello"
-            echo '{"name":"hello","main":"main.js"}' > "$hello/package.json"
-            echo 'require("electron").app.whenReady().then(() => console.log("hello is ready"))' > "$hello/main.js"
-            copy="$RUNNER_TEMP/try/$(basename "$app")"; mkdir -p "$RUNNER_TEMP/try"; ditto "$app" "$copy"
-            npx --no-install asar pack "$hello" "$copy/Contents/Resources/app.asar"
-            npx --no-install @electron/fuses write --app "$copy" EnableEmbeddedAsarIntegrityValidation=off >/dev/null
-            codesign --force --deep --sign - "$copy" 2>/dev/null
-            run_for our-package-hello-app "$copy/Contents/MacOS/$(basename "$exe")" --enable-logging
-            echo "== 3. A single-architecture build"
             arch="$(uname -m)"; [ "$arch" = x86_64 ] && arch=x64
-            npx electron-builder --mac dir --"$arch" --publish never -c.directories.output="$RUNNER_TEMP/single" >/dev/null 2>&1 || echo "single build failed"
-            single="$(ls -d "$RUNNER_TEMP"/single/mac*/*.app | head -n 1)"
-            run_for single-arch "$(find "$single/Contents/MacOS" -maxdepth 1 -type f -perm -u+x | head -n 1)" --enable-logging
+            build_named() { # label, productName: build for this Mac only, launch
+              npx electron-builder --mac dir --"$arch" --publish never \
+                -c.productName="$2" -c.directories.output="$RUNNER_TEMP/$1" >/dev/null 2>&1 || echo "$1: build failed"
+              b="$(ls -d "$RUNNER_TEMP/$1"/mac*/*.app | head -n 1)"
+              run_for "$1" "$(find "$b/Contents/MacOS" -maxdepth 1 -type f -perm -u+x | head -n 1)" --enable-logging
+            }
+            echo "== A. Named without the accent"
+            build_named name-no-accent "Nook Cafe"
+            echo "== B. Named without the accent or the space"
+            build_named name-plain "NookCafe"
+            echo "== C. Our build, display name's é in the file names' form"
+            copy="$RUNNER_TEMP/nfd/$(basename "$app")"; mkdir -p "$RUNNER_TEMP/nfd"; ditto "$app" "$copy"
+            nfd="$(python3 -c 'import unicodedata; print(unicodedata.normalize("NFD", "Nook Café"))')"
+            for key in CFBundleName CFBundleDisplayName; do
+              /usr/libexec/PlistBuddy -c "Set :$key $nfd" "$copy/Contents/Info.plist" 2>/dev/null || true
+            done
+            codesign --force --deep --sign - "$copy" 2>/dev/null
+            run_for display-name-nfd "$copy/Contents/MacOS/$(basename "$exe")" --enable-logging
             exit 1
           fi
           kill "$pid"
