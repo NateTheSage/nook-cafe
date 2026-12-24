@@ -28,6 +28,8 @@
    system". Text pairs are at least 4.5:1, edges and focus rings 3:1. */
 :root,
 html[data-look="cafe"] {
+    --day-on-bg: #3d7535;
+    --day-on-text: #ffffff;
     --font: Nunito, OpenSans, sans-serif;
     --title-shift: 16px; /* room for the "café" in the wordmark */
     --bg: #fff8e8;
@@ -58,6 +60,8 @@ html[data-look="cafe"] {
     --log-heading: #9a5f2c;
 }
 html[data-look="night"] {
+    --day-on-bg: #86c06f;
+    --day-on-text: #2b1e15;
     --font: Nunito, OpenSans, sans-serif;
     --title-shift: 16px;
     --bg: #2b1e15;
@@ -89,6 +93,8 @@ html[data-look="night"] {
     color-scheme: dark;
 }
 html[data-look="classic"] {
+    --day-on-bg: rgb(111, 86, 148);
+    --day-on-text: #ffffff;
     --font: OpenSans, sans-serif;
     --title-shift: 0px;
     --bg: rgb(22, 7, 43);
@@ -1240,4 +1246,85 @@ button#quitApp {
 
 .keyboard button#clearSettings:focus-visible, .keyboard button#quitApp:focus-visible {
     outline: 1px dashed currentColor;
+}
+
+/* K.K.'s concert days and hours, and the quiet hours: a row of day buttons
+   and a "from … until …" row, under their checkbox like the fade length. */
+.settings .schedule {
+    margin-left: 47px;
+    margin-bottom: 5px;
+}
+
+.settings .schedule label {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.settings .schedule .hours {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+}
+
+.settings .schedule select {
+    width: auto;
+    height: 2em;
+    font-size: 12px;
+    padding: 0 2.4em 0 0.7em;
+    background-size: 1.1em, auto;
+    background-position: right 0.5em center, 0 0;
+}
+
+.settings .schedule .days {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 6px;
+}
+
+/* Each day is a checkbox drawn as a small round button with its initial. */
+.settings .schedule .day {
+    position: relative;
+}
+
+.settings .schedule .day input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.settings .schedule .day span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid var(--button-edge);
+    background: var(--button-bg);
+    color: var(--button-text);
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.settings .schedule .day input:checked + span {
+    background: var(--day-on-bg);
+    border-color: var(--day-on-bg);
+    color: var(--day-on-text);
+}
+
+.keyboard .settings .schedule .day input:focus-visible + span {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.settings .schedule select:disabled,
+.settings .schedule .day input:disabled + span {
+    opacity: 0.5;
+    cursor: default;
 }

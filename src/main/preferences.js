@@ -28,6 +28,19 @@ const bool = (v) => typeof v === 'boolean' ? v : undefined
 const oneOf = (list) => (v) => list.includes(v) ? v : undefined
 const volume = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100 ? Math.round(v) : undefined
 const tune = (v) => Array.isArray(v) && v.length === TUNE_LENGTH && v.every(n => TUNE_NOTES.includes(n)) ? [...v] : undefined
+const hourOf = (v) => Number.isInteger(v) && v >= 0 && v <= 23
+// Hours from one to another by the clock; see app/hidden/schedule.js.
+const hours = (v) => v && typeof v === 'object' && hourOf(v.start) && hourOf(v.end)
+  ? { start: v.start, end: v.end }
+  : undefined
+// K.K.'s concerts: the days they start on (0 Sunday to 6 Saturday, at least
+// one) and their hours.
+const concert = (v) => {
+  const range = hours(v)
+  if (!range || !Array.isArray(v.days) || !v.days.length) return undefined
+  if (!v.days.every(d => Number.isInteger(d) && d >= 0 && d <= 6)) return undefined
+  return { days: [...new Set(v.days)].sort(), ...range }
+}
 // Only songs Nook Café knows, each once. An empty list plays them all.
 const songs = (v, { kkSongs }) => Array.isArray(v) && v.every(s => typeof s === 'string')
   ? kkSongs.filter(s => v.includes(s))
@@ -43,7 +56,13 @@ const PREFERENCES = {
   tuneEnabled: { field: 'tuneEnabled', fallback: true, check: bool },
   tune: { field: 'tune', fallback: DEFAULT_TUNE, check: tune },
   kkEnabled: { field: 'songs', fallback: ({ kkSongs }) => kkSongs, check: songs },
+  // K.K.'s concerts: on or off (still stored under its first name), and when
+  // they are, by default Saturday from 8pm to midnight.
   kkSaturday: { field: 'enabled', fallback: false, check: bool },
+  concert: { field: 'concert', fallback: { days: [6], start: 20, end: 0 }, check: concert },
+  // No town tune between these hours.
+  quietHours: { field: 'enabled', fallback: false, check: bool },
+  quietRange: { field: 'hours', fallback: { start: 22, end: 8 }, check: hours },
   openOnStartup: { field: 'enabled', fallback: false, check: bool },
   closeToBackground: { field: 'enabled', fallback: true, check: bool },
   paused: { field: 'paused', fallback: false, check: bool },
@@ -61,7 +80,7 @@ const NAMES = Object.keys(PREFERENCES)
 
 const fallbackOf = (pref, context) => {
   const value = typeof pref.fallback === 'function' ? pref.fallback(context) : pref.fallback
-  return Array.isArray(value) ? [...value] : value
+  return structuredClone(value) // a copy, so a default is never changed in place
 }
 
 // The value to store for a change, or undefined if it isn't one we accept.

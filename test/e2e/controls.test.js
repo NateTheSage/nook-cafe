@@ -1,6 +1,6 @@
 'use strict'
 
-/* global OscillatorNode, kkEnabled, tune, tuneEnabled, grandFather, kkSaturday */ // the player page's own variables, read in evaluate()
+/* global OscillatorNode, kkEnabled, tune, tuneEnabled, grandFather, kkSaturday, game, savedGame, concert, quietHours, quietRange */ // the player page's own variables, read in evaluate()
 
 // The window's controls that the other tests don't reach: the K.K. playlist
 // editor, the town tune editor, the language list and the remaining
@@ -101,6 +101,62 @@ test('the remaining checkboxes are saved and reach the player', async () => {
     await h.waitFor(async () => (await run.player.evaluate(variable)) === !was, { message: `${id} in the player` })
     await savedAs(key, { [field]: !was })
   }
+})
+
+// The settings page, from wherever the window is.
+const openSettings = async () => {
+  if (await run.ui.isVisible('.settings')) return
+  await h.goHome(run.ui)
+  await run.ui.click('#settings')
+  await run.ui.waitForSelector('.settings:not(.hidden)')
+}
+
+test('K.K. concerts play on the days and hours chosen', async () => {
+  await openSettings()
+  // Concerts on, with today and this hour, so one is on now.
+  if (!(await run.ui.isChecked('#kkSaturday'))) {
+    await run.ui.click('label:has(#kkSaturday)')
+    await h.waitFor(() => run.player.evaluate(() => kkSaturday === true), { message: 'concerts on' })
+  }
+  const now = await run.ui.evaluate(() => ({ day: new Date().getDay(), hour: new Date().getHours() }))
+  const today = `.concert-day[value="${now.day}"]`
+  assert.ok(await run.ui.getAttribute(today, 'aria-label'), 'each day has its name')
+  if (!(await run.ui.isChecked(today))) await run.ui.click(`label.day:has(${today})`)
+  await run.ui.selectOption('#concertStart', String(now.hour))
+  await run.ui.selectOption('#concertEnd', String((now.hour + 1) % 24))
+  await h.waitFor(() => run.player.evaluate(() => game === 'kk-slider-desktop'), { message: 'K.K. plays during the concert' })
+  const days = await run.player.evaluate(() => concert.days)
+  assert.ok(days.includes(now.day))
+  await savedAs('concert', { concert: { days, start: now.hour, end: (now.hour + 1) % 24 } })
+
+  // The last day can't be unticked: a concert needs at least one.
+  const ticked = await run.ui.$$eval('.concert-day:checked', days => days.map(d => d.value))
+  for (const value of ticked) await run.ui.click(`label.day:has(.concert-day[value="${value}"])`)
+  assert.strictEqual(await run.ui.locator('.concert-day:checked').count(), 1, 'one day stays ticked')
+
+  // Turning concerts off brings the chosen game back.
+  await run.ui.click('label:has(#kkSaturday)')
+  await h.waitFor(() => run.player.evaluate(() => game === savedGame), { message: 'the chosen game again' })
+  assert.strictEqual(await run.ui.isDisabled('#concertStart'), true, 'the hours are off with the concerts')
+  assert.deepStrictEqual(run.pageErrors, [])
+})
+
+test('quiet hours are saved and reach the player', async () => {
+  await openSettings()
+  // Quiet hours are for the town tune, so they're off while it is.
+  if (!(await run.ui.isChecked('#townTune'))) {
+    assert.strictEqual(await run.ui.isDisabled('#quietHours'), true, 'off without the town tune')
+    await run.ui.click('label:has(#townTune)')
+  }
+  await run.ui.waitForSelector('#quietHours:not([disabled])')
+  assert.strictEqual(await run.ui.isDisabled('#quietStart'), true, 'off until quiet hours are on')
+  await run.ui.click('label:has(#quietHours)')
+  await h.waitFor(() => run.player.evaluate(() => quietHours === true), { message: 'quiet hours on' })
+  await run.ui.selectOption('#quietStart', '23')
+  await run.ui.selectOption('#quietEnd', '6')
+  await h.waitFor(async () => JSON.stringify(await run.player.evaluate(() => quietRange)) === '{"start":23,"end":6}', { message: 'quiet hours in the player' })
+  await savedAs('quietHours', { enabled: true })
+  await savedAs('quietRange', { hours: { start: 23, end: 6 } })
 })
 
 test('choosing a language translates the window and is saved', async () => {

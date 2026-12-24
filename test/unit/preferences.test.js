@@ -127,3 +127,37 @@ test('the fade length is one of the lengths offered', () => {
   for (const n of [0.5, 1, 1.5, 2, 3, 5]) assert.strictEqual(preferences.check('fadeSeconds', n, context), n)
   for (const n of [0, 4, -1, '2', 60]) assert.strictEqual(preferences.check('fadeSeconds', n, context), undefined)
 })
+
+test('K.K. concerts: Saturday 8pm to midnight by default, on the days and hours chosen', () => {
+  const values = preferences.read(store(), context)
+  assert.strictEqual(values.kkSaturday, false)
+  assert.deepStrictEqual(values.concert, { days: [6], start: 20, end: 0 })
+  const check = (v) => preferences.check('concert', v, context)
+  // Days are kept once each, in order.
+  assert.deepStrictEqual(check({ days: [5, 0, 5], start: 21, end: 1 }), { days: [0, 5], start: 21, end: 1 })
+  for (const bad of [
+    { days: [], start: 20, end: 0 }, // at least one day
+    { days: [7], start: 20, end: 0 },
+    { days: ['6'], start: 20, end: 0 },
+    { days: [6], start: 24, end: 0 },
+    { days: [6], start: 20.5, end: 0 },
+    { days: [6], start: 20 },
+    null, 'saturday'
+  ]) assert.strictEqual(check(bad), undefined, JSON.stringify(bad))
+})
+
+test('quiet hours: off, from 10pm to 8am by default', () => {
+  const values = preferences.read(store(), context)
+  assert.strictEqual(values.quietHours, false)
+  assert.deepStrictEqual(values.quietRange, { start: 22, end: 8 })
+  assert.deepStrictEqual(preferences.check('quietRange', { start: 23, end: 6, extra: 1 }, context), { start: 23, end: 6 })
+  for (const bad of [{ start: -1, end: 6 }, { start: 23 }, [22, 8]]) {
+    assert.strictEqual(preferences.check('quietRange', bad, context), undefined)
+  }
+})
+
+test('the default concert is a copy, so changing one read doesn\'t change the next', () => {
+  const first = preferences.read(store(), context)
+  first.concert.days.push(0)
+  assert.deepStrictEqual(preferences.read(store(), context).concert.days, [6])
+})

@@ -14,6 +14,7 @@ const media = window.NookMedia.createMediaControls({
   onCommand: (command) => command === 'next' || command === 'previous' ? skipSong(command) : nook.send('media', command)
 })
 const NookLoudness = window.NookLoudness // app/hidden/loudness.js
+const NookSchedule = window.NookSchedule // app/hidden/schedule.js
 
 // Each note's slice of chime.ogg, in seconds.
 const CHIME_SPRITES = {
@@ -37,7 +38,7 @@ const CHIME_MIN_LEVEL = 0.05
 const AudioContext = window.AudioContext
 
 let kkSongs = []
-// The game chosen in the window; K.K. Saturday nights play over it for a while.
+// The game chosen in the window; K.K.'s concerts play over it for a while.
 let savedGame
 let audioContext
 let chime
@@ -76,7 +77,11 @@ let fadeSeconds = 1.5 // the fade length, chosen in settings
 let gameRain
 let peacefulRain
 let kkEnabled
-let kkSaturday
+let kkSaturday // K.K.'s concerts on (the setting's first name)
+let concert // when: { days, start, end }
+let concertOn = false // whether this hour is in a concert, as last checked
+let quietHours
+let quietRange
 
 const tunes = [
   'G0',
@@ -392,17 +397,11 @@ const timeCheck = async () => {
       resolve('paused || grandFather || newHour === hour')
     } else {
       await stopAudio('sound')
-      // Play town tune here
-      if (hour && hour !== newHour) await playChime(tuneEnabled)
+      // The town tune, unless it's quiet hours.
+      const quiet = quietHours && NookSchedule.inRange(quietRange, new Date().getHours())
+      if (hour && hour !== newHour) await playChime(tuneEnabled && !quiet)
       hour = newHour
-
-      if (kkSaturday && ~['8pm', '9pm', '10pm', '11pm'].indexOf(newHour) && (new Date().getDay() === 6)) {
-        game = 'kk-slider-desktop'
-        nook.send('toWindow', ['updateGame', game])
-      } else if (kkSaturday && (newHour === '12am') && (new Date().getDay() === 0)) {
-        game = savedGame
-        nook.send('toWindow', ['updateGame', game])
-      }
+      checkConcert()
 
       await playSound(currentTrack())
       resolve('played')
@@ -504,6 +503,9 @@ const applySettings = async (changes) => {
   if (has('kkEnabled')) kkEnabled = changes.kkEnabled
   if (has('grandFather')) grandFather = changes.grandFather
   if (has('kkSaturday')) kkSaturday = changes.kkSaturday
+  if (has('concert')) concert = changes.concert
+  if (has('quietHours')) quietHours = changes.quietHours
+  if (has('quietRange')) quietRange = changes.quietRange
   if (has('game')) game = savedGame = changes.game
 
   if (has('paused') && changes.paused !== paused) {
@@ -516,10 +518,29 @@ const applySettings = async (changes) => {
     await stopAudio('rain')
     if (!paused) await playRain()
   }
-  if (['grandFather', 'game', 'musicSource', 'kkSaturday'].some(has) ||
+  if (has('kkSaturday') || has('concert')) {
+    // Turned on or changed during a concert's hours: start it now. Turned
+    // off, or changed so it's over: back to the chosen game.
+    const was = game
+    checkConcert()
+    if (game !== was && !paused) await restartSound()
+  }
+  if (['grandFather', 'game', 'musicSource'].some(has) ||
       (has('kkEnabled') && game === 'kk-slider-desktop')) {
     await restartSound()
   }
+}
+
+// K.K. takes over when a concert starts, and the chosen game comes back when
+// it ends. In between, choosing another game plays it until the next concert.
+const checkConcert = () => {
+  const on = kkSaturday && NookSchedule.inConcert(concert, new Date())
+  if (on === concertOn) return
+  concertOn = on
+  const next = on ? 'kk-slider-desktop' : savedGame
+  if (game === next) return
+  game = next
+  nook.send('toWindow', ['updateGame', game])
 }
 
 const getHour = () => {
@@ -554,6 +575,9 @@ const doMain = async (settings) => {
   peacefulRain = settings.peacefulRain
   kkEnabled = settings.kkEnabled
   kkSaturday = settings.kkSaturday
+  concert = settings.concert
+  quietHours = settings.quietHours
+  quietRange = settings.quietRange
 
   // If the bundled chime can't be decoded, play the hour without it.
   try {

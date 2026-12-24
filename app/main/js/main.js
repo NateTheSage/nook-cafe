@@ -209,10 +209,23 @@ const template = () => `
                 <span data-i18n="Enable town tune"></span>
             </label>
           </div>
+          <label>
+              <input id="quietHours" type="checkbox"/>
+              <span id="quietHoursLabel" data-i18n="Quiet hours, with no town tune"></span>
+          </label>
+          <div class="schedule" role="group" aria-labelledby="quietHoursLabel">
+            ${hourRangeHtml('quiet', 'quietHoursLabel')}
+          </div>
           <label class="kk-label">
             <input id="kkSaturday" type="checkbox"/>
-            <span data-i18n="Play K.K. music on Saturday nights"></span>
+            <span id="concertLabel" data-i18n="K.K. concerts"></span>
           </label>
+          <div class="schedule concert-schedule" role="group" aria-labelledby="concertLabel">
+            <div class="days">
+              ${[0, 1, 2, 3, 4, 5, 6].map(d => `<label class="day"><input type="checkbox" class="concert-day" value="${d}"/><span aria-hidden="true"></span></label>`).join('')}
+            </div>
+            ${hourRangeHtml('concert', 'concertLabel')}
+          </div>
           <label>
               <input id="openOnStartup" type="checkbox"/>
               <span data-i18n="Open on startup"></span>
@@ -411,7 +424,18 @@ const setCooldown = () => {
     for (const el of settingsControls()) {
       if (!(downloading && el.classList.contains('download'))) el.disabled = false
     }
+    showDependent()
   }, 300)
+}
+
+// Controls that only matter while another setting is on stay off until it
+// is: the fade length, the concerts' days and hours, and the quiet hours.
+const showDependent = () => {
+  const off = (selector, disabled) => { for (const el of $$(selector)) el.disabled = disabled }
+  off('#fadeSeconds', !settings.fadePause && !settings.fadeMute)
+  off('.concert-schedule input, .concert-schedule select', !settings.kkSaturday)
+  off('#quietHours', !settings.tuneEnabled)
+  off('#quietStart, #quietEnd', !settings.tuneEnabled || !settings.quietHours)
 }
 
 // Show the download buttons as busy until 'downloadDoneAll'.
@@ -445,6 +469,49 @@ const noteText = (input) => {
 const flash = (button) => {
   button.textContent = i18n(button.getAttribute('data-i18n-alt'))
   setTimeout(() => { button.textContent = i18n(button.getAttribute('data-i18n')) }, 1000)
+}
+
+// "from [hour] until [hour]", for the concerts and quiet hours. A screen
+// reader hears each list with its setting's name: "K.K. concerts from".
+const hourRangeHtml = (id, labelId) => {
+  const options = Array.from({ length: 24 }, (_, h) => `<option value="${h}"></option>`).join('')
+  return `<div class="hours">
+              <label><span id="${id}From" data-i18n="from"></span> <select id="${id}Start" aria-labelledby="${labelId} ${id}From">${options}</select></label>
+              <label><span id="${id}Until" data-i18n="until"></span> <select id="${id}End" aria-labelledby="${labelId} ${id}Until">${options}</select></label>
+            </div>`
+}
+
+// Hours and days of the week in the window's language, and the week starting
+// on the day it does there (Sunday in the US, Monday in much of Europe).
+const localeOf = (lang) => lang === 'cn' ? 'zh-CN' : lang
+const scheduleNames = (root, lang) => {
+  const locale = localeOf(lang)
+  const hourFormat = new Intl.DateTimeFormat(locale, { hour: 'numeric' })
+  for (const option of $$('.schedule .hours option', root)) {
+    option.textContent = hourFormat.format(new Date(2026, 0, 4, Number(option.value)))
+  }
+  const long = new Intl.DateTimeFormat(locale, { weekday: 'long' })
+  const narrow = new Intl.DateTimeFormat(locale, { weekday: 'narrow' })
+  // 2026-01-04 was a Sunday, so day d is the 4th + d.
+  for (const day of $$('.concert-day', root)) {
+    const date = new Date(2026, 0, 4 + Number(day.value))
+    day.setAttribute('aria-label', long.format(date))
+    day.nextElementSibling.textContent = narrow.format(date)
+    day.parentElement.title = long.format(date)
+  }
+  let firstDay = 1
+  try {
+    const info = new Intl.Locale(locale).maximize()
+    const week = info.getWeekInfo ? info.getWeekInfo() : info.weekInfo
+    if (week) firstDay = week.firstDay % 7 // 1 Monday … 7 Sunday, as 0 Sunday … 6
+  } catch (e) {}
+  const days = $('.concert-schedule .days', root)
+  if (days) {
+    for (let i = 0; i < 7; i++) {
+      const day = $(`.concert-day[value="${(firstDay + i) % 7}"]`, root)
+      days.appendChild(day.parentElement)
+    }
+  }
 }
 
 // The fade lengths, written out in the window's language with its own
@@ -488,6 +555,7 @@ const changeLang = (lang, manual, arg) => {
   for (const el of $$('[data-i18n-label]', root)) el.setAttribute('aria-label', i18n(el.getAttribute('data-i18n-label')))
   tuneSliderNames(root)
   fadeLengthNames(root, lang)
+  scheduleNames(root, lang)
   // Translations are plain text, never markup.
   for (const el of $$('[data-i18n]', root)) el.textContent = i18n(el.getAttribute('data-i18n'))
 
@@ -540,11 +608,17 @@ const showSettings = (changes) => {
   }
   if (has('tuneEnabled')) setChecked('#townTune', changes.tuneEnabled)
   if (has('fadeSeconds')) setValue('#fadeSeconds', changes.fadeSeconds)
-  if (has('fadePause') || has('fadeMute')) {
-    // The length only matters while one of the fades is on.
-    const select = $('#fadeSeconds')
-    if (select) select.disabled = !settings.fadePause && !settings.fadeMute
+  if (has('quietHours')) setChecked('#quietHours', changes.quietHours)
+  if (has('quietRange')) {
+    setValue('#quietStart', changes.quietRange.start)
+    setValue('#quietEnd', changes.quietRange.end)
   }
+  if (has('concert')) {
+    for (const day of $$('.concert-day')) day.checked = changes.concert.days.includes(Number(day.value))
+    setValue('#concertStart', changes.concert.start)
+    setValue('#concertEnd', changes.concert.end)
+  }
+  if (['fadePause', 'fadeMute', 'kkSaturday', 'tuneEnabled', 'quietHours'].some(has)) showDependent()
   if (has('closeToBackground')) updateCloseTitle()
   if (has('lang')) setValue('#langSelect', changes.lang)
   if (has('musicSource')) setValue('#sourceSelect', changes.musicSource)
@@ -606,6 +680,9 @@ const showUpdates = () => {
 const showPage = (name, backButton) => {
   for (const page of $$('.page')) page.classList.add('hidden')
   $(`.${name}.page`).classList.remove('hidden')
+  // The pages share one scrolling area: each opens at its top.
+  const scroller = $('.main')
+  if (scroller) scroller.scrollTop = 0
   $(backButton === '#home' ? '#settings' : '#home').classList.add('hidden')
   const back = $(backButton)
   back.classList.remove('hidden')
@@ -677,6 +754,22 @@ const exec = () => {
   onSettingChange('.settings #townTune', 'tuneEnabled')
   onSettingChange('.settings #closeToBackground', 'closeToBackground')
   onSettingChange('.settings #kkSaturday', 'kkSaturday')
+  onSettingChange('.settings #quietHours', 'quietHours')
+  onSettingChange('.settings #quietStart', 'quietRange', (el) => ({ ...settings.quietRange, start: Number(el.value) }))
+  onSettingChange('.settings #quietEnd', 'quietRange', (el) => ({ ...settings.quietRange, end: Number(el.value) }))
+  onSettingChange('.settings #concertStart', 'concert', (el) => ({ ...settings.concert, start: Number(el.value) }))
+  onSettingChange('.settings #concertEnd', 'concert', (el) => ({ ...settings.concert, end: Number(el.value) }))
+  // Concerts need at least one day: unticking the last one is undone.
+  for (const day of $$('.settings .concert-day')) {
+    day.addEventListener('change', () => {
+      const days = $$('.settings .concert-day').filter(d => d.checked).map(d => Number(d.value))
+      if (!days.length) {
+        day.checked = true
+        return
+      }
+      setSetting('concert', { ...settings.concert, days })
+    })
+  }
   onSettingChange('.settings #openOnStartup', 'openOnStartup')
   onSettingChange('.settings #sourceSelect', 'musicSource', (el) => el.value)
 
