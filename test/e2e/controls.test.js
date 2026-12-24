@@ -194,3 +194,25 @@ test('mute and pause can fade the sound out and in, when chosen in settings', as
   assert.strictEqual(await run.player.evaluate('paused === false && sound !== null'), true, 'still playing')
   assert.ok(before, 'was playing')
 })
+
+test('the K.K. playlist and tune editor go back to settings by button or Escape, to the button that opened them', async () => {
+  const focused = () => run.ui.evaluate(() => document.activeElement.id)
+  for (const [opener, page] of [['#kkCustomize', '.kk-customize'], ['#towntune_customize', '.tune-settings']]) {
+    await h.openSettings(run.ui)
+    await run.ui.click(opener)
+    await run.ui.waitForSelector(`${page}:not(.hidden)`)
+    assert.strictEqual(await run.ui.textContent(`${page} .back-btn [data-i18n="back"]`), 'back')
+    await run.ui.click(`${page} .back-btn`)
+    await run.ui.waitForSelector('.settings.page:not(.hidden)')
+    assert.strictEqual(await focused(), opener.slice(1), 'focus on the button that opened it')
+
+    await run.ui.click(opener)
+    await run.ui.waitForSelector(`${page}:not(.hidden)`)
+    await run.ui.keyboard.press('Escape')
+    await run.ui.waitForSelector('.settings.page:not(.hidden)')
+    assert.strictEqual(await focused(), opener.slice(1), 'Escape too')
+  }
+  // Escape does nothing elsewhere.
+  await run.ui.keyboard.press('Escape')
+  assert.strictEqual(await run.ui.isVisible('.settings.page'), true)
+})

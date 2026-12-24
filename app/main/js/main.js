@@ -258,6 +258,7 @@ const template = () => `
           </div>
       </div>
       <div class="kk-customize page hidden">
+          <button class="back-btn" data-opener="#kkCustomize"><span aria-hidden="true">\uf053</span> <span data-i18n="back"></span></button>
           <p data-i18n="k.k. playlist" role="heading" aria-level="1"></p>
           <div class="kk-btn btnContainer">
             <button id="save_kk" data-i18n="save" data-i18n-alt="saved!"></button>
@@ -271,6 +272,7 @@ const template = () => `
           </div>
       </div>
       <div class="tune-settings page hidden">
+          <button class="back-btn" data-opener="#towntune_customize"><span aria-hidden="true">\uf053</span> <span data-i18n="back"></span></button>
           <p data-i18n="tune settings" role="heading" aria-level="1"></p>
           <div class="creator">
             <div class="inputs">
@@ -626,6 +628,18 @@ const exec = () => {
   on('#home', 'click', () => showPage('home', '#settings'))
   on('#towntune_customize', 'click', () => showPage('tune-settings', '#settings'))
   on('#kkCustomize', 'click', () => showPage('kk-customize', '#settings'))
+  // Back to settings from the K.K. playlist or the tune editor, by the back
+  // button or Escape, to the button that opened the page.
+  const backToSettings = (page) => {
+    showPage('settings', '#home')
+    $($('.back-btn', page).dataset.opener).focus()
+  }
+  on('.back-btn', 'click', (e) => backToSettings(e.currentTarget.closest('.page')))
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || e.defaultPrevented) return
+    const page = $('.kk-customize.page:not(.hidden), .tune-settings.page:not(.hidden)')
+    if (page) { e.preventDefault(); backToSettings(page) }
+  })
 
   on('#music', 'change', (e) => setSetting('soundVol', +e.currentTarget.value))
   on('#rain', 'change', (e) => setSetting('rainVol', +e.currentTarget.value))
