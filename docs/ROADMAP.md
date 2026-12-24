@@ -159,6 +159,18 @@ week.
       on, and falls back to *by date* without a network. Open-Meteo's
       data is CC BY 4.0, so it's credited in the About box and
       `app/credits.json`.
+- [ ] **Holiday mode:** follows the in-game holidays by the system date,
+      as each game has them, and plays that game's holiday music on the day
+      (or evening) where it has some, then goes back to the usual hour.
+    - Fixed dates come from a table; moving ones (a holiday on the fourth
+      Thursday, or tied to the spring full moon) are worked out from the
+      calendar. Nothing comes from the network.
+    - Uses the computer's date and time zone, with a choice of northern
+      or southern hemisphere for the holidays that depend on it, shared
+      with *Seasons and weather*.
+    - Off by default. While on, the header shows the holiday's name, and
+      the tray and media controls show it as the game's title does now.
+    - Where a game has no music for a holiday, the hour plays as usual.
 - [ ] **Town tune sharing:** copy a tune as a short code and paste one in.
 - [ ] **Sleep timer and quiet hours:** stop after a while, and no chime at
       night.
