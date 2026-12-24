@@ -22,7 +22,10 @@
 
 /* ---- Looks -------------------------------------------------------------------
    Café (the default): cream, latte and espresso, with a leaf-green accent.
-   Classic: the purple Nook Desktop look. main.js sets data-look on <html>. */
+   Night Owl: The Perch after closing time, dark coffee with tan text.
+   Classic: the purple Nook Desktop look. main.js sets data-look on <html>,
+   choosing The Perch or Night Owl by the system's mode for "follow the
+   system". Text pairs are at least 4.5:1, edges and focus rings 3:1. */
 :root,
 html[data-look="cafe"] {
     --font: Nunito, OpenSans, sans-serif;
@@ -53,6 +56,37 @@ html[data-look="cafe"] {
     --scroll-thumb: #d9c19c;
     --scroll-thumb-hover: #bf9f73;
     --log-heading: #9a5f2c;
+}
+html[data-look="night"] {
+    --font: Nunito, OpenSans, sans-serif;
+    --title-shift: 16px;
+    --bg: #2b1e15;
+    --header-bg: #1f150e;
+    --header-text: #efdcbf;
+    --text: #efdcbf;
+    --text-muted: #c9ae8c;
+    --text-faint: rgb(239 220 191 / 75%);
+    --accent: #86c06f;
+    --control-accent: #86c06f;
+    --button-bg: #4d3727;
+    --button-edge: #9b7a58;
+    --panel-bg: #372719;
+    --button-text: #efdcbf;
+    --danger: #f08a7e;
+    --quit-text: rgb(239 220 191 / 85%);
+    --tip: #a6d98f;
+    --select-bg: linear-gradient(to left, rgb(239 220 191 / 12%) 3em, rgb(239 220 191 / 6%) 3em);
+    --caret: url(../font/caret.svg);
+    --tune-bg: url(../img/tune_bg_night.png);
+    --option-bg: #372719;
+    --focus: #f2c14e;
+    --error-bg: #4f221c;
+    --error-text: #fbe4dc;
+    --error-border: #f08a7e;
+    --scroll-thumb: #6e5038;
+    --scroll-thumb-hover: #8f6c4d;
+    --log-heading: #e8b07a;
+    color-scheme: dark;
 }
 html[data-look="classic"] {
     --font: OpenSans, sans-serif;

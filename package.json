@@ -50,6 +50,7 @@
       "app/**",
       "icons/*.png",
       "icons/classic/*.png",
+      "icons/night/*.png",
       "package.json"
     ],
     "extraResources": [
@@ -58,7 +59,8 @@
         "to": "icons",
         "filter": [
           "*.png",
-          "classic/*.png"
+          "classic/*.png",
+          "night/*.png"
         ]
       },
       {

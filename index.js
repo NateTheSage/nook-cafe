@@ -4,6 +4,7 @@ const {
   app,
   BrowserWindow,
   ipcMain,
+  nativeTheme,
   net,
   powerMonitor,
   protocol,
@@ -58,13 +59,17 @@ const iconDir = app.isPackaged
 
 // ---- Looks --------------------------------------------------------------------
 
-// "cafe" is Nook Café's own look, shown as The Perch; "classic" is the purple
-// Nook Desktop look. The page styles itself from the setting; the main
-// process swaps the window and tray icons to match.
-const currentLook = () => prefs.look
-const lookIconDir = (look) => look === 'classic' ? path.join(iconDir, 'classic') : iconDir
+// "cafe" is Nook Café's own look, shown as The Perch; "night" is Night Owl,
+// its dark version; "classic" is the purple Nook Desktop look. "system"
+// shows The Perch or Night Owl as the desktop is in light or dark mode
+// (nativeTheme). The page styles itself from the setting and the mode, which
+// it's told here; the main process swaps the window and tray icons.
+const currentLook = () => prefs.look !== 'system'
+  ? prefs.look
+  : nativeTheme.shouldUseDarkColors ? 'night' : 'cafe'
+const lookIconDir = (look) => look === 'cafe' ? iconDir : path.join(iconDir, look)
 
-const applyLook = (look) => {
+const applyLook = (look = currentLook()) => {
   if (win && !win.isDestroyed() && process.platform !== 'darwin') {
     win.setIcon(path.join(lookIconDir(look), 'nook.png'))
   }
@@ -78,6 +83,13 @@ const languages = readJson('app/main/i18n/languages.json')
 // The user's settings (src/main/preferences.js), kept here and handed to
 // both pages, which send changes back through settings:set.
 let prefs = preferences.read(settings, { kkSongs })
+// Before 2.2 there was no "follow the system" look, and The Perch was the
+// default: someone updating who never chose a look keeps it. New installs
+// follow the system.
+if (settings.get('latestVersion').version && settings.get('look').look === undefined) {
+  prefs.look = 'cafe'
+  settings.set('look', { look: 'cafe' }).catch(err => log('saving the look failed:', err))
+}
 // Show the changelog on the first start of a new version.
 let showChangelog = false
 
@@ -133,7 +145,7 @@ const applyPreferences = async (changes) => {
   if (!Object.keys(changes).length) return
   Object.assign(prefs, changes)
   toPages(changes)
-  if ('look' in changes) applyLook(changes.look)
+  if ('look' in changes) applyLook()
   if (['paused', 'muted', 'soundVol', 'rainVol'].some(n => n in changes) && tray) tray.update(traySettings())
   // These change what should be kept offline.
   if (('game' in changes || 'musicSource' in changes) && library) library.scheduleAutoSync(2000)
@@ -345,7 +357,8 @@ const registerUiIpc = () => {
       showChangelog,
       musicOfferAnswered: !!settings.get('musicOffer').answer,
       updates: updates.state(),
-      trayAvailable: await tray.refresh()
+      trayAvailable: await tray.refresh(),
+      darkMode: nativeTheme.shouldUseDarkColors
     }
   })
 
@@ -423,7 +436,7 @@ const registerUiIpc = () => {
       await library.clearFiles()
       prefs = preferences.read(settings, { kkSongs })
       showChangelog = false
-      applyLook(prefs.look)
+      applyLook()
       tray.update(traySettings())
       showUpdateState(updates.state()) // checks are back on by default
       // Restart both pages from the default settings.
@@ -526,6 +539,12 @@ if (!app.requestSingleInstanceLock()) {
     })
     await tray.refresh()
     tray.update(traySettings())
+    // Following the system: when the desktop changes mode, tell the page
+    // and swap the icons.
+    nativeTheme.on('updated', () => {
+      toWindow(['darkMode', nativeTheme.shouldUseDarkColors])
+      if (prefs.look === 'system') applyLook()
+    })
 
     // First start of this version: show what's new.
     if (settings.get('latestVersion').version !== app.getVersion()) {

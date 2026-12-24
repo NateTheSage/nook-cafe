@@ -15,7 +15,9 @@ const sources = require('./sources')
 const GAMES = [...sources.GAMES, 'kk-slider-desktop', 'random']
 // app/main/i18n/languages.json lists the languages; English is the fallback.
 const LANGUAGES = require('../../app/main/i18n/languages.json').map(l => l.code)
-const LOOKS = ['cafe', 'classic'] // "cafe" is the look shown as The Perch
+// "system" follows the desktop: The Perch ("cafe") in light mode, Night Owl
+// ("night") in dark mode. "classic" is the purple Nook Desktop look.
+const LOOKS = ['system', 'cafe', 'night', 'classic']
 const TUNE_NOTES = ['zZz', '-', 'G0', 'A1', 'B1', 'C1', 'D1', 'E1', 'F1', 'G1', 'A2', 'B2', 'C2', 'D2', 'E2', '?']
 const TUNE_LENGTH = 16
 const DEFAULT_TUNE = ['G1', 'E2', '-', 'G1', 'F1', 'D2', '-', 'B2', 'C2', 'zZz', '?', 'zZz', 'C1', '-', 'zZz', 'zZz']
@@ -46,7 +48,7 @@ const PREFERENCES = {
   paused: { field: 'paused', fallback: false, check: bool },
   muted: { field: 'muted', fallback: false, check: bool },
   lang: { field: 'lang', fallback: 'en', check: oneOf(LANGUAGES) },
-  look: { field: 'look', fallback: 'cafe', check: oneOf(LOOKS) },
+  look: { field: 'look', fallback: 'system', check: oneOf(LOOKS) },
   musicSource: { field: 'source', fallback: sources.DEFAULT_SOURCE, check: oneOf(Object.keys(sources.SOURCES)) }
 }
 

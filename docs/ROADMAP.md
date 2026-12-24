@@ -101,21 +101,20 @@ Trust and polish, and the café stays open after dark with Night Owl.
 - [x] **Volume and mute in the tray menu.** Mute (also a button beside
       pause in the window) silences everything without pausing, so the
       hour keeps its place; music and rain volume submenus in steps of 10.
-- [ ] **Night Owl, and following the system's dark mode.** Night Owl is
-      The Perch after closing time: a dark look in the same warm palette
-      (dark coffee backgrounds, tan text, the leaf green for buttons and
-      links).
-    - **Follow the system** is what makes it practical: a choice in the
-      look picker that shows The Perch while the desktop is in light
-      mode and Night Owl while it's in dark mode, switching as the
-      desktop does (Electron's `nativeTheme` on every platform). New
-      installs start on it; The Perch, Night Owl and Classic stay
-      available as fixed choices.
-    - Every color pair checked for contrast, and night versions of the
-      pieces drawn for light backgrounds: the tray icon and the tune
-      editor's background.
+- [x] **Night Owl, and following the system's dark mode.** Night Owl is
+      The Perch after closing time: dark coffee backgrounds, tan text, a
+      lighter leaf green for controls and links, and its own icon, tray
+      icon (with a tan ring for dark panels) and tune editor background.
+    - **Follow the system**, the first choice in the look picker, shows
+      The Perch while the desktop is in light mode and Night Owl in dark
+      mode, switching as the desktop does (Electron's `nativeTheme`). New
+      installs start on it; someone updating who never chose a look keeps
+      The Perch. The Perch, Night Owl and Classic stay as fixed choices.
+    - Every text pair is at least 4.5:1, edges and focus rings 3:1,
+      checked on every page by the end-to-end tests.
     - The download page follows the visitor's system the same way
-      (`prefers-color-scheme`).
+      (`prefers-color-scheme`), and the README and software centers show
+      a Night Owl screenshot.
 - [x] **Accessibility pass:** names for the header's icon buttons, the
       game list and the tune editor's sliders ("note 3", with the note in
       words: "low G", "rest"), the wordmark reachable by keyboard, errors

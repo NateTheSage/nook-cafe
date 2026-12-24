@@ -218,7 +218,9 @@ const template = () => `
           <label class="lang-label">
             <p data-i18n="look"></p>
               <select id="lookSelect">
+                <option value="system" data-i18n="lookSystem"></option>
                 <option value="cafe" data-i18n="lookCafe"></option>
+                <option value="night" data-i18n="lookNight"></option>
                 <option value="classic" data-i18n="lookClassic"></option>
               </select>
           </label>
@@ -763,13 +765,19 @@ const progressBar = (target) => {
   }
 }
 
-// The page's look: "cafe" (shown as The Perch) or "classic"; main.css styles
-// from data-look. The setting keeps the value "cafe".
-let look = 'cafe'
+// The page's look: "cafe" (shown as The Perch), "night" (Night Owl) or
+// "classic"; main.css styles from data-look. The setting may also be
+// "system": The Perch while the desktop is in light mode, Night Owl in dark
+// mode, switching when it does. The main process says which mode it's in
+// (Electron's nativeTheme), at the start and with a darkMode message.
+const LOOKS = ['system', 'cafe', 'night', 'classic']
+let darkMode = false
+let lookSetting = 'system'
 const showLook = (value) => {
-  look = value === 'classic' ? 'classic' : 'cafe'
+  lookSetting = LOOKS.includes(value) ? value : 'system'
+  const look = lookSetting !== 'system' ? lookSetting : darkMode ? 'night' : 'cafe'
   document.documentElement.dataset.look = look
-  setValue('#lookSelect', look)
+  setValue('#lookSelect', lookSetting)
 }
 
 // Show focus rings while the user navigates by keyboard, and hide them again
@@ -785,6 +793,9 @@ document.addEventListener('pointerdown', () => {
 const onMessage = (arg) => {
   if (arg[0] === 'bar') {
     if (progress) progress.go(+arg[1])
+  } else if (arg[0] === 'darkMode') {
+    darkMode = !!arg[1]
+    showLook(lookSetting)
   } else if (arg[0] === 'updates') {
     updateState = arg[1] || updateState
     showUpdates() // or once the page is built
@@ -825,6 +836,7 @@ const start = async () => {
   musicOfferAnswered = !!data.musicOfferAnswered
   if (data.updates) updateState = data.updates
   settings = data.settings
+  darkMode = !!data.darkMode
   showLook(settings.look)
   nook.onMessage(onMessage)
   nook.onSettings(onSettings)

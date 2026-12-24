@@ -23,7 +23,7 @@ test('with nothing stored, every setting reads as its default', () => {
   assert.strictEqual(values.closeToBackground, true)
   assert.strictEqual(values.paused, false)
   assert.strictEqual(values.muted, false)
-  assert.strictEqual(values.look, 'cafe')
+  assert.strictEqual(values.look, 'system')
   assert.strictEqual(values.musicSource, 'nook')
   assert.deepStrictEqual(values.kkEnabled, kkSongs)
   assert.deepStrictEqual(values.tune, preferences.DEFAULT_TUNE)
@@ -57,7 +57,7 @@ test('a stored value that isn\'t valid reads as the default', () => {
   }), context)
   assert.strictEqual(values.soundVol, 50)
   assert.strictEqual(values.game, 'new-leaf')
-  assert.strictEqual(values.look, 'cafe')
+  assert.strictEqual(values.look, 'system')
   assert.deepStrictEqual(values.tune, preferences.DEFAULT_TUNE)
   assert.strictEqual(values.paused, false)
   assert.strictEqual(values.muted, false)
@@ -113,4 +113,11 @@ test('defaults are copies, so changing one read doesn\'t change the next', () =>
   const second = preferences.read(store(), context)
   assert.deepStrictEqual(second.tune, preferences.DEFAULT_TUNE)
   assert.deepStrictEqual(second.kkEnabled, kkSongs)
+})
+
+test('the looks: follow the system, The Perch, Night Owl and Classic', () => {
+  for (const look of ['system', 'cafe', 'night', 'classic']) {
+    assert.strictEqual(preferences.check('look', look, context), look)
+  }
+  assert.strictEqual(preferences.check('look', 'dark', context), undefined)
 })

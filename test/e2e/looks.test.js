@@ -1,8 +1,12 @@
 'use strict'
 
-// Looks: the café look (shown as The Perch) by default, and the classic Nook Desktop look as an
-// option in settings that changes the page, the window icon and the tray
-// icon, is kept across restarts and goes back to café on reset.
+// Looks: "follow the system" by default (the café look, shown as The Perch,
+// while the desktop is in light mode, and Night Owl in dark mode), and The
+// Perch, Night Owl and the classic Nook Desktop look as fixed choices in
+// settings. A look changes the page, the window icon and the tray icon, is
+// kept across restarts and goes back to following the system on reset.
+// Someone updating from 2.1 or earlier who never chose a look keeps The
+// Perch.
 
 const test = require('node:test')
 const assert = require('node:assert')
@@ -25,6 +29,9 @@ const withApp = async (t, opts = {}) => {
   return run
 }
 
+// The desktop's light or dark mode, as Electron sees it.
+const setSystemMode = (app, mode) => app.evaluate(({ nativeTheme }, m) => { nativeTheme.themeSource = m }, mode)
+
 const pageLook = (ui) => ui.evaluate(() => ({
   look: document.documentElement.dataset.look,
   select: document.querySelector('#lookSelect').value,
@@ -41,18 +48,65 @@ const watchWindowIcon = (app) => app.evaluate(({ BrowserWindow }) => {
 })
 const windowIcons = (app) => app.evaluate(() => global.__icons)
 
-test('a fresh start uses the café look', async (t) => {
+test('a fresh start follows the system: The Perch in light mode, Night Owl in dark mode', async (t) => {
   const run = await withApp(t)
+  await setSystemMode(run.app, 'light')
   await h.openSettings(run.ui)
+  await h.waitFor(async () => (await pageLook(run.ui)).look === 'cafe', { message: 'The Perch in light mode' })
   const look = await pageLook(run.ui)
-  assert.strictEqual(look.look, 'cafe')
-  assert.strictEqual(look.select, 'cafe')
+  assert.strictEqual(look.select, 'system')
   assert.notStrictEqual(look.sub, 'none', 'the wordmark says café')
   assert.strictEqual(look.bg, 'rgb(255, 248, 232)')
   assert.strictEqual(await run.ui.title(), 'Nook Café')
   const options = await run.ui.$$eval('#lookSelect option', os => os.map(o => o.textContent))
-  assert.deepStrictEqual(options, ['The Perch', 'Classic Nook Desktop'])
+  assert.deepStrictEqual(options, ['Follow the system', 'The Perch', 'Night Owl', 'Classic Nook Desktop'])
+
+  await watchWindowIcon(run.app)
+  await setSystemMode(run.app, 'dark')
+  await h.waitFor(async () => (await pageLook(run.ui)).look === 'night', { message: 'Night Owl in dark mode' })
+  const night = await pageLook(run.ui)
+  assert.strictEqual(night.select, 'system', 'still following the system')
+  assert.notStrictEqual(night.sub, 'none', 'the wordmark says café')
+  assert.strictEqual(night.bg, 'rgb(43, 30, 21)')
+  if (process.platform !== 'darwin') {
+    await h.waitFor(async () => (await windowIcons(run.app)).length, { message: 'window icon' })
+    assert.deepStrictEqual(await windowIcons(run.app), [path.join(ICONS, 'night', 'nook.png')])
+  }
+  await setSystemMode(run.app, 'light')
+  await h.waitFor(async () => (await pageLook(run.ui)).look === 'cafe', { message: 'back to The Perch' })
+  assert.strictEqual(h.readSetting(run.data, 'look'), null, 'nothing saved')
   assert.deepStrictEqual(run.pageErrors, [])
+})
+
+test('a fixed look stays put when the system changes mode', async (t) => {
+  const run = await withApp(t)
+  await setSystemMode(run.app, 'dark')
+  await h.openSettings(run.ui)
+  await run.ui.selectOption('#lookSelect', 'cafe')
+  await h.settingSaved(run.data, 'look', { look: 'cafe' })
+  assert.strictEqual((await pageLook(run.ui)).look, 'cafe', 'The Perch, though the system is dark')
+  await setSystemMode(run.app, 'light')
+  await run.ui.selectOption('#lookSelect', 'night')
+  await h.settingSaved(run.data, 'look', { look: 'night' })
+  await h.waitFor(async () => (await pageLook(run.ui)).look === 'night', { message: 'Night Owl' })
+  await setSystemMode(run.app, 'dark')
+  await setSystemMode(run.app, 'light')
+  await h.sleep(300)
+  assert.strictEqual((await pageLook(run.ui)).look, 'night', 'Night Owl, though the system is light')
+})
+
+test('updating from 2.1 keeps The Perch for someone who never chose a look', async (t) => {
+  const home = h.makeHome()
+  const { data } = h.paths(home)
+  fs.mkdirSync(data, { recursive: true })
+  fs.writeFileSync(path.join(data, 'latestVersion.json'), JSON.stringify({ version: '2.1.0' }))
+  const run = await withApp(t, { home })
+  await setSystemMode(run.app, 'dark')
+  await h.settingSaved(run.data, 'look', { look: 'cafe' })
+  await h.sleep(300)
+  assert.strictEqual((await pageLook(run.ui)).look, 'cafe')
+  await h.openSettings(run.ui)
+  assert.strictEqual(await run.ui.inputValue('#lookSelect'), 'cafe')
 })
 
 test('choosing classic changes the page and the window icon, and is kept after a restart', async (t) => {
@@ -85,10 +139,11 @@ test('an unknown look is ignored, from the page or in the settings file', async 
   fs.mkdirSync(data, { recursive: true })
   fs.writeFileSync(path.join(data, 'look.json'), JSON.stringify({ look: 'neon' }))
   const run = await withApp(t, { home })
-  assert.strictEqual((await pageLook(run.ui)).look, 'cafe')
+  await setSystemMode(run.app, 'light')
+  await h.waitFor(async () => (await pageLook(run.ui)).look === 'cafe', { message: 'following the system' })
 
   const answer = await run.ui.evaluate(() => window.nook.setLook('../../evil'))
-  assert.strictEqual(answer, 'cafe')
+  assert.strictEqual(answer, 'system')
   assert.deepStrictEqual(h.readSetting(run.data, 'look'), { look: 'neon' }, 'not written')
 })
 
@@ -97,19 +152,27 @@ test('the tray icon follows the look', async (t) => {
   const tray = await startFakeTray()
   t.after(() => tray.stop())
   const run = await withApp(t)
+  await setSystemMode(run.app, 'light')
   const hash = () => { const [item] = tray.items(); return item && item.iconHash }
+  await h.openSettings(run.ui)
+  await run.ui.selectOption('#lookSelect', 'cafe')
   const cafe = await h.waitFor(hash, { message: 'tray icon' })
 
-  await h.openSettings(run.ui)
   await run.ui.selectOption('#lookSelect', 'classic')
   const classic = await h.waitFor(() => { const now = hash(); return now && now !== cafe && now }, { message: 'tray icon changed' })
 
-  await run.ui.selectOption('#lookSelect', 'cafe')
+  await run.ui.selectOption('#lookSelect', 'night')
+  const night = await h.waitFor(() => { const now = hash(); return now && now !== classic && now }, { message: 'night tray icon' })
+
+  // Following the system, it changes with the desktop.
+  await run.ui.selectOption('#lookSelect', 'system')
   await h.waitFor(() => hash() === cafe, { message: 'tray icon back to café' })
-  assert.notStrictEqual(classic, cafe)
+  await setSystemMode(run.app, 'dark')
+  await h.waitFor(() => hash() === night, { message: 'night tray icon in dark mode' })
+  assert.strictEqual(new Set([cafe, classic, night]).size, 3)
 })
 
-test('reset goes back to the café look', async (t) => {
+test('reset goes back to following the system', async (t) => {
   const run = await withApp(t)
   await h.openSettings(run.ui)
   await run.ui.selectOption('#lookSelect', 'classic')
@@ -120,14 +183,17 @@ test('reset goes back to the café look', async (t) => {
   const ui = await h.waitFor(() => run.app.windows().find(p => /app\/main\/index\.html$/.test(p.url())))
   await ui.waitForSelector('.container.visible')
   await h.waitFor(async () => (await pageLook(ui).catch(() => ({}))).look === 'cafe', { message: 'café after reset' })
+  await h.openSettings(ui)
+  assert.strictEqual(await ui.inputValue('#lookSelect'), 'system')
   assert.strictEqual(h.readSetting(run.data, 'look'), null)
 })
 
-// The two icon sets really are different pictures.
-test('the café and classic icons differ', () => {
+// The three icon sets really are different pictures.
+test('the café, night and classic icons differ', () => {
   const sum = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex')
   for (const name of ['nook.png', 'nookTray.png', 'nookTray@2x.png']) {
-    assert.notStrictEqual(sum(path.join(ICONS, name)), sum(path.join(ICONS, 'classic', name)), name)
+    const sums = [ICONS, path.join(ICONS, 'night'), path.join(ICONS, 'classic')].map(dir => sum(path.join(dir, name)))
+    assert.strictEqual(new Set(sums).size, 3, name)
   }
 })
 
@@ -159,7 +225,7 @@ const contrastAudit = () => {
     if (r < need) low.push(`${text.slice(0, 30)}: ${r.toFixed(2)}`)
   }
   const root = window.getComputedStyle(document.documentElement)
-  if (document.documentElement.dataset.look === 'cafe') {
+  if (document.documentElement.dataset.look !== 'classic') {
     const page = parse(window.getComputedStyle(document.querySelector('.main')).backgroundColor)
     for (const name of ['--control-accent', '--button-edge']) {
       const probe = document.createElement('i')
@@ -173,7 +239,7 @@ const contrastAudit = () => {
   return low
 }
 
-for (const look of ['cafe', 'classic']) {
+for (const look of ['cafe', 'night', 'classic']) {
   test(`text and controls have enough contrast in the ${look} look`, async (t) => {
     const home = h.makeHome()
     const { data } = h.paths(home)
@@ -193,9 +259,9 @@ for (const look of ['cafe', 'classic']) {
 
 // The header buttons sit snugly after the wordmark's "|", the same in both
 // looks (the café wordmark is wider, so its buttons move along with it).
-test('the header buttons sit snugly after the wordmark, the same in both looks', async (t) => {
+test('the header buttons sit snugly after the wordmark, the same in every look', async (t) => {
   const gaps = {}
-  for (const look of ['cafe', 'classic']) {
+  for (const look of ['cafe', 'night', 'classic']) {
     const home = h.makeHome()
     const { data } = h.paths(home)
     fs.mkdirSync(data, { recursive: true })
@@ -213,7 +279,8 @@ test('the header buttons sit snugly after the wordmark, the same in both looks',
     await run.app.close()
   }
   // Measured from the gear button's edge; its glyph starts a few pixels in.
-  const where = `café ${gaps.cafe.toFixed(1)}px, classic ${gaps.classic.toFixed(1)}px`
+  const where = `café ${gaps.cafe.toFixed(1)}px, night ${gaps.night.toFixed(1)}px, classic ${gaps.classic.toFixed(1)}px`
   assert(gaps.cafe >= 1 && gaps.cafe <= 7, where)
   assert(Math.abs(gaps.cafe - gaps.classic) <= 2, where)
+  assert(Math.abs(gaps.cafe - gaps.night) <= 0.5, where)
 })

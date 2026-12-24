@@ -1,5 +1,6 @@
 /* Nook Café's download page, served with the Flatpak repository: nook.camp's layout (one card over a
-   slowly sliding pattern) in Nook Café's own look, The Perch. */
+   slowly sliding pattern) in Nook Café's own look, The Perch, or in Night Owl, its dark version, when
+   the visitor's system is in dark mode. */
 
 @font-face {
   font-family: Nunito;
@@ -26,6 +27,28 @@
   --leaf: #3d7535;
   --leaf-hover: #335f2c;
   --focus: #2f7fc0;
+  --shadow: rgb(107 76 50 / 18%);
+  --shadow-near: rgb(107 76 50 / 10%);
+  color-scheme: light dark;
+}
+
+/* Night Owl: the app's dark look. Text pairs at least 4.5:1, as in the app. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1f150e;
+    --card: #2b1e15;
+    --panel: #372719;
+    --edge: #4d3727;
+    --text: #efdcbf;
+    --muted: #c9ae8c;
+    --leaf: #86c06f;
+    --leaf-hover: #9bd083;
+    --focus: #f2c14e;
+    --shadow: rgb(0 0 0 / 45%);
+    --shadow-near: rgb(0 0 0 / 30%);
+  }
+  /* The pattern is drawn in coffee brown; turn it tan for a dark page. */
+  .sliding-bg { filter: invert(1) hue-rotate(180deg); }
 }
 
 /* The body grows with the page rather than stopping at one screen's
@@ -80,7 +103,7 @@ html, body {
   border-radius: 22px;
   background: var(--card);
   border: 1px solid var(--edge);
-  box-shadow: 0 18px 50px rgb(107 76 50 / 18%), 0 2px 6px rgb(107 76 50 / 10%);
+  box-shadow: 0 18px 50px var(--shadow), 0 2px 6px var(--shadow-near);
 }
 
 .icon {

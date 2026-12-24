@@ -40,7 +40,8 @@ done
 cp "$here/../icons/nook.png" "$out/icon.png"
 # The Flatpak's metainfo shows these in software centers.
 mkdir -p "$out/screenshots"
-cp "$here/../docs/screenshots/promo.png" "$here/../docs/screenshots/promo-classic.png" "$out/screenshots/"
+cp "$here/../docs/screenshots/promo.png" "$here/../docs/screenshots/promo-night.png" \
+  "$here/../docs/screenshots/promo-classic.png" "$out/screenshots/"
 
 # Keep one version's parts, drop the other's and the marker comments.
 if [ "$flatpak" = --flatpak ]; then drop=no-flatpak-repo; else drop=flatpak-repo; fi

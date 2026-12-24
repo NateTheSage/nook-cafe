@@ -2,7 +2,7 @@
 # app's looks, and build the app icon (rounded "badge") and the tray icon
 # (face with a thin dark ring, so it reads on light and dark panels).
 #
-#   python3 icons/source/recolor.py icons/source/nook-original.png <outdir> [cafe|classic]
+#   python3 icons/source/recolor.py icons/source/nook-original.png <outdir> [cafe|night|classic]
 #
 # Writes face.png, badge-1024.png and tray-512.png; see README.md for the
 # sizes and formats made from them.
@@ -21,6 +21,11 @@ PALETTES = {
     'cafe': dict(dark=(74, 46, 28), light=(226, 190, 140), white=(255, 250, 238),
                  top=(255, 247, 228), bottom=(240, 220, 184), rim=(176, 132, 84),
                  ring=(74, 46, 28)),
+    # Night Owl: the same face on a dark coffee badge, and a tan ring so the
+    # tray icon reads on dark panels.
+    'night': dict(dark=(74, 46, 28), light=(226, 190, 140), white=(255, 250, 238),
+                  top=(70, 50, 35), bottom=(31, 21, 14), rim=(155, 122, 88),
+                  ring=(239, 220, 191)),
     # Classic: the purple Nook Desktop look.
     'classic': dict(dark=(52, 22, 96), light=(196, 172, 245), white=(250, 246, 255),
                     top=(58, 30, 102), bottom=(22, 7, 43), rim=(124, 98, 170),

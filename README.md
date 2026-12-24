@@ -11,10 +11,11 @@ mn6, built on the Flatpak fork by OpenSauce04. Settings and downloaded music
 from earlier Nook versions carry over. See [Credits](#credits).
 
 <p align="center">
-  <img alt="Nook Café's home, settings, K.K. playlist and town tune windows in the new look, The Perch" src="docs/screenshots/promo.png" width="400" />
-  <img alt="The same windows in the original look, Classic Nook Desktop" src="docs/screenshots/promo-classic.png" width="400" />
+  <img alt="Nook Café's home, settings, K.K. playlist and town tune windows in the new look, The Perch" src="docs/screenshots/promo.png" width="270" />
+  <img alt="The same windows in the dark look, Night Owl" src="docs/screenshots/promo-night.png" width="270" />
+  <img alt="The same windows in the original look, Classic Nook Desktop" src="docs/screenshots/promo-classic.png" width="270" />
 </p>
-<p align="center"><em>The new look, The Perch (left), and the original, Classic Nook Desktop (right).</em></p>
+<p align="center"><em>The new look, The Perch, its dark version, Night Owl, and the original, Classic Nook Desktop.</em></p>
 
 ## What's new in Nook Café
 
@@ -22,8 +23,12 @@ from earlier Nook versions carry over. See [Credits](#credits).
 - A new default look, **The Perch**: warm cream and coffee colors, the
   Nunito font and a matching icon that is easier to spot on the taskbar and in
   the tray.
+- **Night Owl** (2.2): The Perch after closing time, in dark coffee and tan.
+  New installs **follow the system**, showing The Perch while the desktop is
+  in light mode and Night Owl in dark mode; either can also be chosen to
+  stay put.
 - The original purple look is still there as **Classic Nook Desktop**, under
-  *look* in settings. The window and tray icons change with it.
+  *look* in settings. The window and tray icons change with the look.
 - Text and controls meet WCAG AA contrast, and focus rings appear when you
   move around with the keyboard (not on every click).
 

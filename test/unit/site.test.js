@@ -44,7 +44,7 @@ function checkPage ({ out, html }) {
 test('the screenshots software centers show are The Perch first, and on the site', { skip }, () => {
   const metainfo = fs.readFileSync(path.join(root, 'packaging', 'flatpak', 'io.github.NateTheSage.nook-cafe.metainfo.xml'), 'utf8')
   const images = [...metainfo.matchAll(/<image>([^<]+)<\/image>/g)].map(m => m[1])
-  assert.deepStrictEqual(images.map(u => path.basename(u)), ['promo.png', 'promo-classic.png'], 'The Perch first')
+  assert.deepStrictEqual(images.map(u => path.basename(u)), ['promo.png', 'promo-night.png', 'promo-classic.png'], 'The Perch first')
   const { out } = build()
   for (const url of images) {
     assert.ok(url.startsWith('https://natethesage.github.io/nook-cafe/screenshots/'), `${url} is on the site`)
