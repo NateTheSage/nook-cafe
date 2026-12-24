@@ -158,9 +158,9 @@ jobs:
   # The Mac app, on Apple silicon. GitHub sometimes has no Apple-silicon
   # runner free, and then cancels the job after about 15 minutes in the
   # queue, so up to 10 attempts run one after another: each only if the
-  # one before it got no runner (cancelled). Once one builds, the rest are
-  # skipped; a real build failure isn't retried here. Queued jobs use no
-  # runner time.
+  # one before it didn't succeed (a cancelled attempt can reach the next
+  # one as a failure through the reusable workflow, so both count). Once one
+  # builds, the rest are skipped. Queued jobs use no runner time.
   mac:
     needs: test
     if: github.event_name != 'push' || startsWith(github.ref, 'refs/tags/')
@@ -170,63 +170,63 @@ jobs:
 
   mac-2:
     needs: mac
-    if: ${{ !cancelled() && needs.mac.result == 'cancelled' }}
+    if: ${{ !cancelled() && (needs.mac.result == 'cancelled' || needs.mac.result == 'failure') }}
     uses: ./.github/workflows/mac.yml
     with:
       runner: macos-latest
 
   mac-3:
     needs: mac-2
-    if: ${{ !cancelled() && needs.mac-2.result == 'cancelled' }}
+    if: ${{ !cancelled() && (needs.mac-2.result == 'cancelled' || needs.mac-2.result == 'failure') }}
     uses: ./.github/workflows/mac.yml
     with:
       runner: macos-latest
 
   mac-4:
     needs: mac-3
-    if: ${{ !cancelled() && needs.mac-3.result == 'cancelled' }}
+    if: ${{ !cancelled() && (needs.mac-3.result == 'cancelled' || needs.mac-3.result == 'failure') }}
     uses: ./.github/workflows/mac.yml
     with:
       runner: macos-latest
 
   mac-5:
     needs: mac-4
-    if: ${{ !cancelled() && needs.mac-4.result == 'cancelled' }}
+    if: ${{ !cancelled() && (needs.mac-4.result == 'cancelled' || needs.mac-4.result == 'failure') }}
     uses: ./.github/workflows/mac.yml
     with:
       runner: macos-latest
 
   mac-6:
     needs: mac-5
-    if: ${{ !cancelled() && needs.mac-5.result == 'cancelled' }}
+    if: ${{ !cancelled() && (needs.mac-5.result == 'cancelled' || needs.mac-5.result == 'failure') }}
     uses: ./.github/workflows/mac.yml
     with:
       runner: macos-latest
 
   mac-7:
     needs: mac-6
-    if: ${{ !cancelled() && needs.mac-6.result == 'cancelled' }}
+    if: ${{ !cancelled() && (needs.mac-6.result == 'cancelled' || needs.mac-6.result == 'failure') }}
     uses: ./.github/workflows/mac.yml
     with:
       runner: macos-latest
 
   mac-8:
     needs: mac-7
-    if: ${{ !cancelled() && needs.mac-7.result == 'cancelled' }}
+    if: ${{ !cancelled() && (needs.mac-7.result == 'cancelled' || needs.mac-7.result == 'failure') }}
     uses: ./.github/workflows/mac.yml
     with:
       runner: macos-latest
 
   mac-9:
     needs: mac-8
-    if: ${{ !cancelled() && needs.mac-8.result == 'cancelled' }}
+    if: ${{ !cancelled() && (needs.mac-8.result == 'cancelled' || needs.mac-8.result == 'failure') }}
     uses: ./.github/workflows/mac.yml
     with:
       runner: macos-latest
 
   mac-10:
     needs: mac-9
-    if: ${{ !cancelled() && needs.mac-9.result == 'cancelled' }}
+    if: ${{ !cancelled() && (needs.mac-9.result == 'cancelled' || needs.mac-9.result == 'failure') }}
     uses: ./.github/workflows/mac.yml
     with:
       runner: macos-latest
