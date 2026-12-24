@@ -87,6 +87,39 @@ test('the town tune editor plays notes, and saves the tune', async () => {
   await h.waitFor(async () => (await run.ui.locator('.tune-settings label.blink').count()) === 0, { timeout: 10000, message: 'blinking stops' })
 })
 
+test('a town tune can be shared as a code: copied, and pasted in', async () => {
+  // Still in the tune editor, with the tune just saved.
+  const { encode, decode } = require('../../app/main/js/tunecode.js')
+  const saved = await run.player.evaluate(() => tune)
+  assert.strictEqual(await run.ui.inputValue('#tuneCode'), encode(saved), 'the field shows the tune\'s code')
+
+  await run.ui.click('#copy_tune')
+  await h.waitFor(async () => (await run.app.evaluate(({ clipboard }) => clipboard.readText())) === encode(saved), { message: 'copied' })
+
+  // Something that isn't a code: an error, and the notes stay.
+  await run.ui.fill('#tuneCode', 'hello')
+  await run.ui.click('#use_tune')
+  await h.waitFor(async () => /^Not a tune code/.test(await run.ui.textContent('#tuneCodeError')), { message: 'error shown' })
+
+  // A code, pasted with spaces and in capitals, and Enter.
+  await run.ui.fill('#tuneCode', ' 0123 4567 89AB CDEF ')
+  await run.ui.press('#tuneCode', 'Enter')
+  const TUNES = decode('0123-4567-89ab-cdef')
+  await h.waitFor(async () => JSON.stringify(await run.ui.$$eval('.tune-settings input[type="range"]', inputs => inputs.map(i => Number(i.value)))) === JSON.stringify([...Array(16).keys()].map(i => i + 1)), { message: 'the notes follow the code' })
+  assert.strictEqual(await run.ui.inputValue('#tuneCode'), '0123-4567-89ab-cdef', 'shown tidied up')
+  assert.strictEqual(await run.ui.textContent('#tuneCodeError'), '')
+  assert.strictEqual(await run.ui.getAttribute('.tune-settings input[type="range"] >> nth=2', 'aria-valuetext'), 'low G', 'and read out in words')
+
+  // Saved as usual.
+  await run.ui.click('#save_tune')
+  await h.waitFor(async () => JSON.stringify(await run.player.evaluate(() => tune)) === JSON.stringify(TUNES), { message: 'player tune' })
+  await savedAs('tune', { tune: TUNES })
+  // The clipboard only takes tune codes from the window.
+  await run.ui.evaluate(() => window.nook.send('ui:copyTuneCode', 'something else'))
+  await new Promise(resolve => setTimeout(resolve, 300))
+  assert.strictEqual(await run.app.evaluate(({ clipboard }) => clipboard.readText()), encode(saved))
+})
+
 test('the remaining checkboxes are saved and reach the player', async () => {
   await run.ui.click('#settings')
   await run.ui.waitForSelector('.settings:not(.hidden)')

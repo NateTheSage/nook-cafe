@@ -5,6 +5,7 @@
 
 const CustomEvent = window.CustomEvent
 const confirm = window.confirm
+const NookTuneCode = window.NookTuneCode // js/tunecode.js
 
 // Small DOM helpers.
 const $ = (selector, root = document) => root.querySelector(selector)
@@ -376,6 +377,13 @@ const template = () => `
           <div class="save-tune-btn btnContainer">
             <button id="save_tune" data-i18n="save" data-i18n-alt="saved!"></button>
             <button id="play_tune" data-i18n="play"></button>
+          </div>
+          <div class="tune-share">
+            <label for="tuneCode" data-i18n="tune code"></label>
+            <input id="tuneCode" type="text" spellcheck="false" autocomplete="off" aria-describedby="tuneCodeError"/>
+            <button id="copy_tune" data-i18n="copy" data-i18n-alt="copied!"></button>
+            <button id="use_tune" data-i18n="use code" data-i18n-alt="loaded!"></button>
+            <p id="tuneCodeError" class="tune-code-error" aria-live="polite"></p>
           </div>
       </div>
       <div class="credits page hidden">
@@ -880,6 +888,38 @@ const exec = () => {
     nook.send('player:preview', ['playNote', slider.value])
     slider.setAttribute('c', slider.value)
     noteText(slider)
+  })
+
+  // Sharing a tune as a code (js/tunecode.js): the field shows the code for
+  // the notes as they are; pasting one in and choosing "use code" sets the
+  // notes, to play and save as usual.
+  const tuneCodeError = (key) => { $('#tuneCodeError').textContent = key ? i18n(key) : '' }
+  const showTuneCode = () => {
+    $('#tuneCode').value = NookTuneCode.encode(tuneSliders().map(slider => TUNES[slider.value - 1])) || ''
+    tuneCodeError(null)
+  }
+  for (const slider of tuneSliders()) slider.addEventListener('input', showTuneCode)
+  on('#towntune_customize', 'click', showTuneCode)
+  const useTuneCode = (button) => {
+    const tune = NookTuneCode.decode($('#tuneCode').value)
+    if (!tune) return tuneCodeError('not a tune code')
+    tuneSliders().forEach((slider, i) => {
+      slider.value = TUNES.indexOf(tune[i]) + 1
+      slider.setAttribute('c', slider.value)
+      noteText(slider)
+    })
+    showTuneCode()
+    if (button) flash(button)
+  }
+  on('#use_tune', 'click', (e) => useTuneCode(e.currentTarget))
+  on('#tuneCode', 'keydown', (e) => {
+    if (e.key === 'Enter') useTuneCode($('#use_tune'))
+  })
+  on('#tuneCode', 'input', () => tuneCodeError(null))
+  on('#copy_tune', 'click', (e) => {
+    showTuneCode()
+    nook.send('ui:copyTuneCode', $('#tuneCode').value)
+    flash(e.currentTarget)
   })
 
   on('#save_tune', 'click', (e) => {

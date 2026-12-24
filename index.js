@@ -3,6 +3,7 @@
 const {
   app,
   BrowserWindow,
+  clipboard,
   ipcMain,
   nativeTheme,
   net,
@@ -387,6 +388,12 @@ const registerUiIpc = () => {
   })
 
   // Open the release page of the newer version found, in the browser.
+  // Copying a town tune's code. Only a tune code: the page can't put anything
+  // else on the clipboard.
+  ipcMain.on('ui:copyTuneCode', (event, code) => {
+    if (!fromWindow(event, 'ui')) return
+    if (typeof code === 'string' && /^[0-9a-f]{4}(-[0-9a-f]{4}){3}$/.test(code)) clipboard.writeText(code)
+  })
   ipcMain.on('ui:openUpdate', (event) => {
     if (fromWindow(event, 'ui')) openUpdatePage()
   })

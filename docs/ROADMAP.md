@@ -178,11 +178,19 @@ week.
     - Off by default. While on, the header shows the holiday's name, and
       the tray and media controls show it as the game's title does now.
     - Where a game has no music for a holiday, the hour plays as usual.
-- [ ] **Town tune sharing:** copy a tune as a short code and paste one in.
-- [ ] **Sleep timer and quiet hours:** stop after a while, and no chime at
-      night.
-- [ ] **Concert options:** K.K. plays on Saturday nights by default, as
-      now, or on the days and times you choose.
+- [x] **Town tune sharing:** the tune editor shows the tune as a code, 16
+      hexadecimal digits, one per note (`9e19-8d1b-c0f0-5100`), to copy;
+      pasting one in and choosing *use code* sets the notes, to play and
+      save as usual. The page can only put tune codes on the clipboard.
+- [x] **Sleep timer and quiet hours:**
+    - **Sleep timer:** 15 minutes to 2 hours, from the top of settings or
+      the tray; both say when it stops. At the end the music fades out
+      over ten seconds and pauses. Off at every launch.
+    - **Quiet hours:** no town tune between the hours chosen (10pm to 8am
+      by default).
+- [x] **Concert options:** "K.K. concerts", Saturday 8pm to midnight by
+      default as before, or on the days and hours chosen, past midnight
+      too. Days in the language's own names and week order.
 - [ ] **Screen readers on Windows, past Electron's bug:** since Electron 30
       an empty pane the size of the window sits over the page in what
       Windows screen readers see, so Narrator's cursor and NVDA's mouse
