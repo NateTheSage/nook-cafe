@@ -111,6 +111,13 @@ release as 2.2.0 on Christmas Eve.
       whole sound out and in when pausing and playing, or muting and
       unmuting, from the window, the tray or the media keys, over a length
       chosen in settings (0.5 to 5 seconds; 1.5 by default).
+- [x] **Even loudness:** the games' music is mastered at very different
+      levels (New Horizons around -28 LUFS; New Leaf, Wild World, Pocket
+      Camp and K.K. around -17 to -20), so New Horizons sounded far
+      quieter than K.K. Saturdays. Each hourly track and K.K. song is now
+      turned up or down to -20 LUFS as it loads, never closer than 1 dB to
+      its loudest sample, so nothing clips. Always on; a setting can come
+      later if anyone wants the original levels.
 - [x] **Night Owl, and following the system's dark mode.** Night Owl is
       The Perch after closing time: dark coffee backgrounds, tan text, a
       lighter leaf green for controls and links, and its own icon, tray

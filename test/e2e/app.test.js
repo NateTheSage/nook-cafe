@@ -1,6 +1,6 @@
 'use strict'
 
-/* global audioContext, sound, rain, paused */ // the player page's own variables, read in evaluate()
+/* global audioContext, sound, rain, paused, musicLoudness */ // the player page's own variables, read in evaluate()
 
 // The app as a whole: locked-down windows, music and rain playing, background
 // downloads, switching source, pause, and a second launch.
@@ -60,6 +60,13 @@ test('music and rain play', async () => {
     return s.sound && s.rain ? s : null
   }, { message: 'music and rain' })
   assert.deepStrictEqual(state, { ctx: 'running', sound: true, rain: true })
+})
+
+test('the music is evened out to the same loudness', async () => {
+  // The fake server's track is -22.6 LUFS with peaks at -6.2 dB, so the
+  // player turns it up 2.6 dB, to -20 (loudness.js's TARGET_LUFS).
+  const lufs = await h.waitFor(() => run.player.evaluate(() => musicLoudness), { message: 'music measured' })
+  assert.ok(Math.abs(lufs - (-20)) < 0.2, `evened out to ${lufs} LUFS`)
 })
 
 test('rain and the selected game download in the background', async () => {

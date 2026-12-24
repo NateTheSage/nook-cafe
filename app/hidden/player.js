@@ -45,7 +45,7 @@ let chimeBuffer = null
 // The chime's volume as a share of the music volume, set before each tune so
 // it sounds about as loud as the music around it (see balanceChime).
 let chimeLevel = 1
-let musicLoudness = null // LUFS of the hourly or K.K. track last loaded
+let musicLoudness = null // LUFS of the hourly or K.K. track last loaded, as evened out
 let beep
 let sound
 let soundVol
@@ -331,15 +331,21 @@ const playSound = async (track) => {
     nook.send('toWindow', ['error', 'failedToLoadSound'])
     return
   }
-  musicLoudness = measure(audioBuffer)
+  // Even out the music between games and K.K. (see loudness.js), and balance
+  // the chime against the music as it's heard.
+  const lufs = measure(audioBuffer)
+  const changeDb = evenOut(audioBuffer, lufs)
+  musicLoudness = lufs === null ? null : lufs + changeDb
 
   const context = getContext()
   const source = context.createBufferSource()
   soundSources.push(source)
   source.buffer = audioBuffer
+  const level = context.createGain()
+  level.gain.value = Math.pow(10, changeDb / 20)
   soundGain = context.createGain()
   soundGain.gain.value = 0
-  source.connect(soundGain).connect(output())
+  source.connect(level).connect(soundGain).connect(output())
   source.loop = !grandFather && track.type !== 'kk'
   // Some sources publish loop points: play the intro once, then loop the body.
   const loop = res.loop
@@ -562,6 +568,15 @@ const doMain = async (settings) => {
     await playRain()
     doTick()
   }, 0)
+}
+
+const evenOut = (buffer, lufs) => {
+  try {
+    return NookLoudness.evenOut(lufs, NookLoudness.peakOf(buffer))
+  } catch (err) {
+    console.error(err)
+    return 0
+  }
 }
 
 const measure = (buffer) => {

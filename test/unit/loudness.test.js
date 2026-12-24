@@ -2,7 +2,7 @@
 
 const test = require('node:test')
 const assert = require('node:assert')
-const { integratedLoudness } = require('../../app/hidden/loudness.js')
+const { integratedLoudness, peakOf, evenOut, TARGET_LUFS } = require('../../app/hidden/loudness.js')
 
 const RATE = 48000
 const sine = (seconds, amplitude, hz = 1000) => {
@@ -46,4 +46,33 @@ test('works at 44.1 kHz too', () => {
   const s = new Float32Array(5 * rate)
   for (let i = 0; i < s.length; i++) s[i] = Math.sin(2 * Math.PI * 1000 * i / rate)
   near(integratedLoudness([s], rate), -3.01)
+})
+
+// A stand-in for an AudioBuffer, enough for peakOf.
+const buffer = (...channels) => ({
+  numberOfChannels: channels.length,
+  getChannelData: (c) => channels[c]
+})
+
+test('the peak is the loudest sample on any channel, in dB', () => {
+  near(peakOf(buffer(sine(1, 0.25), sine(1, 0.5))), -6.02)
+  assert.strictEqual(peakOf(buffer(new Float32Array(10))), -Infinity)
+})
+
+// Measured on mn6's server: New Horizons is about -28 LUFS with peaks at
+// -12 dB; New Leaf, Wild World and K.K. are about -17 to -20, near full scale.
+test('evening out turns quiet music up and loud music down to the target', () => {
+  assert.strictEqual(TARGET_LUFS, -20)
+  near(evenOut(-28, -12), 8) // New Horizons: up 8 dB, peaks end at -4
+  near(evenOut(-17.3, -0.3), -2.7) // Agent K.K.: down
+  near(evenOut(-14.6, 0), -5.4) // a K.K. radio version: down further
+})
+
+test('turning up stops 1 dB short of the loudest sample', () => {
+  near(evenOut(-30, -5), 4) // would be +10, but the peak allows only +4
+})
+
+test('without a measurement the music plays as it is', () => {
+  assert.strictEqual(evenOut(null, -3), 0)
+  assert.strictEqual(evenOut(-20, -Infinity), 0)
 })

@@ -62,6 +62,7 @@
         <ul>
           <li>Night Owl, a new dark look, and a look that follows the desktop's light or dark mode</li>
           <li>Media keys and the desktop's media controls play and pause the music, show what's playing, and skip K.K. songs</li>
+          <li>Every game and K.K. song plays at an even loudness</li>
           <li>Mute and the volumes in the tray menu, a mute button in the window, and optional fades when pausing or muting</li>
           <li>Screen readers hear a name for every control, and the town tune's notes in words</li>
           <li>A build attestation for every download</li>

@@ -2,9 +2,9 @@
 
 // How loud a track sounds, in LUFS (ITU-R BS.1770 / EBU R128 integrated
 // loudness: K-weighting, 400 ms blocks, absolute and relative gates). The
-// player uses it to play the hourly chime about as loud as the music around
-// it, since the games' music is mastered at very different levels (New
-// Horizons is ten LU quieter than New Leaf).
+// player uses it to even out the music, since the games' music is mastered
+// at very different levels (New Horizons is ten LU quieter than New Leaf and
+// K.K.), and to play the hourly chime about as loud as the music around it.
 
 ;(() => {
   // A biquad filter over one channel; returns the filtered copy.
@@ -90,7 +90,32 @@
     return integratedLoudness(channels, buffer.sampleRate)
   }
 
-  const api = { integratedLoudness, ofBuffer }
+  // The loudest sample in a buffer, over its whole length and every channel,
+  // in dB below full scale (0 is full scale). -Infinity for silence.
+  const peakOf = (buffer) => {
+    let peak = 0
+    for (let c = 0; c < buffer.numberOfChannels; c++) {
+      const data = buffer.getChannelData(c)
+      for (let i = 0; i < data.length; i++) {
+        const v = Math.abs(data[i])
+        if (v > peak) peak = v
+      }
+    }
+    return 20 * Math.log10(peak)
+  }
+
+  // Evening out the music: every hourly track and K.K. song is turned up or
+  // down to about the same loudness, TARGET_LUFS, before the volume slider.
+  // Turning up stops 1 dB short of the track's loudest sample, so it never
+  // clips. Returns the change in dB, 0 without a measurement.
+  const TARGET_LUFS = -20
+  const HEADROOM_DB = 1
+  const evenOut = (lufs, peakDb) => {
+    if (lufs === null || !Number.isFinite(lufs) || !Number.isFinite(peakDb)) return 0
+    return Math.min(TARGET_LUFS - lufs, -HEADROOM_DB - peakDb)
+  }
+
+  const api = { integratedLoudness, ofBuffer, peakOf, evenOut, TARGET_LUFS }
   if (typeof module !== 'undefined' && module.exports) module.exports = api
   else window.NookLoudness = api
 })()
