@@ -78,6 +78,10 @@ Trust and polish, and the café stays open after dark with Night Owl.
       `gh attestation verify`. Free, and tied to the repository, not to a
       person. The release job makes them before the draft, so no release
       goes out without them.
+- [x] **The Perch in software centers.** The Flatpak's listing in GNOME
+      Software, Discover and Bazaar showed mn6's original Classic
+      screenshot; it now shows The Perch first, then Classic, served from
+      the site, and has brand colors for its banner.
 - [ ] **Clearer first-launch steps** (the Mac disk image already shows them,
       from 2.1) for the unsigned Windows and macOS builds, wherever people
       download them: the README, the download page and the release notes,

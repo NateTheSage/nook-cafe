@@ -33,13 +33,24 @@
   <url type="bugtracker">https://github.com/NateTheSage/nook-cafe/issues</url>
   <url type="vcs-browser">https://github.com/NateTheSage/nook-cafe</url>
   <launchable type="desktop-id">io.github.NateTheSage.nook-cafe.desktop</launchable>
+  <!-- Software centers (GNOME Software, KDE Discover, Bazaar) show these.
+       The site serves docs/screenshots (site/build.sh). -->
   <screenshots>
     <screenshot type="default">
-      <!-- TODO: replace with screenshots of The Perch look, hosted by this project. -->
-      <caption>The main window and settings</caption>
-      <image>https://github-production-user-asset-6210df.s3.amazonaws.com/48618519/240965032-dff9d5b9-a99d-421d-b5fe-eba5a5a7686d.png</image>
+      <caption>The home, settings, K.K. playlist and town tune windows in The Perch, the default look</caption>
+      <image>https://natethesage.github.io/nook-cafe/screenshots/promo.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The same windows in the original look, Classic Nook Desktop</caption>
+      <image>https://natethesage.github.io/nook-cafe/screenshots/promo-classic.png</image>
     </screenshot>
   </screenshots>
+  <!-- The banner color in software centers: The Perch's cream header, and
+       dark coffee for desktops in dark mode. -->
+  <branding>
+    <color type="primary" scheme_preference="light">#f1dfbf</color>
+    <color type="primary" scheme_preference="dark">#4a3424</color>
+  </branding>
   <releases>
 
     <release version="2.1.0" date="2026-12-24">

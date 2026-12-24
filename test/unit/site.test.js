@@ -41,6 +41,20 @@ function checkPage ({ out, html }) {
   fs.rmSync(out, { recursive: true })
 }
 
+test('the screenshots software centers show are The Perch first, and on the site', { skip }, () => {
+  const metainfo = fs.readFileSync(path.join(root, 'packaging', 'flatpak', 'io.github.NateTheSage.nook-cafe.metainfo.xml'), 'utf8')
+  const images = [...metainfo.matchAll(/<image>([^<]+)<\/image>/g)].map(m => m[1])
+  assert.deepStrictEqual(images.map(u => path.basename(u)), ['promo.png', 'promo-classic.png'], 'The Perch first')
+  const { out } = build()
+  for (const url of images) {
+    assert.ok(url.startsWith('https://natethesage.github.io/nook-cafe/screenshots/'), `${url} is on the site`)
+    assert.ok(fs.existsSync(path.join(out, 'screenshots', path.basename(url))), `${path.basename(url)} is in the site`)
+  }
+  fs.rmSync(out, { recursive: true })
+  assert.match(metainfo, /<color type="primary" scheme_preference="light">#[0-9a-f]{6}<\/color>/)
+  assert.match(metainfo, /<color type="primary" scheme_preference="dark">#[0-9a-f]{6}<\/color>/)
+})
+
 test('the download page on its own says nothing about the Flatpak repository', { skip }, () => {
   const page = build()
   assert.doesNotMatch(page.html, /flatpakref|flatpakrepo|nook-cafe\.gpg|id="flatpak"|id="arch"|pacman-key/)
