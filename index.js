@@ -481,6 +481,12 @@ const registerPlayerIpc = () => {
     if (command === 'play' || command === 'pause') applyPreferences({ paused: command === 'pause' })
   })
 
+  // Whether a K.K. song is playing, so the tray offers next and previous.
+  ipcMain.on('skipState', (event, canSkip) => {
+    if (!fromWindow(event, 'player')) return
+    tray.update({ canSkip: canSkip === true })
+  })
+
   ipcMain.on('playing', (event, args) => {
     if (!fromWindow(event, 'player')) return
     const [game, track] = Array.isArray(args) ? args : []
@@ -534,6 +540,7 @@ if (!app.requestSingleInstanceLock()) {
       onTogglePause: togglePause,
       onToggleMute: toggleMute,
       onSetVolume: (name, value) => applyPreferences({ [name]: value }),
+      onSkip: (direction) => toPlayer(['skip', direction === 'previous' ? 'previous' : 'next']),
       onOpenUpdate: () => openUpdatePage(),
       onQuit: quit
     })

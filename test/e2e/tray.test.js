@@ -122,3 +122,19 @@ test('the tray mutes and sets the volume, and the window follows', async (t) => 
   await h.waitFor(() => tray.click('Mute'), { message: 'clicked Mute again' })
   await h.waitFor(async () => (await run.ui.getAttribute('#mute', 'aria-pressed')) === 'false', { message: 'unmuted' })
 })
+
+test('while K.K. plays, the tray offers the next and previous song', async (t) => {
+  if (!findPython()) return t.skip('needs Python with PyGObject (python3-gi)')
+  const { tray, run } = await withTray(t)
+  const labels = () => tray.items()[0].menu.filter(i => i.parent === null).map(i => i.label)
+  await h.waitFor(() => labels().includes('Pause'), { message: 'menu' })
+  assert.ok(!labels().includes('Next song'), 'not in the hourly music')
+
+  await run.ui.evaluate(() => window.nook.setSetting('game', 'kk-slider-desktop'))
+  await h.waitFor(() => labels().includes('Next song') && labels().includes('Previous song'), { message: 'next and previous in the tray' })
+  const first = await h.waitFor(() => run.player.evaluate('kkNow'), { message: 'a K.K. song' })
+  await h.waitFor(() => tray.click('Next song'), { message: 'clicked Next song' })
+  await h.waitFor(async () => { const s = await run.player.evaluate('kkNow'); return s && s !== first }, { message: 'another song' })
+  await h.waitFor(() => tray.click('Previous song'), { message: 'clicked Previous song' })
+  await h.waitFor(async () => (await run.player.evaluate('kkNow')) === first, { message: 'back again' })
+})

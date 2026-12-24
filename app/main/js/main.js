@@ -273,6 +273,7 @@ const template = () => `
             <button id="radio_kk" data-i18n="radio only"></button>
             <button id="live_kk" data-i18n="live only"></button>
           </div>
+          <div class="tips kk-tip" data-i18n="tip: while K.K. plays, your media keys and the media controls on your desktop skip to the next song, or back"></div>
           <div class="playlist">
             ${kkHtml()}
           </div>

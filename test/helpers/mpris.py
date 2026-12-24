@@ -2,7 +2,8 @@
 #
 #   mpris.py               print, as JSON, each MPRIS player on the session
 #                          bus: its name, PlaybackStatus and Metadata
-#   mpris.py METHOD        call Play, Pause or PlayPause on each of them
+#   mpris.py METHOD        call Play, Pause, PlayPause, Next or Previous on
+#                          each of them
 import json
 import sys
 
@@ -40,5 +41,9 @@ else:
             'artist': meta.get('xesam:artist', []),
             'album': meta.get('xesam:album', ''),
             'artUrl': meta.get('mpris:artUrl', ''),
+            # A timeline: the length, in microseconds (absent: none shown).
+            'length': meta.get('mpris:length'),
+            'canGoNext': props.get('CanGoNext', False),
+            'canGoPrevious': props.get('CanGoPrevious', False),
         })
     print(json.dumps(out))

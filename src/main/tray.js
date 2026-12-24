@@ -48,7 +48,7 @@ const nearestStep = (v) => VOLUME_STEPS.reduce((best, s) => Math.abs(s - v) < Ma
 // The tray menu for a state, with the actions to call. Kept apart from
 // Electron so it can be tested.
 const menuTemplate = (appName, state, actions) => {
-  const { playing, paused, muted, soundVol, rainVol, windowVisible, update } = state
+  const { playing, paused, muted, soundVol, rainVol, windowVisible, update, canSkip } = state
   const volumeMenu = (name, value) => VOLUME_STEPS.map(step => ({
     label: `${step}%`,
     type: 'radio',
@@ -60,6 +60,10 @@ const menuTemplate = (appName, state, actions) => {
     { type: 'separator' },
     { label: windowVisible ? 'Hide window' : 'Show window', click: () => actions.toggleWindow() },
     { label: paused ? 'Play' : 'Pause', click: () => actions.togglePause() },
+    // While a K.K. song plays.
+    ...(canSkip
+      ? [{ label: 'Next song', click: () => actions.skip('next') }, { label: 'Previous song', click: () => actions.skip('previous') }]
+      : []),
     { label: 'Mute', type: 'checkbox', checked: !!muted, click: () => actions.toggleMute() },
     { label: 'Music volume', submenu: volumeMenu('soundVol', soundVol) },
     { label: 'Rain volume', submenu: volumeMenu('rainVol', rainVol) },
@@ -76,7 +80,7 @@ const isWayland = () =>
 class TrayController {
   // iconDir holds the macOS template icon; trayIconDir the current look's
   // tray icon (see setIconDir).
-  constructor ({ appName = 'Nook Café', iconDir, trayIconDir = iconDir, onToggleWindow, onTogglePause, onToggleMute = () => {}, onSetVolume = () => {}, onOpenUpdate = () => {}, onQuit }) {
+  constructor ({ appName = 'Nook Café', iconDir, trayIconDir = iconDir, onToggleWindow, onTogglePause, onToggleMute = () => {}, onSetVolume = () => {}, onSkip = () => {}, onOpenUpdate = () => {}, onQuit }) {
     this.appName = appName
     this.iconDir = iconDir
     this.trayIconDir = trayIconDir
@@ -84,10 +88,11 @@ class TrayController {
     this.onTogglePause = onTogglePause
     this.onToggleMute = onToggleMute
     this.onSetVolume = onSetVolume
+    this.onSkip = onSkip
     this.onOpenUpdate = onOpenUpdate
     this.onQuit = onQuit
     this.tray = null
-    this.state = { playing: `${appName} – playing nothing`, paused: false, muted: false, soundVol: 50, rainVol: 50, windowVisible: false, update: null } // the window starts hidden until it's shown
+    this.state = { playing: `${appName} – playing nothing`, paused: false, muted: false, soundVol: 50, rainVol: 50, windowVisible: false, update: null, canSkip: false } // the window starts hidden until it's shown
   }
 
   // Can a tray icon actually be seen right now?
@@ -143,6 +148,7 @@ class TrayController {
       togglePause: () => this.onTogglePause(),
       toggleMute: () => this.onToggleMute(),
       setVolume: (name, value) => this.onSetVolume(name, value),
+      skip: (direction) => this.onSkip(direction),
       openUpdate: () => this.onOpenUpdate(),
       quit: () => this.onQuit()
     })))

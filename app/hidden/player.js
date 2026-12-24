@@ -9,7 +9,9 @@ const media = window.NookMedia.createMediaControls({
   mediaSession: navigator.mediaSession,
   Audio: window.Audio,
   MediaMetadata: window.MediaMetadata,
-  onCommand: (command) => nook.send('media', command)
+  // Next and previous skip K.K. songs here; play and pause go to the main
+  // process, like the pause button.
+  onCommand: (command) => command === 'next' || command === 'previous' ? skipSong(command) : nook.send('media', command)
 })
 const NookLoudness = window.NookLoudness // app/hidden/loudness.js
 
@@ -186,6 +188,9 @@ const soundLoaded = async (a, isSound = true, label) => {
         sound = a
         sound.isSound = isSound
         sound.start()
+        kkNow = a.kkSong || null
+        kkStartedAt = getContext().currentTime
+        updateSkip()
         await fadeSound('sound', true)
         nook.send('playing', label)
         media.nowPlaying(label)
@@ -225,6 +230,8 @@ const stopAudio = async (mode = 'sound') => {
     }
     if (mode === 'sound' || mode === 'all') {
       nook.send('playing', [])
+      kkNow = null
+      updateSkip()
       // Paused, the desktop keeps showing what will play on.
       if (!paused) media.nowPlaying(null)
       if (!sound) {
@@ -251,6 +258,7 @@ const pauseClicked = async () => {
   if (!paused) {
     paused = true
     media.setPlaying(false)
+    updateSkip()
     fadeInOnStart = false
     if (fadePause && (sound || rain)) {
       pauseFading = true
@@ -315,6 +323,7 @@ const decode = async (res) => {
 
 const playSound = async (track) => {
   if (!track) return
+  if (track.type === 'kk' && !track.known) remember(track.song)
   const res = await nook.loadTrack(track)
   const audioBuffer = await decode(res)
 
@@ -339,6 +348,7 @@ const playSound = async (track) => {
     source.loopEnd = loop.end
   }
   if (track.type === 'kk') {
+    source.kkSong = track.song
     source.addEventListener('ended', kkEnded)
   }
 
@@ -394,6 +404,64 @@ const timeCheck = async () => {
   })
 }
 
+// ---- Skipping K.K. songs --------------------------------------------------
+// While a K.K. song plays, next plays another one and previous goes back,
+// like any music player: the media keys, the desktop's media controls and
+// the tray. Songs played are kept in order, so next after previous steps
+// forward again. Previous more than a few seconds into a song restarts it.
+let kkHistory = [] // songs, in the order played
+let kkAt = -1 // the one playing
+let kkNow = null // the K.K. song playing, or null
+let kkStartedAt = 0 // context time it started
+let skipping = false
+let skipNext = null // a press that came while a skip was starting
+let canSkip = false
+const KK_HISTORY = 50
+const RESTART_AFTER = 5 // seconds into a song, previous restarts it
+
+const updateSkip = () => {
+  const can = !paused && !!sound && kkNow !== null
+  if (can === canSkip) return
+  canSkip = can
+  media.setSkip(can)
+  nook.send('skipState', can)
+}
+
+const remember = (song) => {
+  kkHistory = kkHistory.slice(0, kkAt + 1).concat(song).slice(-KK_HISTORY)
+  kkAt = kkHistory.length - 1
+}
+
+const skipSong = async (direction) => {
+  if (skipping) { skipNext = direction; return }
+  if (!canSkip) return
+  let song
+  if (direction === 'previous') {
+    if (getContext().currentTime - kkStartedAt > RESTART_AFTER || kkAt <= 0) song = kkNow
+    else song = kkHistory[--kkAt]
+  } else if (kkAt < kkHistory.length - 1) {
+    song = kkHistory[++kkAt]
+  } else {
+    const list = kkPlaylist().filter(s => s !== kkNow)
+    song = list.length ? list[~~(Math.random() * list.length)] : kkNow
+    remember(song)
+  }
+  skipping = true
+  try {
+    hour = getHour()
+    await stopAudio('sound')
+    if (!paused) await playSound({ type: 'kk', song, known: true })
+  } finally {
+    skipping = false
+    updateSkip()
+  }
+  if (skipNext) {
+    const again = skipNext
+    skipNext = null
+    await skipSong(again)
+  }
+}
+
 // Stop the current track and start whatever should play now.
 const restartSound = async () => {
   hour = getHour()
@@ -403,7 +471,8 @@ const restartSound = async () => {
 
 // Commands from the window: notes played while composing the town tune.
 const handleCommand = async ([command, value]) => {
-  if (command === 'playNote') await playBeep(value, 350)
+  if (command === 'skip') await skipSong(value)
+  else if (command === 'playNote') await playBeep(value, 350)
   else if (command === 'playTune') await playBeeps(value)
 }
 

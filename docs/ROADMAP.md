@@ -93,8 +93,10 @@ media controls, and NVDA and VoiceOver.
 - [x] **Media keys and the desktop's media controls:** play and pause from
       the keyboard, the Windows media overlay, macOS Now Playing and Linux
       MPRIS widgets, with the game and hour shown, and the icon as cover
-      art. Through Chromium's Media Session (`app/hidden/media.js`); tested
-      on Linux over MPRIS in CI.
+      art, and no timeline (the music has no end). While K.K. plays, next
+      and previous skip songs and go back through them, there and in the
+      tray. Through Chromium's Media Session (`app/hidden/media.js`);
+      tested on Linux over MPRIS in CI.
     - [ ] Check the Windows overlay and macOS Now Playing on real machines.
     - [ ] The snap: strict confinement doesn't let it register the MPRIS
           name Chromium uses (`org.mpris.MediaPlayer2.chromium.*`), so its

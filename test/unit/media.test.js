@@ -17,26 +17,31 @@ const load = () => {
 
 const fakes = () => {
   const handlers = {}
-  const clip = { loop: false, paused: true, play: async () => { clip.paused = false }, pause: () => { clip.paused = true } }
+  const clips = []
   return {
     handlers,
-    audio: clip,
-    mediaSession: { metadata: null, playbackState: 'none', setActionHandler: (action, fn) => { handlers[action] = fn } },
-    Audio: function (src) { clip.src = src; return clip },
+    clips,
+    mediaSession: { metadata: null, playbackState: 'none', setActionHandler: (action, fn) => { if (fn) handlers[action] = fn; else delete handlers[action] } },
+    Audio: function (src) {
+      const clip = { src, loop: false, paused: true, play: async () => { clip.paused = false }, pause: () => { clip.paused = true } }
+      clips.push(clip)
+      return clip
+    },
     MediaMetadata: function (init) { return { ...init } }
   }
 }
 
-test('playing keeps a silent clip looping; pausing stops it', async () => {
+// Two, so Chromium shows no timeline (one clip's would go round and round).
+test('playing keeps two silent clips looping; pausing stops them', async () => {
   const f = fakes()
   const media = load().createMediaControls({ ...f, onCommand: () => {} })
-  assert.strictEqual(f.audio.src, 'silence.ogg')
-  assert.strictEqual(f.audio.loop, true)
+  assert.strictEqual(f.clips.length, 2)
+  assert.ok(f.clips.every(c => c.src === 'silence.ogg' && c.loop))
   await media.setPlaying(true)
-  assert.strictEqual(f.audio.paused, false)
+  assert.ok(f.clips.every(c => !c.paused))
   assert.strictEqual(f.mediaSession.playbackState, 'playing')
   await media.setPlaying(false)
-  assert.strictEqual(f.audio.paused, true)
+  assert.ok(f.clips.every(c => c.paused))
   assert.strictEqual(f.mediaSession.playbackState, 'paused')
 })
 
@@ -70,11 +75,26 @@ test('without a Media Session, nothing happens and nothing breaks', async () => 
 test('a pause that arrives while the clip is starting wins', async () => {
   const f = fakes()
   let release
-  f.audio.play = () => new Promise(resolve => { release = () => { f.audio.paused = false; resolve() } })
   const media = load().createMediaControls({ ...f, onCommand: () => {} })
+  const started = new Promise(resolve => { release = () => { for (const c of f.clips) c.paused = false; resolve() } })
+  for (const clip of f.clips) clip.play = () => started
   const starting = media.setPlaying(true)
   media.setPlaying(false)
   release()
   await starting
-  assert.strictEqual(f.audio.paused, true)
+  assert.ok(f.clips.every(c => c.paused))
+})
+
+test('next and previous track are offered only while skipping is on', () => {
+  const f = fakes()
+  const commands = []
+  const media = load().createMediaControls({ ...f, onCommand: (c) => commands.push(c) })
+  assert.strictEqual(f.handlers.nexttrack, undefined, 'off at first: the buttons are greyed out')
+  media.setSkip(true)
+  f.handlers.nexttrack()
+  f.handlers.previoustrack()
+  assert.deepStrictEqual(commands, ['next', 'previous'])
+  media.setSkip(false)
+  assert.strictEqual(f.handlers.nexttrack, undefined)
+  assert.strictEqual(f.handlers.previoustrack, undefined)
 })

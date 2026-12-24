@@ -9,9 +9,17 @@
 // what's playing and passes play and pause back. The clip is 10 seconds
 // long because Chromium skips the controls for sounds under 5.
 //
+// Two copies of it play, not one. With a single media element playing,
+// Chromium shows that element's timeline in the controls (the clip's 10
+// seconds, going round and round); with two, it has no one timeline to show,
+// so the controls have none. The music has no end to show anyway.
+//
 // createMediaControls({ mediaSession, Audio, MediaMetadata, onCommand })
-//   onCommand('play' | 'pause') when the desktop or a media key asks.
-// Returns { nowPlaying([artist, title] | null), setPlaying(bool) }.
+//   onCommand('play' | 'pause' | 'next' | 'previous') when the desktop or a
+//   media key asks.
+// Returns { nowPlaying([artist, title] | null), setPlaying(bool),
+//   setSkip(bool) }. setSkip(true) offers next and previous track (the
+//   K.K. songs); Chromium shows those buttons greyed out while they're off.
 
 window.NookMedia = (() => {
   // The cover art, as a data: URL: Chromium won't fetch artwork from the
@@ -31,10 +39,10 @@ window.NookMedia = (() => {
 
   const createMediaControls = ({ mediaSession, Audio, MediaMetadata, onCommand, clip = 'silence.ogg', art = 'artwork.png' }) => {
     if (!mediaSession || !Audio || !MediaMetadata) {
-      return { nowPlaying () {}, setPlaying () {} } // nothing to show them on
+      return { nowPlaying () {}, setPlaying () {}, setSkip () {} } // nothing to show them on
     }
-    const keepAlive = new Audio(clip)
-    keepAlive.loop = true
+    const keepAlive = [new Audio(clip), new Audio(clip)]
+    for (const a of keepAlive) a.loop = true
     let playing = false
     let cover = []
     let label = null
@@ -51,7 +59,19 @@ window.NookMedia = (() => {
       } catch (err) {} // an action this platform doesn't offer
     }
 
+    let skip = false
+    const SKIP_ACTIONS = [['nexttrack', 'next'], ['previoustrack', 'previous']]
+
     return {
+      setSkip (value) {
+        if (!!value === skip) return
+        skip = !!value
+        for (const [action, command] of SKIP_ACTIONS) {
+          try {
+            mediaSession.setActionHandler(action, skip ? () => onCommand(command) : null)
+          } catch (err) {}
+        }
+      },
       // [artist, title]: the game and the hour, or K.K. Slider and the song.
       nowPlaying (value) {
         label = value && value[0] ? value : null
@@ -61,13 +81,13 @@ window.NookMedia = (() => {
         playing = !!value
         mediaSession.playbackState = playing ? 'playing' : 'paused'
         if (!playing) {
-          keepAlive.pause()
+          for (const a of keepAlive) a.pause()
           return
         }
         try {
-          await keepAlive.play()
+          await Promise.all(keepAlive.map(a => a.play()))
         } catch (err) {} // the music plays on; only the controls are missing
-        if (!playing) keepAlive.pause() // paused again while it started
+        if (!playing) for (const a of keepAlive) a.pause() // paused again while it started
       }
     }
   }

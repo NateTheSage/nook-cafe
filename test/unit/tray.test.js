@@ -89,3 +89,12 @@ test('a new version adds its item before quit', () => {
   const labels = menuTemplate('Nook Café', { ...state, update: '2.3.0' }, {}).filter(i => i.label).map(i => i.label)
   assert.deepStrictEqual(labels.slice(-2), ['Get Nook Café 2.3.0…', 'Quit Nook Café'])
 })
+
+test('while a K.K. song plays, next and previous song follow play/pause', () => {
+  const { calls, actions } = recorder()
+  const items = menuTemplate('Nook Café', { ...state, canSkip: true }, actions)
+  assert.deepStrictEqual(items.filter(i => i.label).map(i => i.label).slice(1, 5), ['Hide window', 'Pause', 'Next song', 'Previous song'])
+  find(items, 'Next song').click()
+  find(items, 'Previous song').click()
+  assert.deepStrictEqual(calls, [['skip', 'next'], ['skip', 'previous']])
+})

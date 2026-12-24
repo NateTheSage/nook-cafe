@@ -356,6 +356,13 @@ button.download {
     font-family: var(--font);
 }
 
+.kk-customize .kk-tip {
+    margin: -4px 30px 12px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--tip);
+}
+
 .tune-settings .tips {
     margin-top: 22px;
     font-size: 12px;
