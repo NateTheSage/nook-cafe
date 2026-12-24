@@ -20,6 +20,8 @@
     "Grandfather clock mode": "Modo de reloj de pie",
     "Use game rain sound": "Usa el sonido de la lluvia del juego",
     "Use no-thunder rain sound": "Usar sonido de lluvia sin truenos",
+    "Fade in and out when pausing": "Fundido al pausar y reanudar",
+    "Fade in and out when muting": "Fundido al silenciar y reactivar el sonido",
     "look": "aspecto",
     "lookSystem": "Como el sistema",
     "lookCafe": "The Perch",

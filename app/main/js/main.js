@@ -189,6 +189,14 @@ const template = () => `
               <input class="rains" id="peacefulRain" type="checkbox"/>
               <span data-i18n="Use no-thunder rain sound"></span>
           </label>
+          <label>
+              <input id="fadePause" type="checkbox"/>
+              <span data-i18n="Fade in and out when pausing"></span>
+          </label>
+          <label>
+              <input id="fadeMute" type="checkbox"/>
+              <span data-i18n="Fade in and out when muting"></span>
+          </label>
           <div class="towntune-setting">
             <label>
                 <input id="townTune" type="checkbox"/>
@@ -508,7 +516,7 @@ const showSettings = (changes) => {
   if (has('soundVol')) setValue('#music', changes.soundVol)
   if (has('rainVol')) setValue('#rain', changes.rainVol)
   if (has('game')) setValue('#gameSelect', changes.game)
-  for (const id of ['grandFather', 'gameRain', 'peacefulRain', 'kkSaturday', 'openOnStartup', 'closeToBackground']) {
+  for (const id of ['grandFather', 'gameRain', 'peacefulRain', 'fadePause', 'fadeMute', 'kkSaturday', 'openOnStartup', 'closeToBackground']) {
     if (has(id)) setChecked(`#${id}`, changes[id])
   }
   if (has('tuneEnabled')) setChecked('#townTune', changes.tuneEnabled)
@@ -626,6 +634,8 @@ const exec = () => {
   onSettingChange('.settings #grandFather', 'grandFather')
   onSettingChange('.settings #gameRain', 'gameRain')
   onSettingChange('.settings #peacefulRain', 'peacefulRain')
+  onSettingChange('.settings #fadePause', 'fadePause')
+  onSettingChange('.settings #fadeMute', 'fadeMute')
   onSettingChange('.settings #townTune', 'tuneEnabled')
   onSettingChange('.settings #closeToBackground', 'closeToBackground')
   onSettingChange('.settings #kkSaturday', 'kkSaturday')

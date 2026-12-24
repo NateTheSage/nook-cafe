@@ -47,6 +47,9 @@ const PREFERENCES = {
   closeToBackground: { field: 'enabled', fallback: true, check: bool },
   paused: { field: 'paused', fallback: false, check: bool },
   muted: { field: 'muted', fallback: false, check: bool },
+  // Fade the sound out and in over a moment, rather than at once.
+  fadePause: { field: 'enabled', fallback: false, check: bool },
+  fadeMute: { field: 'enabled', fallback: false, check: bool },
   lang: { field: 'lang', fallback: 'en', check: oneOf(LANGUAGES) },
   look: { field: 'look', fallback: 'system', check: oneOf(LOOKS) },
   musicSource: { field: 'source', fallback: sources.DEFAULT_SOURCE, check: oneOf(Object.keys(sources.SOURCES)) }

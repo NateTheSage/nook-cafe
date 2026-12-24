@@ -63,6 +63,14 @@ let beepTimeout
 let paused = false
 let muted = false
 let master // every sound goes through it; at 0 while muted
+// Optional slow fades (settings): the whole output fades out and in when
+// pausing and playing, or muting and unmuting.
+let fadePause = false
+let fadeMute = false
+let fadeInOnStart = false // playing again: fade in once the first sound starts
+let pauseFading = false // fading out to pause
+let pauseCount = 0 // which pause or play is the latest
+const FADE_SECONDS = 1.5
 let gameRain
 let peacefulRain
 let kkEnabled
@@ -120,9 +128,24 @@ const output = () => {
   return master
 }
 
-const setMuted = (value) => {
+// Move the output's volume to a value, over seconds (0: at once). Starts
+// from wherever it is, even mid-fade. Resolves when it gets there.
+const rampOutput = (value, seconds = 0) => {
+  const gain = output().gain
+  const now = getContext().currentTime
+  if (gain.cancelAndHoldAtTime) gain.cancelAndHoldAtTime(now)
+  else { gain.cancelScheduledValues(now); gain.setValueAtTime(gain.value, now) }
+  if (seconds > 0) gain.linearRampToValueAtTime(value, now + seconds)
+  else gain.setValueAtTime(value, now)
+  return new Promise(resolve => setTimeout(resolve, seconds * 1000))
+}
+const outputLevel = () => muted ? 0 : 1
+
+const setMuted = (value, { fade = false } = {}) => {
   muted = value
-  if (master) master.gain.setValueAtTime(muted ? 0 : 1, getContext().currentTime)
+  // While pausing or starting again, that fade sets the level when it ends.
+  if (!master || pauseFading || fadeInOnStart) return
+  rampOutput(outputLevel(), fade ? FADE_SECONDS : 0)
 }
 
 const kkPlaylist = () => (kkEnabled && kkEnabled.length ? kkEnabled : kkSongs)
@@ -155,6 +178,10 @@ const soundLoaded = async (a, isSound = true, label) => {
     if (paused) {
       resolve()
     } else {
+      if (fadeInOnStart) {
+        fadeInOnStart = false
+        rampOutput(outputLevel(), FADE_SECONDS)
+      }
       if (isSound) {
         sound = a
         sound.isSound = isSound
@@ -220,14 +247,38 @@ const stopAudio = async (mode = 'sound') => {
 }
 
 const pauseClicked = async () => {
+  const count = ++pauseCount
   if (!paused) {
     paused = true
     media.setPlaying(false)
+    fadeInOnStart = false
+    if (fadePause && (sound || rain)) {
+      pauseFading = true
+      await rampOutput(0, FADE_SECONDS)
+      if (count !== pauseCount) return 'superseded' // played again meanwhile
+      pauseFading = false
+    }
     await stopAudio('all')
+    // Nothing is playing: back to the level for next time.
+    if (count === pauseCount) rampOutput(outputLevel())
     return 'done'
   } else {
     paused = false
     media.setPlaying(true)
+    if (pauseFading) {
+      // Played again while it was still fading out: fade back in.
+      pauseFading = false
+      rampOutput(outputLevel(), FADE_SECONDS)
+      return 'done'
+    }
+    if (fadePause) {
+      fadeInOnStart = true
+      rampOutput(0)
+      // If nothing starts (a track that won't load), don't stay silent.
+      setTimeout(() => {
+        if (fadeInOnStart && count === pauseCount) { fadeInOnStart = false; rampOutput(outputLevel()) }
+      }, 15000)
+    }
     playRain()
     await startAudio()
     return 'done'
@@ -369,7 +420,9 @@ const applySettings = async (changes) => {
     rainVol = changes.rainVol / 100
     if (rainGain) rainGain.gain.value = rainVol
   }
-  if (has('muted')) setMuted(changes.muted)
+  if (has('fadePause')) fadePause = changes.fadePause
+  if (has('fadeMute')) fadeMute = changes.fadeMute
+  if (has('muted')) setMuted(changes.muted, { fade: fadeMute })
   if (has('tune')) tune = changes.tune
   if (has('tuneEnabled')) tuneEnabled = changes.tuneEnabled
   if (has('kkEnabled')) kkEnabled = changes.kkEnabled
@@ -416,6 +469,8 @@ const doMain = async (settings) => {
   tuneEnabled = settings.tuneEnabled
   tune = settings.tune
   paused = settings.paused
+  fadePause = settings.fadePause
+  fadeMute = settings.fadeMute
   setMuted(settings.muted)
   media.setPlaying(!paused)
   gameRain = settings.gameRain

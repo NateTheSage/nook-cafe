@@ -146,3 +146,51 @@ test('mute silences everything without pausing, and is saved', async () => {
   await h.waitFor(() => run.player.evaluate('muted === false && master.gain.value === 1'), { message: 'sound back' })
   await savedAs('muted', { muted: false })
 })
+
+// Its own app, so the music is surely playing (earlier tests here stop it).
+test('mute and pause can fade the sound out and in, when chosen in settings', async (t) => {
+  const run = await h.launch({ server })
+  t.after(async () => { await run.app.close().catch(() => {}); h.removeHome(run.home) })
+  const savedAs = (key, value) => h.settingSaved(run.data, key, value)
+  const level = () => run.player.evaluate('master.gain.value')
+  const midway = (v) => v > 0.05 && v < 0.95
+  await h.waitFor(() => run.player.evaluate('sound !== null'), { message: 'music playing' })
+  await h.openSettings(run.ui)
+  assert.strictEqual(await run.ui.isChecked('#fadeMute'), false, 'off by default')
+  assert.strictEqual(await run.ui.isChecked('#fadePause'), false, 'off by default')
+  await run.ui.check('#fadeMute')
+  await run.ui.check('#fadePause')
+  await savedAs('fadeMute', { enabled: true })
+  await savedAs('fadePause', { enabled: true })
+  await h.waitFor(() => run.player.evaluate('fadeMute && fadePause'), { message: 'player told' })
+  await h.goHome(run.ui)
+
+  // Mute: down over a moment, still playing, then back up.
+  await run.ui.click('#mute')
+  await h.waitFor(async () => midway(await level()), { message: 'fading out', interval: 50 })
+  await h.waitFor(async () => (await level()) === 0, { message: 'muted' })
+  await run.ui.click('#mute')
+  await h.waitFor(async () => midway(await level()), { message: 'fading in', interval: 50 })
+  await h.waitFor(async () => (await level()) === 1, { message: 'unmuted' })
+
+  // Pause: the music keeps going while it fades, then stops; playing again
+  // starts silent and fades in.
+  await run.ui.click('#pause')
+  await h.waitFor(async () => midway(await level()), { message: 'fading out to pause', interval: 50 })
+  assert.strictEqual(await run.player.evaluate('sound !== null'), true, 'still playing while it fades')
+  await h.waitFor(() => run.player.evaluate('paused && sound === null && master.gain.value === 1'), { message: 'stopped, level ready for next time' })
+  await run.ui.click('#pause')
+  await h.waitFor(async () => run.player.evaluate('sound !== null'), { message: 'playing again' })
+  await h.waitFor(async () => midway(await level()), { message: 'fading in after play', interval: 50 })
+  await h.waitFor(async () => (await level()) === 1, { message: 'full volume' })
+
+  // Played again during the fade-out: it fades back in, without restarting.
+  await run.ui.click('#pause')
+  await h.waitFor(async () => midway(await level()), { message: 'fading out', interval: 50 })
+  const before = await run.player.evaluate('sound')
+  await run.ui.click('#pause')
+  await h.waitFor(async () => (await level()) === 1, { message: 'back up' })
+  await h.sleep(1800) // the first fade's time is up
+  assert.strictEqual(await run.player.evaluate('paused === false && sound !== null'), true, 'still playing')
+  assert.ok(before, 'was playing')
+})

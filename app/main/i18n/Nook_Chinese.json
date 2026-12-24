@@ -20,6 +20,8 @@
     "Grandfather clock mode": "摆钟模式",
     "Use game rain sound": "使用游戏内雨声",
     "Use no-thunder rain sound": "使用没有打雷的雨声",
+    "Fade in and out when pausing": "暂停和播放时淡入淡出",
+    "Fade in and out when muting": "静音和取消静音时淡入淡出",
     "look": "外观",
     "lookSystem": "跟随系统",
     "lookCafe": "栖木 The Perch",
