@@ -47,7 +47,8 @@ html[data-look="cafe"] {
     --danger: #c0443b;
     --quit-text: rgb(107 76 50 / 85%);
     --tip: #3d7535;
-    --select-bg: linear-gradient(to left, rgb(107 76 50 / 12%) 3em, rgb(107 76 50 / 6%) 3em);
+    --select-band: rgb(107 76 50 / 12%);
+    --select-base: rgb(107 76 50 / 6%);
     --caret: url(../font/caret-dark.svg);
     --tune-bg: url(../img/tune_bg_cafe.png);
     --option-bg: #fff3df;
@@ -79,7 +80,8 @@ html[data-look="night"] {
     --danger: #f08a7e;
     --quit-text: rgb(239 220 191 / 85%);
     --tip: #a6d98f;
-    --select-bg: linear-gradient(to left, rgb(239 220 191 / 12%) 3em, rgb(239 220 191 / 6%) 3em);
+    --select-band: rgb(239 220 191 / 12%);
+    --select-base: rgb(239 220 191 / 6%);
     --caret: url(../font/caret.svg);
     --tune-bg: url(../img/tune_bg_night.png);
     --option-bg: #372719;
@@ -112,7 +114,8 @@ html[data-look="classic"] {
     --danger: rgb(253, 76, 76);
     --quit-text: rgba(255, 255, 255, 0.75);
     --tip: #aaf559;
-    --select-bg: linear-gradient(to left, rgb(255 255 255 / 9%) 3em, rgb(255 255 255 / 5%) 3em);
+    --select-band: rgb(255 255 255 / 9%);
+    --select-base: rgb(255 255 255 / 5%);
     --caret: url(../font/caret.svg);
     --tune-bg: url(../img/tune_bg.png);
     --option-bg: #320a28;
@@ -492,7 +495,7 @@ select {
     width: 79%;
     height: 3em;
     padding: 0 4em 0 1em;
-    background: var(--caret) no-repeat right 0.8em center / 1.4em, var(--select-bg);
+    background: var(--caret) no-repeat right 0.8em center / 1.4em, linear-gradient(to left, var(--select-band) 3em, var(--select-base) 3em);
     color: var(--text);
     border-radius: 0.5em;
     cursor: pointer;
@@ -540,13 +543,15 @@ html:not(.keyboard) :focus-visible {
     margin-left: 47px;
 }
 
-.settings label.fade-length select {
+/* The small lists: the fade length, and the concert and quiet hours. The
+   arrow's band fits them, with the arrow in its middle. */
+.settings label.fade-length select,
+.settings .schedule select {
     width: auto;
     height: 2em;
     font-size: 12px;
-    padding: 0 2.4em 0 0.7em;
-    background-size: 1.1em, auto;
-    background-position: right 0.5em center, 0 0;
+    padding: 0 2.9em 0 0.7em;
+    background: var(--caret) no-repeat right 0.55em center / 1.1em, linear-gradient(to left, var(--select-band) 2.2em, var(--select-base) 2.2em);
 }
 
 .settings label.fade-length select:disabled {
@@ -1266,15 +1271,6 @@ button#quitApp {
     display: flex;
     flex-wrap: wrap;
     gap: 4px 12px;
-}
-
-.settings .schedule select {
-    width: auto;
-    height: 2em;
-    font-size: 12px;
-    padding: 0 2.4em 0 0.7em;
-    background-size: 1.1em, auto;
-    background-position: right 0.5em center, 0 0;
 }
 
 .settings .schedule .days {
