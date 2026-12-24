@@ -1,4 +1,7 @@
 {
+    "2.0.3": [
+        "Hotfix for the Mac: the app crashed as soon as it opened. It now starts on Intel and Apple silicon Macs"
+    ],
     "2.0.2": [
         "Flatpak downloads for x86_64 and arm64. Install with \"flatpak install --user\" and the file; Nook Café will tell you when a new version is out",
         "Clearer install steps in the README for each system"
