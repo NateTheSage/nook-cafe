@@ -42,9 +42,8 @@ jobs:
           # No certificate: don't let electron-builder look for one. The app
           # is still ad-hoc signed (build.mac.identity "-"), which Apple
           # silicon needs to run it at all; it names no one. The hardened
-          # runtime is off (it's for notarization, which is on hold); turned
-          # on, it needs com.apple.security.cs.allow-jit in the entitlements,
-          # or the app stops at launch with a trap.
+          # runtime is on, ready for notarization, with the entitlements
+          # Electron needs under it (build/entitlements.mac.plist).
           CSC_IDENTITY_AUTO_DISCOVERY: false
         run: |
           # Spotlight indexing the new disk image can stop hdiutil ejecting it

@@ -22,3 +22,14 @@ test('the Mac app name is decomposed, like its file names', () => {
 test('the Mac app is ad-hoc signed, so Apple silicon runs it', () => {
   assert.strictEqual(mac.identity, '-')
 })
+
+test('under the hardened runtime, Electron gets the entitlements it needs', () => {
+  if (!mac.hardenedRuntime) return
+  const plist = require('fs').readFileSync(require('path').join(__dirname, '../../', mac.entitlements), 'utf8')
+  for (const key of [
+    'com.apple.security.cs.allow-jit', // V8 compiles code as it runs
+    'com.apple.security.cs.disable-library-validation' // ad-hoc signed frameworks
+  ]) {
+    assert.match(plist, new RegExp(`<key>${key.replace(/\./g, '\\.')}</key>\\s*<true/>`), `${key} is missing`)
+  }
+})
