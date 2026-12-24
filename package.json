@@ -84,6 +84,10 @@
       "gatekeeperAssess": false,
       "entitlements": "build/entitlements.mac.plist",
       "entitlementsInherit": "build/entitlements.mac.plist",
+      "extendInfo": {
+        "CFBundleName": "Nook Cafe\u0301",
+        "CFBundleDisplayName": "Nook Cafe\u0301"
+      },
       "artifactName": "nook-cafe-${version}-mac-${arch}.${ext}",
       "target": [
         {

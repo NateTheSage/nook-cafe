@@ -92,46 +92,8 @@ jobs:
             find ~/Library/Logs/DiagnosticReports /Library/Logs/DiagnosticReports \
               -name 'Nook*' -newer "$RUNNER_TEMP/launched" 2>/dev/null | while read -r report; do
               echo "Crash report: $report"
-              grep -E '"(exception|termination|asi|crashed)"|"symbol"' "$report" | head -n 60
+              sed -E 's/"bytes":\[[^]]*\]/"bytes":[...]/g' "$report" | head -c 20000
             done
-            # Diagnosis.
-            for report in $(find ~/Library/Logs/DiagnosticReports -name 'Nook*' -newer "$RUNNER_TEMP/launched" 2>/dev/null | head -n 1 | tr ' ' '?'); do
-              echo "== Full crash report (without instruction bytes)"
-              sed -E 's/"bytes":\[[^]]*\]/"bytes":[...]/g' $report | head -c 20000
-            done
-            echo; echo "== Fuses"
-            npx --no-install @electron/fuses read --app "$app" || true
-            run_for() { # label, command...: does it keep running for 12 s?
-              label="$1"; shift
-              "$@" > "$RUNNER_TEMP/$label.log" 2>&1 &
-              p=$!
-              sleep 12
-              if kill -0 "$p" 2>/dev/null; then
-                kill "$p"; echo "::error::$label: runs"
-              else
-                c=0; wait "$p" || c=$?; echo "::error::$label: quits (exit $c)"
-              fi
-              tail -n 15 "$RUNNER_TEMP/$label.log"
-            }
-            arch="$(uname -m)"; [ "$arch" = x86_64 ] && arch=x64
-            build_named() { # label, productName: build for this Mac only, launch
-              npx electron-builder --mac dir --"$arch" --publish never \
-                -c.productName="$2" -c.directories.output="$RUNNER_TEMP/$1" >/dev/null 2>&1 || echo "$1: build failed"
-              b="$(ls -d "$RUNNER_TEMP/$1"/mac*/*.app | head -n 1)"
-              run_for "$1" "$(find "$b/Contents/MacOS" -maxdepth 1 -type f -perm -u+x | head -n 1)" --enable-logging
-            }
-            echo "== A. Named without the accent"
-            build_named name-no-accent "Nook Cafe"
-            echo "== B. Named without the accent or the space"
-            build_named name-plain "NookCafe"
-            echo "== C. Our build, display name's é in the file names' form"
-            copy="$RUNNER_TEMP/nfd/$(basename "$app")"; mkdir -p "$RUNNER_TEMP/nfd"; ditto "$app" "$copy"
-            nfd="$(python3 -c 'import unicodedata; print(unicodedata.normalize("NFD", "Nook Café"))')"
-            for key in CFBundleName CFBundleDisplayName; do
-              /usr/libexec/PlistBuddy -c "Set :$key $nfd" "$copy/Contents/Info.plist" 2>/dev/null || true
-            done
-            codesign --force --deep --sign - "$copy" 2>/dev/null
-            run_for display-name-nfd "$copy/Contents/MacOS/$(basename "$exe")" --enable-logging
             exit 1
           fi
           kill "$pid"
