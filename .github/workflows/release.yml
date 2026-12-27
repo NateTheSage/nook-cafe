@@ -55,6 +55,9 @@ jobs:
     uses: ./.github/workflows/build.yml
     with:
       release_tag: ${{ needs.check.outputs.tag }}
+    # Only to sign the .rpm files, in the release job.
+    secrets:
+      FLATPAK_GPG_PRIVATE_KEY: ${{ secrets.FLATPAK_GPG_PRIVATE_KEY }}
     permissions:
       contents: write
       id-token: write

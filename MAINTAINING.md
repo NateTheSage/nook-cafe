@@ -208,16 +208,25 @@ Built by the Site workflow's publish job from the release's `.deb` and
   signed) goes on the site, under `rpm/`, with `nook-cafe.repo`. The index
   points dnf at the release page for the packages themselves, so the site
   doesn't carry them. dnf checks the index's signature
-  (`repo_gpgcheck=1`, with the site's `nook-cafe.asc`) and each package
-  against the checksum in it. The packages aren't signed themselves
-  (`gpgcheck=0`): they're the release's own files.
+  (`repo_gpgcheck=1`, with the site's `nook-cafe.asc`), each package's
+  checksum in it, and each package's own signature (`gpgcheck=1`).
+- **Signing the `.rpm` files:** the Build's release job signs them
+  (`packaging/rpm/sign.sh`) before the checksums and attestation, so the
+  release's copies are the signed ones. The Release workflow passes it the
+  `FLATPAK_GPG_PRIVATE_KEY` secret, for that step alone; a release stops
+  without it. Releases before 2.3.0 have unsigned `.rpm` files, so the
+  Site workflow publishes them without the DNF repository (the page
+  offers the `.rpm` file instead, `NOOK_SITE_NO_DNF`).
+- **openSUSE:** zypper ignores the index's pointer to the release page, so
+  it can't use the DNF repository; see the roadmap.
 
 Before publishing, the workflow serves the finished site locally and
 installs from both repositories as the page says, in fresh Debian 12 and
 13 and Ubuntu 24.04 containers (`packaging/deb/check-repo.sh`) and Fedora
 41 and latest (`packaging/rpm/check-repo.sh`), with dependencies from each
 distribution. The checks also make sure apt refuses the repository with
-another key, and dnf refuses an index that was changed. To run them
+another key, dnf refuses an index that was changed, and the installed
+package carries its signature. To run them
 yourself, serve a built site and pass its address and the site's real one.
 
 Installed from either repository, the app leaves updates to apt or dnf: it

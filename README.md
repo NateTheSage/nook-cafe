@@ -219,8 +219,11 @@ sudo dnf install nook-cafe
 
 The first time, dnf asks you to trust its key: check that the fingerprint is
 `958032F3 E74D3D92 CEE73087 10323BBF 820FB5D5`. The repository's list of
-packages is signed, and lives on the site; the packages themselves are the
-release's own `.rpm` files, and dnf checks each one against the list.
+packages lives on the site; the packages themselves are the release's own
+`.rpm` files. Both are signed, and dnf checks both (from 2.3.0).
+
+openSUSE's zypper can't use this repository yet, so on openSUSE install the
+`.rpm` file with `sudo zypper install ./nook-cafe-*.rpm`.
 
 You can also download the `.rpm` from the release and install it with
 `sudo dnf install ./nook-cafe-*.rpm`. Then it tells you when a new version

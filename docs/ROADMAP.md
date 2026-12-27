@@ -230,14 +230,13 @@ week.
     - **DNF:** only a signed `repodata/` and `nook-cafe.repo` on the site;
       the index points at the `.rpm` files on the GitHub release
       (`xml:base`), so they take no room there. dnf checks the index's
-      signature and each package's checksum in it.
-    - **Not yet:** signing the `.rpm` files themselves, in the Build,
-      before the attestation, so `gpgcheck=1` checks each package's own
-      signature too. That puts the signing key in the Build workflow.
-    - **openSUSE:** zypper ignores `xml:base` and looks for the packages
-      beside the index, so the DNF repository doesn't work there. Putting
-      the `.rpm` files on the site would fix it, for about 180 MB more.
-      Until then, openSUSE uses the `.rpm` file.
+      signature, each package's checksum in it, and each package's own
+      signature: the Build's release job signs the `.rpm` files before the
+      attestation (`gpgcheck=1`, from 2.3.0).
+    - **openSUSE (later):** zypper ignores `xml:base` and looks for the
+      packages beside the index, so the DNF repository doesn't work there.
+      Putting the `.rpm` files on the site would fix it, for about 180 MB
+      more. Until then, openSUSE uses the `.rpm` file.
     - Both signed with the key the site already uses for Flatpak and
       pacman; no new key.
     - **Room:** the debs add about 200 MB to the site (about 650 MB of

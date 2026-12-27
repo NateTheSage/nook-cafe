@@ -18,7 +18,8 @@ site=${2%/}
 curl -fsSL "$served/rpm/nook-cafe.repo" -o /tmp/nook-cafe.repo
 grep -qx "baseurl=$site/rpm" /tmp/nook-cafe.repo && grep -qx "gpgkey=$site/nook-cafe.asc" /tmp/nook-cafe.repo ||
   { echo "check-repo: nook-cafe.repo doesn't name $site" >&2; cat /tmp/nook-cafe.repo >&2; exit 1; }
-grep -qx 'repo_gpgcheck=1' /tmp/nook-cafe.repo || { echo "check-repo: the index isn't checked" >&2; exit 1; }
+grep -qx 'repo_gpgcheck=1' /tmp/nook-cafe.repo && grep -qx 'gpgcheck=1' /tmp/nook-cafe.repo ||
+  { echo "check-repo: the index or the packages aren't checked" >&2; exit 1; }
 sed -e "s#^baseurl=.*#baseurl=$served/rpm#" -e "s#^gpgkey=.*#gpgkey=$served/nook-cafe.asc#" /tmp/nook-cafe.repo > /etc/yum.repos.d/nook-cafe.repo
 
 only=
@@ -31,11 +32,19 @@ version=$(dnf -q $only repoquery --qf '%{version}\n' nook-cafe | sort -V | tail 
 [ -n "$version" ] || { echo "check-repo: no nook-cafe to install" >&2; exit 1; }
 if [ "${NOOK_RPM_NODEPS:-}" = 1 ]; then
   dnf -y --repo=nook-cafe download --arch="$(uname -m)" --destdir /tmp/pkg nook-cafe
+  # Without dnf install, rpm needs the key itself (dnf install imports it).
+  rpm --import "$served/nook-cafe.asc"
+  rpm --checksig /tmp/pkg/nook-cafe-*.rpm | grep -q ': digests signatures OK$' ||
+    { echo "check-repo: the package isn't signed by the key" >&2; exit 1; }
   rpm -i --nodeps /tmp/pkg/nook-cafe-*.rpm
 else
   dnf -y install nook-cafe
 fi
 rpm -q nook-cafe
+# rpm 6 (Fedora 43) puts the signature on the next line.
+rpm -qi nook-cafe | grep -A1 '^Signature' | tee /tmp/signature
+grep -q 'Key ID' /tmp/signature ||
+  { echo "check-repo: the installed package isn't signed" >&2; exit 1; }
 [ "$(rpm -q --qf '%{VERSION}' nook-cafe)" = "$version" ] || { echo "check-repo: installed the wrong version" >&2; exit 1; }
 for f in "/opt/Nook Café/nook-cafe" "/opt/Nook Café/resources/app.asar" /usr/share/applications/nook-cafe.desktop; do
   [ -e "$f" ] || { echo "check-repo: $f is missing" >&2; exit 1; }

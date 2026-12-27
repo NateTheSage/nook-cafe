@@ -167,6 +167,23 @@ jobs:
             echo "::warning::apt-get stalled or failed (attempt $attempt), retrying"
             sudo dpkg --configure -a || true
           done
+      # The DNF repository wants the release's .rpm files signed (Build's
+      # release job, from 2.3.0). For an older release, the site goes out
+      # without it, and the page offers the .rpm file.
+      - name: Are the .rpm files signed?
+        id: rpm
+        if: steps.ready.outputs.flatpak == 'true'
+        run: |
+          db=$(mktemp -d)
+          rpm --dbpath "$db" --import packaging/flatpak/nook-cafe.asc
+          signed=true
+          for f in packages/*.rpm; do
+            rpm --dbpath "$db" --checksig "$f" | grep -q ': digests signatures OK$' || signed=false
+          done
+          echo "signed=$signed" >> "$GITHUB_OUTPUT"
+          if [ "$signed" != true ]; then
+            echo "::notice::This release's .rpm files aren't signed, so the DNF repository isn't published"
+          fi
       - id: pages
         if: steps.ready.outputs.pages == 'true'
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
@@ -182,6 +199,7 @@ jobs:
         env:
           SIGNING_KEY: ${{ secrets.FLATPAK_GPG_PRIVATE_KEY }}
           SITE_URL: ${{ steps.pages.outputs.base_url }}
+          NOOK_SITE_NO_DNF: ${{ steps.rpm.outputs.signed == 'true' && '0' || '1' }}
         run: |
           if [ -z "$SIGNING_KEY" ]; then
             echo "::error::The FLATPAK_GPG_PRIVATE_KEY secret isn't set (see MAINTAINING.md)"
@@ -205,6 +223,7 @@ jobs:
           SIGNING_KEY: ${{ secrets.FLATPAK_GPG_PRIVATE_KEY }}
           SITE_URL: ${{ steps.pages.outputs.base_url }}
           TAG: ${{ inputs.tag }}
+          RPM_SIGNED: ${{ steps.rpm.outputs.signed }}
         run: |
           export GNUPGHOME=$(mktemp -d)
           trap 'rm -rf "$GNUPGHOME"' EXIT
@@ -218,14 +237,17 @@ jobs:
           # dnf takes the key as text; apt and pacman use nook-cafe.gpg.
           cp packaging/flatpak/nook-cafe.asc _site/nook-cafe.asc
           sh packaging/deb/publish-repo.sh _site/apt "$SITE_URL" "$key" packages/*.deb
-          sh packaging/rpm/publish-repo.sh _site/rpm "$SITE_URL" \
-            "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/" "$key" packages/*.rpm
+          if [ "$RPM_SIGNED" = true ]; then
+            sh packaging/rpm/publish-repo.sh _site/rpm "$SITE_URL" \
+              "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/" "$key" packages/*.rpm
+          fi
           rm -rf packages
       - name: Install from the APT and DNF repositories
         if: steps.ready.outputs.flatpak == 'true'
         timeout-minutes: 30
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
+          RPM_SIGNED: ${{ steps.rpm.outputs.signed }}
         run: |
           # As people will, in fresh systems: the site served from here, the
           # .rpm files from the release page.
@@ -239,6 +261,7 @@ jobs:
               sh /packaging/deb/check-repo.sh http://127.0.0.1:8080 "$SITE_URL"
             echo "::endgroup::"
           done
+          [ "$RPM_SIGNED" = true ] || exit 0
           for image in fedora:41 fedora:latest; do
             echo "::group::DNF in $image"
             docker run --rm --network host -v "$PWD/packaging:/packaging:ro" "$image" \

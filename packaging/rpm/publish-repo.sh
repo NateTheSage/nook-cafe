@@ -13,9 +13,10 @@
 #   repodata/repomd.xml and repomd.xml.asc (signed), and the files it lists
 #   nook-cafe.repo   the file people put in /etc/yum.repos.d
 #
-# The index is signed (repo_gpgcheck) and holds each package's SHA-256, so
-# dnf checks every package it downloads against it. The packages aren't
-# signed themselves: they're the release's own files.
+# The index is signed (repo_gpgcheck), and so is each package, in the
+# release (packaging/rpm/sign.sh): dnf checks both. Packages that aren't
+# signed by the key are refused here. NOOK_RPM_PUBLIC_KEY names another
+# public key to check them against (tests).
 set -eu
 
 out=$1
@@ -35,9 +36,14 @@ rm -rf "$out/repodata"
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
+rpm --dbpath "$work/rpmdb" --import "${NOOK_RPM_PUBLIC_KEY:-$here/../flatpak/nook-cafe.asc}"
 for rpm in "$@"; do
-  name=$(rpm -qp --qf '%{NAME}' "$rpm")
-  arch=$(rpm -qp --qf '%{ARCH}' "$rpm")
+  case $(rpm --dbpath "$work/rpmdb" --checksig "$rpm") in
+    *": digests signatures OK") ;;
+    *) echo "publish-repo: $rpm isn't signed by the key (packaging/rpm/sign.sh signs the release's)" >&2; exit 1 ;;
+  esac
+  name=$(rpm -qp --qf '%{NAME}' "$rpm" 2>/dev/null)
+  arch=$(rpm -qp --qf '%{ARCH}' "$rpm" 2>/dev/null)
   [ "$name" = nook-cafe ] || { echo "publish-repo: $rpm is $name, not nook-cafe" >&2; exit 1; }
   case $arch in x86_64|aarch64) ;; *) echo "publish-repo: $rpm is for $arch" >&2; exit 1 ;; esac
   # Under the release's own file name, which is what the index points at.
@@ -62,7 +68,7 @@ name=Nook Café
 baseurl=$site/rpm
 enabled=1
 repo_gpgcheck=1
-gpgcheck=0
+gpgcheck=1
 gpgkey=$site/nook-cafe.asc
 REPO
 
