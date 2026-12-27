@@ -161,3 +161,13 @@ test('the default concert is a copy, so changing one read doesn\'t change the ne
   first.concert.days.push(0)
   assert.deepStrictEqual(preferences.read(store(), context).concert.days, [6])
 })
+
+test('seasons: off by default, or by date; the northern hemisphere by default', () => {
+  const values = preferences.read(store(), context)
+  assert.strictEqual(values.seasons, 'off')
+  assert.strictEqual(values.hemisphere, 'north')
+  assert.strictEqual(preferences.check('seasons', 'date', context), 'date')
+  assert.strictEqual(preferences.check('hemisphere', 'south', context), 'south')
+  for (const bad of ['live', 'on', true, null]) assert.strictEqual(preferences.check('seasons', bad, context), undefined)
+  for (const bad of ['east', 'North', 1]) assert.strictEqual(preferences.check('hemisphere', bad, context), undefined)
+})

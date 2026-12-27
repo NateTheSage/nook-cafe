@@ -186,6 +186,20 @@ const template = () => `
               </select>
           </label>
           <p class="sleep-status tiny" aria-live="polite"></p>
+          <label class="sleep-timer">
+              <span data-i18n="Seasons"></span>
+              <select id="seasonsSelect">
+                <option value="off" data-i18n="the version I choose"></option>
+                <option value="date" data-i18n="follow the calendar"></option>
+              </select>
+          </label>
+          <label class="sleep-timer seasons-hemisphere">
+              <span data-i18n="Hemisphere"></span>
+              <select id="hemisphereSelect">
+                <option value="north" data-i18n="northern"></option>
+                <option value="south" data-i18n="southern"></option>
+              </select>
+          </label>
           <label>
               <input id="grandFather" type="checkbox"/>
               <span data-i18n="Grandfather clock mode"></span> <span class="tiny" data-i18n="(plays once, no loop)"></span>
@@ -452,6 +466,18 @@ const showDependent = () => {
   off('.concert-schedule input, .concert-schedule select', !settings.kkSaturday)
   off('#quietHours', !settings.tuneEnabled)
   off('#quietStart, #quietEnd', !settings.tuneEnabled || !settings.quietHours)
+  off('#hemisphereSelect', settings.seasons === 'off')
+}
+
+// With seasons on, the game list shows just the games: the calendar picks
+// their snowy and cherry blossom versions (app/hidden/seasons.js).
+const showGameList = () => {
+  const seasonal = settings.seasons !== 'off'
+  for (const option of $$('#gameSelect option')) {
+    const version = /-(snowy|rainy|cherry)$/.test(option.value)
+    option.hidden = seasonal && version
+    option.disabled = seasonal && version
+  }
 }
 
 // Show the download buttons as busy until 'downloadDoneAll'.
@@ -648,6 +674,11 @@ const showSettings = (changes) => {
   }
   if (has('tuneEnabled')) setChecked('#townTune', changes.tuneEnabled)
   if (has('fadeSeconds')) setValue('#fadeSeconds', changes.fadeSeconds)
+  if (has('seasons')) {
+    setValue('#seasonsSelect', changes.seasons)
+    showGameList()
+  }
+  if (has('hemisphere')) setValue('#hemisphereSelect', changes.hemisphere)
   if (has('quietHours')) setChecked('#quietHours', changes.quietHours)
   if (has('quietRange')) {
     setValue('#quietStart', changes.quietRange.start)
@@ -658,7 +689,7 @@ const showSettings = (changes) => {
     setValue('#concertStart', changes.concert.start)
     setValue('#concertEnd', changes.concert.end)
   }
-  if (['fadePause', 'fadeMute', 'kkSaturday', 'tuneEnabled', 'quietHours'].some(has)) showDependent()
+  if (['fadePause', 'fadeMute', 'kkSaturday', 'tuneEnabled', 'quietHours', 'seasons'].some(has)) showDependent()
   if (has('closeToBackground')) updateCloseTitle()
   if (has('lang')) setValue('#langSelect', changes.lang)
   if (has('musicSource')) setValue('#sourceSelect', changes.musicSource)
@@ -816,6 +847,8 @@ const exec = () => {
   }
   onSettingChange('.settings #openOnStartup', 'openOnStartup')
   onSettingChange('.settings #sourceSelect', 'musicSource', (el) => el.value)
+  onSettingChange('.settings #seasonsSelect', 'seasons', (el) => el.value)
+  onSettingChange('.settings #hemisphereSelect', 'hemisphere', (el) => el.value)
 
   on('.settings #lookSelect', 'change', async (e) => {
     showLook(await setSetting('look', e.currentTarget.value))

@@ -21,6 +21,7 @@ const preferences = require('./src/main/preferences')
 const { Library } = require('./src/main/library')
 const { TrayController, shareTrayIconDir } = require('./src/main/tray')
 const { SleepTimer, SLEEP_FADE_SECONDS } = require('./src/main/sleep')
+const seasons = require('./app/hidden/seasons.js')
 const autostart = require('./src/main/autostart')
 const appProtocol = require('./src/main/app-protocol')
 const sources = require('./src/main/sources')
@@ -150,7 +151,7 @@ const applyPreferences = async (changes) => {
   if ('look' in changes) applyLook()
   if (['paused', 'muted', 'soundVol', 'rainVol'].some(n => n in changes) && tray) tray.update(traySettings())
   // These change what should be kept offline.
-  if (('game' in changes || 'musicSource' in changes) && library) library.scheduleAutoSync(2000)
+  if (['game', 'musicSource', 'seasons', 'hemisphere'].some(n => n in changes) && library) library.scheduleAutoSync(2000)
   await saveAll(changes)
   if ('openOnStartup' in changes) await applyOpenOnStartup(changes.openOnStartup)
 }
@@ -161,6 +162,11 @@ const changePreference = async (name, value) => {
   const checked = preferences.check(name, value, { kkSongs })
   if (checked === undefined) return preferences.NAMES.includes(name) ? prefs[name] : null
   const changes = { [name]: checked }
+  // With seasons on, a game is chosen without its version (the calendar
+  // picks that): "New Leaf [Snowy]" becomes New Leaf.
+  const seasonsOn = name === 'seasons' ? checked !== 'off' : prefs.seasons !== 'off'
+  if (seasonsOn && name === 'game') changes.game = seasons.baseOf(checked)
+  if (name === 'seasons' && seasonsOn) changes.game = seasons.baseOf(prefs.game)
   // Only one alternative rain sound at a time.
   if (name === 'gameRain' && checked) changes.peacefulRain = false
   if (name === 'peacefulRain' && checked) changes.gameRain = false

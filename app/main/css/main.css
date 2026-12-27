@@ -1394,3 +1394,9 @@ button#quitApp {
     color: var(--danger);
     min-height: 1em;
 }
+
+/* No gap while the sleep timer is off (the line stays, for screen readers). */
+.settings p.sleep-status:empty {
+    margin: 0;
+    min-height: 0;
+}

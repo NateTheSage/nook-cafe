@@ -1,6 +1,6 @@
 'use strict'
 
-/* global OscillatorNode, kkEnabled, tune, tuneEnabled, grandFather, kkSaturday, game, savedGame, concert, quietHours, quietRange */ // the player page's own variables, read in evaluate()
+/* global OscillatorNode, kkEnabled, tune, tuneEnabled, grandFather, kkSaturday, game, savedGame, concert, quietHours, quietRange, playingGame, seasons, hemisphere */ // the player page's own variables, read in evaluate()
 
 // The window's controls that the other tests don't reach: the K.K. playlist
 // editor, the town tune editor, the language list and the remaining
@@ -205,6 +205,38 @@ test('quiet hours are saved and reach the player', async () => {
   await h.waitFor(async () => JSON.stringify(await run.player.evaluate(() => quietRange)) === '{"start":23,"end":6}', { message: 'quiet hours in the player' })
   await savedAs('quietHours', { enabled: true })
   await savedAs('quietRange', { hours: { start: 23, end: 6 } })
+})
+
+test('seasons: the game list shows just the games, and the version follows the calendar', async () => {
+  const { versionFor } = require('../../app/hidden/seasons.js')
+  await openSettings()
+  // A version chosen before turning seasons on becomes its game.
+  await run.ui.evaluate(() => window.nook.setSetting('game', 'new-leaf-snowy'))
+  await h.waitFor(() => run.player.evaluate(() => playingGame === 'new-leaf-snowy'), { message: 'New Leaf [Snowy] playing' })
+  assert.strictEqual(await run.ui.isDisabled('#hemisphereSelect'), true, 'no hemisphere while seasons are off')
+
+  await run.ui.selectOption('#seasonsSelect', 'date')
+  await savedAs('seasons', { mode: 'date' })
+  await savedAs('game', { game: 'new-leaf' })
+  assert.strictEqual(await run.ui.inputValue('#gameSelect'), 'new-leaf')
+  const shown = await run.ui.$$eval('#gameSelect option', options => options.filter(o => !o.hidden).map(o => o.value))
+  assert.deepStrictEqual(shown, ['population-growing', 'wild-world', 'new-leaf', 'new-horizons', 'pocket-camp', 'kk-slider-desktop', 'random'])
+  const north = versionFor('new-leaf', new Date(), 'north')
+  await h.waitFor(() => run.player.evaluate((v) => playingGame === v, north), { message: `${north} for today, in the north` })
+
+  // The other hemisphere, right away.
+  await run.ui.waitForSelector('#hemisphereSelect:not([disabled])')
+  await run.ui.selectOption('#hemisphereSelect', 'south')
+  await savedAs('hemisphere', { hemisphere: 'south' })
+  const south = versionFor('new-leaf', new Date(), 'south')
+  await h.waitFor(() => run.player.evaluate((v) => playingGame === v && hemisphere === 'south', south), { message: `${south} for today, in the south` })
+
+  // Off again: the full list, and the game as it is.
+  await run.ui.waitForSelector('#seasonsSelect:not([disabled])')
+  await run.ui.selectOption('#seasonsSelect', 'off')
+  await h.waitFor(() => run.player.evaluate(() => seasons === 'off' && playingGame === 'new-leaf'), { message: 'New Leaf, seasons off' })
+  assert.strictEqual(await run.ui.locator('#gameSelect option[hidden]').count(), 0, 'every version listed again')
+  assert.deepStrictEqual(run.pageErrors, [])
 })
 
 test('choosing a language translates the window and is saved', async () => {
