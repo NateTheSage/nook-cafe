@@ -24,6 +24,9 @@ function build (...flags) {
 }
 
 function checkPage ({ out, html }) {
+  // downloads.js shows one system at a time (test/e2e/site.test.js).
+  assert.match(html, /<script src="downloads\.js"><\/script>/)
+  assert.ok(fs.existsSync(path.join(out, 'downloads.js')), 'copies downloads.js')
   assert.doesNotMatch(html, /@[A-Z]+@/, 'every placeholder is filled')
   assert.doesNotMatch(html, /flatpak-repo -->/, 'no marker comments are left')
   // Files the page loads are in the site.
@@ -77,7 +80,7 @@ test('with --flatpak, the page shows how to install from the repository', { skip
   assert.match(page.html, /class="download" href="[^"]+linux-x86_64\.flatpak">x86_64</)
   assert.match(page.html, /class="download" href="[^"]+linux-aarch64\.flatpak">aarch64</)
   // And the pacman repository, signed with the same key.
-  assert.match(page.html, /<a href="#arch">\.pacman<\/a>/)
+  assert.match(page.html, /<a href="#arch">arch<\/a>/)
   assert.match(page.html, /<section id="arch"/)
   assert.match(page.html, /Server = https:\/\/example\.test\/nook-cafe\/arch\/\$arch/)
   assert.match(page.html, /pacman-key --lsign-key 958032F3E74D3D92CEE7308710323BBF820FB5D5/)
@@ -99,8 +102,8 @@ test('the build refuses to write into site/ itself', { skip }, () => {
 
 test('with --flatpak, the page shows the APT and DNF repositories too', { skip }, () => {
   const page = build('--flatpak')
-  assert.match(page.html, /<a href="#apt">\.deb<\/a>/)
-  assert.match(page.html, /<a href="#dnf">\.rpm<\/a>/)
+  assert.match(page.html, /<a href="#apt">debian &amp; ubuntu<\/a>/)
+  assert.match(page.html, /<a href="#dnf">fedora<\/a>/)
   assert.match(page.html, /<section id="apt"/)
   assert.match(page.html, /sudo wget -qO \/etc\/apt\/keyrings\/nook-cafe\.gpg \\\n {2}https:\/\/example\.test\/nook-cafe\/nook-cafe\.gpg/)
   assert.match(page.html, /https:\/\/example\.test\/nook-cafe\/apt\/nook-cafe\.sources/)

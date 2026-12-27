@@ -245,20 +245,22 @@ week.
       Ubuntu 24.04 and Fedora 41 and latest, before publishing; apt must
       refuse another key, and dnf a changed index.
     - The app leaves updates to apt or dnf when installed from them.
-- [ ] **The download page's Linux card, for more ways to install** (2.3):
-      with Flatpak, pacman, and APT and DNF repositories, the Linux card's
-      row of links, and the separate Flatpak and pacman sections below it,
-      get crowded.
-    - The Linux card goes back to a small card like Windows' and Mac's,
-      with one button per way to install: Flatpak, Debian/Ubuntu,
-      Fedora/openSUSE, Arch, snap and AppImage.
-    - Choosing one expands the card in place to show how: the repository's
-      commands to copy for the ones that have one, or the download for
-      x86_64 and arm64 for the rest. One open at a time.
-    - Works without JavaScript (each button links to its section, as now)
-      and by keyboard, with the open one announced to screen readers.
-    - Keeps the site's `flatpak-repo` markers, so the page still makes
-      sense before a repository is set up.
+- [x] **The download page, one system at a time** (2.3): with Flatpak,
+      pacman, and APT and DNF repositories, three cards side by side, and
+      each way's steps in its own section below them, got crowded.
+    - A windows / mac / linux switch over one card, starting on the
+      visitor's own system (`site/downloads.js`). Tabs, by mouse or arrow
+      keys.
+    - Each way to install is a button: Flatpak, Debian & Ubuntu, Fedora,
+      Arch, AppImage and snap on Linux; installer and portable on Windows;
+      disk image and zip on Mac. The ones with steps (the repositories, and
+      opening it the first time on Windows and Mac) open them in the card,
+      one at a time; the rest are downloads.
+    - The address follows (`#linux`, `#apt`...), so a link opens that
+      system and way.
+    - Without JavaScript, the page is as before: all three cards, and each
+      way's section below. The `flatpak-repo` and `dnf-repo` markers
+      still choose what the page offers.
 
 ## 2.4: Global Village
 

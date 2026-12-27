@@ -33,7 +33,7 @@ if [ "$(cd "$out" && pwd)" = "$here" ]; then
   exit 1
 fi
 
-for f in style.css more.js pattern.svg nunito-latin-wght-normal.woff2 \
+for f in style.css more.js downloads.js pattern.svg nunito-latin-wght-normal.woff2 \
   nunito-latin-ext-wght-normal.woff2 Nunito-OFL.txt; do
   cp "$here/$f" "$out/$f"
 done
