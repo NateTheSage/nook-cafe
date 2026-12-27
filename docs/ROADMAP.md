@@ -153,19 +153,37 @@ release as 2.2.0 on Christmas Eve.
 Around the clock: the music follows the seasons, the weather and the
 week.
 
-- [ ] **Seasons and weather:** one setting that picks each game's normal,
-      rainy, snowy or cherry blossom version, as each game has them:
-    - **Off:** the version you choose, as now.
-    - **By date:** date ranges you set, e.g. snowy from December to
-      February and cherry blossom in early April. No network needed.
-    - **Live weather (opt-in):** rainy or snowy when it's raining or
-      snowing where you are, from [Open-Meteo](https://open-meteo.com/)
-      (free for non-commercial use, no account or key). You type a town
-      once; only coordinates rounded to about 10 km are kept, and there's
-      no IP lookup. It checks at most once an hour, only while this is
-      on, and falls back to *by date* without a network. Open-Meteo's
-      data is CC BY 4.0, so it's credited in the About box and
-      `app/credits.json`.
+- [ ] **Seasons and weather:** one setting, *Seasons*, that picks each
+      game's normal, snowy or cherry blossom version for you. Decided:
+    - **Off:** as now. The game list shows every version ("New Leaf
+      [Snowy]" and so on), and the one chosen plays.
+    - **By date** (first): the list shows just the games (Population
+      Growing, City Folk, New Leaf, New Horizons, Pocket Camp, K.K.,
+      Random), and the version follows the calendar. A version chosen
+      before turning it on becomes its game.
+        - **Snowy:** 11 December to 24 February in the northern
+          hemisphere, 11 June to 24 August in the southern.
+        - **Cherry blossom:** 1 to 10 April in the north, 1 to 10 October
+          in the south. Only Population Growing has that version; the other
+          games play their normal music then.
+        - **Rainy versions:** not by date (rain can't be predicted from
+          one); they come with live weather.
+        - Pocket Camp has no versions, so it plays as now.
+        - **Hemisphere:** one setting, northern or southern, which holiday
+          mode reuses. No custom dates yet; they could come later.
+    - **Switching:** right away when *Seasons* or the hemisphere changes,
+      or the game is chosen; otherwise at the hour, so a new season starts
+      at midnight.
+    - **Shown:** the header, tray and media controls name the version
+      playing ("New Leaf, snowy, 3pm").
+    - **Live weather (opt-in, after *by date*):** rainy or snowy when it's
+      raining or snowing where you are, from
+      [Open-Meteo](https://open-meteo.com/) (free for non-commercial use,
+      no account or key). You type a town once; only coordinates rounded
+      to about 10 km are kept, and there's no IP lookup. It checks at most
+      once an hour, only while this is on, and falls back to *by date*
+      without a network. Open-Meteo's data is CC BY 4.0, so it's credited
+      in the About box and `app/credits.json`.
 - [ ] **Holiday mode:** follows the in-game holidays by the system date,
       as each game has them, and plays that game's holiday music on the day
       (or evening) where it has some, then goes back to the usual hour.
