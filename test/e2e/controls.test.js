@@ -239,6 +239,75 @@ test('seasons: the game list shows just the games, and the version follows the c
   assert.deepStrictEqual(run.pageErrors, [])
 })
 
+test('live weather: find a town, choose it, and the music follows its rain', async () => {
+  const { versionFor } = require('../../app/hidden/seasons.js')
+  await openSettings()
+  await run.ui.evaluate(() => window.nook.setSetting('game', 'new-leaf'))
+  const before = server.weatherAsks().length
+  await run.ui.waitForSelector('#seasonsSelect:not([disabled])')
+  await run.ui.selectOption('#seasonsSelect', 'live')
+  await savedAs('seasons', { mode: 'live' })
+  await run.ui.waitForSelector('.weather-place:not(.hidden)')
+  assert.match(await run.ui.textContent('#weatherStatus'), /^Search for your town/)
+  assert.strictEqual(server.weatherAsks().length, before, 'nothing asked before a town is chosen')
+
+  // Search, by Enter.
+  await run.ui.fill('#weatherTown', 'Portland')
+  await run.ui.press('#weatherTown', 'Enter')
+  await run.ui.waitForSelector('.weather-results:not(.hidden)')
+  assert.deepStrictEqual(server.weatherAsks().slice(before), ['/weather/search?name=Portland&count=5&language=en&format=json'])
+  assert.deepStrictEqual(await run.ui.$$eval('#weatherPlace option', os => os.map(o => o.textContent)),
+    ['…', 'Portland, Oregon, United States', 'Portland, Maine, United States'])
+  assert.strictEqual(await run.ui.textContent('#weatherStatus'), 'Pick your town from the list.')
+
+  // Choose one: only its name and rounded coordinates are kept.
+  await run.ui.selectOption('#weatherPlace', '0')
+  await savedAs('place', { place: { name: 'Portland, Oregon, United States', latitude: 45.5, longitude: -122.7 } })
+  await savedAs('hemisphere', { hemisphere: 'north' })
+  await h.waitFor(async () => /^Portland, Oregon, United States: not raining \(checked /.test(await run.ui.textContent('#weatherStatus')), { message: 'the weather shown' })
+  assert.ok(server.weatherAsks().includes('/weather/forecast?latitude=45.5&longitude=-122.7&current=weather_code'))
+  assert.strictEqual(await run.ui.isHidden('.weather-results'), true)
+  const dry = versionFor('new-leaf', new Date(), 'north', 'dry')
+  await h.waitFor(() => run.player.evaluate((v) => playingGame === v, dry), { message: `${dry} on a dry day` })
+
+  // It starts raining: the rainy version, right away.
+  server.state.weatherCode = 61
+  await run.app.evaluate(() => global.__weather.check())
+  await h.waitFor(() => run.player.evaluate(() => playingGame === 'new-leaf-rainy'), { message: 'New Leaf, rainy' })
+  assert.match(await run.ui.textContent('#weatherStatus'), /: raining \(checked /)
+
+  // The weather service is down: the calendar, until it's back.
+  server.state.weatherCode = null
+  await run.app.evaluate(() => { global.__weather.checkedAt -= 4 * 60 * 60 * 1000; return global.__weather.check() })
+  await h.waitFor(async () => /weather unavailable/.test(await run.ui.textContent('#weatherStatus')), { message: 'no weather shown' })
+  const calendar = versionFor('new-leaf', new Date(), 'north')
+  await h.waitFor(() => run.player.evaluate((v) => playingGame === v, calendar), { message: `${calendar} by the calendar` })
+  server.state.weatherCode = 0
+
+  // A place south of the equator is in the southern hemisphere.
+  await run.ui.evaluate(() => window.nook.setSetting('place', { name: 'Hobart, Tasmania, Australia', latitude: -42.88, longitude: 147.33 }))
+  await savedAs('hemisphere', { hemisphere: 'south' })
+
+  // Nothing found, and the search failing.
+  server.state.places = []
+  await run.ui.fill('#weatherTown', 'Qwxyz')
+  await run.ui.click('#findTown')
+  await h.waitFor(async () => /^No places found/.test(await run.ui.textContent('#weatherStatus')), { message: 'nothing found' })
+  server.state.places = null
+  await run.ui.click('#findTown')
+  await h.waitFor(async () => /^Couldn't reach/.test(await run.ui.textContent('#weatherStatus')), { message: 'the search failing' })
+
+  // Seasons off: no more weather asked for.
+  await run.ui.selectOption('#seasonsSelect', 'off')
+  await savedAs('seasons', { mode: 'off' })
+  assert.strictEqual(await run.ui.isHidden('.weather-place'), true)
+  const asked = server.weatherAsks().length
+  await run.app.evaluate(() => global.__weather.wake())
+  await new Promise(resolve => setTimeout(resolve, 300))
+  assert.strictEqual(server.weatherAsks().length, asked)
+  assert.deepStrictEqual(run.pageErrors, [])
+})
+
 test('choosing a language translates the window and is saved', async () => {
   const listed = require('../../app/main/i18n/languages.json').map(({ code, name }) => [code, name])
   assert.deepStrictEqual(await run.ui.$$eval('#langSelect option', options => options.map(o => [o.value, o.textContent])), listed, 'the list comes from languages.json')

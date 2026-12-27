@@ -15,6 +15,10 @@
         "Hosted by mn6 and by the Animal Crossing Music extension project",
         "Loop points from the Animal Crossing Music extension (zlib license)"
     ],
+    "weather": [
+        "Weather data by Open-Meteo.com (CC BY 4.0), for Seasons’ “follow the weather”",
+        "Place search by Open-Meteo, from GeoNames data (CC BY 4.0)"
+    ],
     "built with": [
         "Electron",
         "Nunito font (SIL Open Font License)",

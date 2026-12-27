@@ -6,7 +6,9 @@
 // mn6's or anyone else's server.
 //
 // It also stands in for GitHub's latest-release API at /github/releases/latest,
-// answering with state.release (404 when null).
+// answering with state.release (404 when null), and for Open-Meteo's place
+// search and current weather at /weather/search and /weather/forecast,
+// answering with state.places and state.weatherCode (500 when null).
 
 const fs = require('fs')
 const http = require('http')
@@ -23,6 +25,9 @@ const startMusicServer = async () => {
     missing: new Set(), // decoded paths answered with 404
     delayMs: 0, // wait this long before answering each track
     release: null, // e.g. { tag_name: 'v2.1.0' } for the update check
+    places: [{ name: 'Portland', latitude: 45.52345, longitude: -122.67621, admin1: 'Oregon', country: 'United States' },
+      { name: 'Portland', latitude: 43.66147, longitude: -70.25533, admin1: 'Maine', country: 'United States' }],
+    weatherCode: 0, // Open-Meteo's WMO code: 0 clear, 61 rain, 71 snow
     body: FIXTURE
   }
 
@@ -35,6 +40,14 @@ const startMusicServer = async () => {
     const urlPath = decodeURIComponent(req.url)
     state.requests.push({ method: req.method, path: urlPath })
     if (state.offline) return req.socket.destroy()
+    if (urlPath.startsWith('/weather/search?')) {
+      if (!state.places) return res.writeHead(500).end(JSON.stringify({ error: true, reason: 'test' }))
+      return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(state.places.length ? { results: state.places } : {}))
+    }
+    if (urlPath.startsWith('/weather/forecast?')) {
+      if (state.weatherCode === null) return res.writeHead(500).end(JSON.stringify({ error: true, reason: 'test' }))
+      return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ current: { time: '2026-12-27T12:00', interval: 900, weather_code: state.weatherCode } }))
+    }
     if (urlPath === '/github/releases/latest') {
       if (!state.release) return res.writeHead(404).end()
       return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(state.release))
@@ -57,6 +70,7 @@ const startMusicServer = async () => {
   return {
     url,
     state,
+    weatherAsks: () => state.requests.filter(r => r.path.startsWith('/weather/')).map(r => r.path),
     updateChecks: () => state.requests.filter(r => r.path === '/github/releases/latest').length,
     // Paths requested with GET, e.g. "/nook/new-leaf/3pm.ogg".
     fetched: () => state.requests.filter(r => r.method === 'GET').map(r => r.path),

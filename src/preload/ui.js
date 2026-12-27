@@ -5,7 +5,7 @@
 
 const { contextBridge, ipcRenderer } = require('electron')
 
-const SEND = new Set(['player:preview', 'min', 'close', 'quit', 'openProject', 'clearSettings', 'library:download', 'ui:openUpdate', 'ui:copyTuneCode'])
+const SEND = new Set(['player:preview', 'min', 'close', 'quit', 'openProject', 'clearSettings', 'library:download', 'ui:openUpdate', 'ui:copyTuneCode', 'ui:openWeatherCredit'])
 
 contextBridge.exposeInMainWorld('nook', {
   init: () => ipcRenderer.invoke('ui:init'),
@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld('nook', {
   setUpdateCheck: (enabled) => ipcRenderer.invoke('ui:setUpdateCheck', enabled),
   // Minutes until the music pauses, or 0 for off. Resolves to { minutes, endsAt }.
   setSleepTimer: (minutes) => ipcRenderer.invoke('sleep:set', minutes),
+  findPlaces: (name) => ipcRenderer.invoke('weather:search', name),
   send: (channel, arg) => {
     if (SEND.has(channel)) ipcRenderer.send(channel, arg)
   },

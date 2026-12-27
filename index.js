@@ -22,6 +22,7 @@ const { Library } = require('./src/main/library')
 const { TrayController, shareTrayIconDir } = require('./src/main/tray')
 const { SleepTimer, SLEEP_FADE_SECONDS } = require('./src/main/sleep')
 const seasons = require('./app/hidden/seasons.js')
+const { Weather } = require('./src/main/weather')
 const autostart = require('./src/main/autostart')
 const appProtocol = require('./src/main/app-protocol')
 const sources = require('./src/main/sources')
@@ -152,6 +153,7 @@ const applyPreferences = async (changes) => {
   if (['paused', 'muted', 'soundVol', 'rainVol'].some(n => n in changes) && tray) tray.update(traySettings())
   // These change what should be kept offline.
   if (['game', 'musicSource', 'seasons', 'hemisphere'].some(n => n in changes) && library) library.scheduleAutoSync(2000)
+  if ('seasons' in changes || 'place' in changes) watchWeather()
   await saveAll(changes)
   if ('openOnStartup' in changes) await applyOpenOnStartup(changes.openOnStartup)
 }
@@ -167,6 +169,8 @@ const changePreference = async (name, value) => {
   const seasonsOn = name === 'seasons' ? checked !== 'off' : prefs.seasons !== 'off'
   if (seasonsOn && name === 'game') changes.game = seasons.baseOf(checked)
   if (name === 'seasons' && seasonsOn) changes.game = seasons.baseOf(prefs.game)
+  // A place says which hemisphere it's in.
+  if (name === 'place' && checked) changes.hemisphere = checked.latitude < 0 ? 'south' : 'north'
   // Only one alternative rain sound at a time.
   if (name === 'gameRain' && checked) changes.peacefulRain = false
   if (name === 'peacefulRain' && checked) changes.gameRain = false
@@ -191,6 +195,22 @@ const sleepTimer = new SleepTimer({
 })
 // Tests (unpackaged only) end it early rather than wait.
 if (TESTING) global.__sleepTimer = sleepTimer
+
+// Live weather (src/main/weather.js), only while Seasons follows it and a
+// place is chosen. The player hears "rain", "snow" or "dry" (null while
+// unknown, when the calendar takes over); the window shows it.
+const weather = new Weather({
+  base: TESTING ? { search: `${process.env.NOOK_TEST_MUSIC_SERVER}/weather/search`, forecast: `${process.env.NOOK_TEST_MUSIC_SERVER}/weather/forecast` } : undefined,
+  log: (line) => log(line),
+  onChange: (state) => {
+    toPlayer(['weather', state.condition])
+    toWindow(['weather', state])
+  }
+})
+const watchWeather = () => weather.watch(prefs.seasons === 'live' ? prefs.place : null)
+// Tests (unpackaged only) check again rather than wait an hour.
+if (TESTING) global.__weather = weather
+
 const toggleMute = () => applyPreferences({ muted: !prefs.muted })
 
 // What the tray shows of the settings.
@@ -240,6 +260,7 @@ const toggleWindow = () => {
 
 const quit = () => {
   quitting = true
+  weather.stop()
   if (tray) tray.destroy()
   app.quit()
 }
@@ -383,7 +404,8 @@ const registerUiIpc = () => {
       updates: updates.state(),
       trayAvailable: await tray.refresh(),
       darkMode: nativeTheme.shouldUseDarkColors,
-      sleep: sleepTimer.state()
+      sleep: sleepTimer.state(),
+      weather: weather.state()
     }
   })
 
@@ -402,6 +424,22 @@ const registerUiIpc = () => {
   })
   ipcMain.on('ui:openUpdate', (event) => {
     if (fromWindow(event, 'ui')) openUpdatePage()
+  })
+
+  // Places matching a town's name, from Open-Meteo, for Seasons' "follow
+  // the weather". Only ever a short piece of text goes out.
+  ipcMain.handle('weather:search', async (event, name) => {
+    if (!fromWindow(event, 'ui') || typeof name !== 'string') return { error: 'invalid' }
+    try {
+      return { places: await weather.search(name, prefs.lang) }
+    } catch (err) {
+      log(`weather search: ${err.message}`)
+      return { error: 'unavailable' }
+    }
+  })
+  // The weather credit, Open-Meteo's site (always this address).
+  ipcMain.on('ui:openWeatherCredit', (event) => {
+    if (fromWindow(event, 'ui')) shell.openExternal('https://open-meteo.com/')
   })
 
   ipcMain.handle('sleep:set', (event, minutes) => {
@@ -470,6 +508,7 @@ const registerUiIpc = () => {
       await autostart.setOpenOnStartup(false)
       await library.clearFiles()
       prefs = preferences.read(settings, { kkSongs })
+      watchWeather()
       showChangelog = false
       applyLook()
       tray.update(traySettings())
@@ -493,7 +532,7 @@ const PLAYER_MESSAGES = new Set(['error', 'updateGame'])
 const registerPlayerIpc = () => {
   ipcMain.handle('player:init', (event) => {
     if (!fromWindow(event, 'player')) return null
-    return { settings: prefs, kkSongs }
+    return { settings: prefs, kkSongs, weather: weather.state().condition }
   })
 
   ipcMain.handle('player:chime', (event) => {
@@ -615,6 +654,8 @@ if (!app.requestSingleInstanceLock()) {
     createWindows(autostart.startedHidden())
 
     powerMonitor.on('suspend', () => { if (!prefs.paused) applyPreferences({ paused: true }) })
+    powerMonitor.on('resume', () => weather.wake())
+    watchWeather()
 
     library.scheduleAutoSync(10000)
   })

@@ -85,6 +85,7 @@ let concertOn = false // whether this hour is in a concert, as last checked
 let quietHours
 let seasons = 'off' // "date": each game's version follows the calendar
 let hemisphere = 'north'
+let weather = null // live weather's "rain", "snow" or "dry"; null without it
 let playingGame = null // the hourly game (version) last started
 let quietRange
 
@@ -164,14 +165,15 @@ const kkPlaylist = () => (kkEnabled && kkEnabled.length ? kkEnabled : kkSongs)
 
 // What should be playing right now, independent of where it is downloaded from.
 // The version the chosen game would play now (not for Random or K.K.).
-const versionNow = () => seasons === 'date' ? NookSeasons.versionFor(game, new Date(), hemisphere) : game
+const versionNow = () => seasons !== 'off' ? NookSeasons.versionFor(game, new Date(), hemisphere, liveWeather()) : game
+const liveWeather = () => seasons === 'live' ? weather : null
 
 const currentTrack = () => {
-  const seasonal = seasons === 'date'
+  const seasonal = seasons !== 'off'
   // Random picks a game; with seasons on, a game rather than a version.
   const pool = seasonal ? NookSeasons.BASE_GAMES : games
   let g = game === 'random' ? pool[~~(Math.random() * pool.length)] : game
-  if (seasonal) g = NookSeasons.versionFor(g, new Date(), hemisphere)
+  if (seasonal) g = NookSeasons.versionFor(g, new Date(), hemisphere, liveWeather())
   if (g === 'kk-slider-desktop') {
     const list = kkPlaylist()
     return { type: 'kk', song: list[~~(Math.random() * list.length)] }
@@ -480,9 +482,19 @@ const restartSound = async () => {
   if (!paused) await playSound(currentTrack())
 }
 
+// It started or stopped raining or snowing: switch to the version that
+// calls for, as in the games, if that changes what plays.
+const weatherChanged = async (condition) => {
+  weather = condition
+  if (seasons === 'live' && playingGame && !['kk-slider-desktop', 'random'].includes(game) && versionNow() !== playingGame) {
+    await restartSound()
+  }
+}
+
 // Commands from the window: notes played while composing the town tune.
 const handleCommand = async ([command, value]) => {
   if (command === 'sleepFade') sleepFade = Number(value) || 0
+  if (command === 'weather') await weatherChanged(['rain', 'snow', 'dry'].includes(value) ? value : null)
   if (command === 'skip') await skipSong(value)
   else if (command === 'playNote') await playBeep(value, 350)
   else if (command === 'playTune') await playBeeps(value)
@@ -743,6 +755,7 @@ const start = async () => {
   const data = await nook.init()
   if (!data) return
   kkSongs = data.kkSongs
+  weather = ['rain', 'snow', 'dry'].includes(data.weather) ? data.weather : null
   nook.onSettings(applySettings)
   await doMain(data.settings)
 }

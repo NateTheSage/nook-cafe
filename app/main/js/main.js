@@ -191,6 +191,7 @@ const template = () => `
               <select id="seasonsSelect">
                 <option value="off" data-i18n="the version I choose"></option>
                 <option value="date" data-i18n="follow the calendar"></option>
+                <option value="live" data-i18n="follow the weather"></option>
               </select>
           </label>
           <label class="sleep-timer seasons-hemisphere">
@@ -200,6 +201,19 @@ const template = () => `
                 <option value="south" data-i18n="southern"></option>
               </select>
           </label>
+          <div class="weather-place hidden">
+            <div class="weather-search">
+              <label for="weatherTown" data-i18n="Town"></label>
+              <input id="weatherTown" type="search" maxlength="80" spellcheck="false" autocomplete="off" aria-describedby="weatherNote"/>
+              <button id="findTown" data-i18n="find"></button>
+            </div>
+            <label class="sleep-timer weather-results hidden">
+              <span data-i18n="Choose a place"></span>
+              <select id="weatherPlace"></select>
+            </label>
+            <p id="weatherStatus" class="weather-status" aria-live="polite"></p>
+            <p id="weatherNote" class="weather-note"><span data-i18n="weather privacy"></span> <button id="weatherCredit" class="weather-credit" data-i18n="Weather data by Open-Meteo.com"></button></p>
+          </div>
           <label>
               <input id="grandFather" type="checkbox"/>
               <span data-i18n="Grandfather clock mode"></span> <span class="tiny" data-i18n="(plays once, no loop)"></span>
@@ -569,6 +583,74 @@ const sleepNames = (root, lang) => {
     if (n) option.textContent = n < 60 ? minutes.format(n) : hours.format(n / 60)
   }
 }
+// Live weather, for Seasons' "follow the weather" (src/main/weather.js):
+// where it's from, and what it's doing there.
+let weather = { place: null, condition: null, checkedAt: null }
+let weatherMessage = null // a search's outcome, until the next change
+const showWeather = () => {
+  const block = $('.weather-place')
+  if (!block || !i18n) return
+  block.classList.toggle('hidden', settings.seasons !== 'live')
+  const status = $('#weatherStatus')
+  const place = settings.place
+  let text
+  if (weatherMessage) text = i18n(weatherMessage)
+  else if (!place) text = i18n('search for your town')
+  else if (weather.condition && weather.checkedAt) {
+    const time = new Date(weather.checkedAt).toLocaleTimeString(localeOf(settings.lang), { hour: 'numeric', minute: '2-digit' })
+    const now = { rain: 'raining', snow: 'snowing', dry: 'not raining' }[weather.condition]
+    text = `${place.name}: ${i18n(now)} (${i18n('checked')} ${time})`
+  } else text = `${place.name}: ${i18n('weather unavailable')}`
+  status.textContent = text
+  $('#weatherTown').placeholder = place ? place.name : ''
+}
+
+// Look for the town typed, and offer what's found to choose from.
+let foundPlaces = []
+const findTown = async () => {
+  const name = $('#weatherTown').value.trim()
+  const results = $('.weather-results')
+  results.classList.add('hidden')
+  if (name.length < 2) {
+    weatherMessage = 'search for your town'
+    return showWeather()
+  }
+  weatherMessage = 'searching'
+  showWeather()
+  const answer = await window.nook.findPlaces(name)
+  foundPlaces = (answer && Array.isArray(answer.places)) ? answer.places : []
+  if (!answer || answer.error) weatherMessage = 'weather unreachable'
+  else if (!foundPlaces.length) weatherMessage = 'no places found'
+  else weatherMessage = 'pick your town'
+  const select = $('#weatherPlace')
+  select.replaceChildren()
+  if (foundPlaces.length) {
+    const prompt = document.createElement('option')
+    prompt.value = ''
+    prompt.textContent = '…'
+    select.append(prompt)
+    foundPlaces.forEach((place, i) => {
+      const option = document.createElement('option')
+      option.value = String(i)
+      option.textContent = place.name // text only: names come from outside
+      select.append(option)
+    })
+    results.classList.remove('hidden')
+    select.focus()
+  }
+  showWeather()
+}
+
+const choosePlace = async () => {
+  const place = foundPlaces[Number($('#weatherPlace').value)]
+  if (!place || $('#weatherPlace').value === '') return
+  $('.weather-results').classList.add('hidden')
+  $('#weatherTown').value = ''
+  weatherMessage = null
+  await setSetting('place', place)
+  $('#weatherTown').focus()
+}
+
 const showSleep = () => {
   setValue('#sleepTimer', sleep.minutes || 0)
   const status = $('.sleep-status')
@@ -622,7 +704,10 @@ const changeLang = (lang, manual, arg) => {
   sleepNames(root, lang)
   // Translations are plain text, never markup.
   for (const el of $$('[data-i18n]', root)) el.textContent = i18n(el.getAttribute('data-i18n'))
-  if (manual) showSleep()
+  if (manual) {
+    showSleep()
+    showWeather()
+  }
 
   let changelogHtml = ''
   Object.keys(changelog).forEach(e => {
@@ -651,6 +736,7 @@ const changeLang = (lang, manual, arg) => {
     $('.container').classList.add('visible')
     showSettings(settings)
     showSleep()
+    showWeather()
     showUpdates()
 
     if (arg.showChangelog) {
@@ -679,6 +765,7 @@ const showSettings = (changes) => {
     showGameList()
   }
   if (has('hemisphere')) setValue('#hemisphereSelect', changes.hemisphere)
+  if (has('seasons') || has('place')) showWeather()
   if (has('quietHours')) setChecked('#quietHours', changes.quietHours)
   if (has('quietRange')) {
     setValue('#quietStart', changes.quietRange.start)
@@ -849,6 +936,10 @@ const exec = () => {
   onSettingChange('.settings #sourceSelect', 'musicSource', (el) => el.value)
   onSettingChange('.settings #seasonsSelect', 'seasons', (el) => el.value)
   onSettingChange('.settings #hemisphereSelect', 'hemisphere', (el) => el.value)
+  on('#findTown', 'click', findTown)
+  on('#weatherTown', 'keydown', (e) => { if (e.key === 'Enter') findTown() })
+  on('#weatherPlace', 'change', choosePlace)
+  on('#weatherCredit', 'click', () => window.nook.send('ui:openWeatherCredit'))
 
   on('.settings #lookSelect', 'change', async (e) => {
     showLook(await setSetting('look', e.currentTarget.value))
@@ -1043,6 +1134,9 @@ document.addEventListener('pointerdown', () => {
 const onMessage = (arg) => {
   if (arg[0] === 'bar') {
     if (progress) progress.go(+arg[1])
+  } else if (arg[0] === 'weather') {
+    if (arg[1] && typeof arg[1] === 'object') weather = arg[1]
+    showWeather()
   } else if (arg[0] === 'sleepTimer') {
     sleep = arg[1] || sleep
     showSleep()
@@ -1091,6 +1185,7 @@ const start = async () => {
   settings = data.settings
   darkMode = !!data.darkMode
   if (data.sleep) sleep = data.sleep
+  if (data.weather) weather = data.weather
   showLook(settings.look)
   nook.onMessage(onMessage)
   nook.onSettings(onSettings)

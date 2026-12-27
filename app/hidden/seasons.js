@@ -9,6 +9,10 @@
 //   cherry blossom  1 to 10 April (north), 1 to 10 October (south)
 // Each game plays the versions it has; the rest of the year, and for a
 // season a game has no version of, its normal music.
+//
+// With live weather (src/main/weather.js), rain plays a game's rainy
+// version and falling snow its snowy one; a dry day follows the calendar,
+// so the snowy music stays all winter, as the snow does in the games.
 
 ;(() => {
   // [month (1-12), day] to [month, day], both days included. A range whose
@@ -18,15 +22,17 @@
     south: { snowy: [[6, 11], [8, 24]], cherry: [[10, 1], [10, 10]] }
   }
 
-  // The versions each game has, by season (the rainy ones come with live
-  // weather, not the calendar).
+  // The versions each game has (the rainy ones come only with live
+  // weather: the calendar can't say when it rains).
   const VERSIONS = {
-    'population-growing': { snowy: 'population-growing-snowy', cherry: 'population-growing-cherry' },
-    'wild-world': { snowy: 'wild-world-snowy' },
-    'new-leaf': { snowy: 'new-leaf-snowy' },
-    'new-horizons': { snowy: 'new-horizons-snowy' },
+    'population-growing': { snowy: 'population-growing-snowy', cherry: 'population-growing-cherry', rainy: 'population-growing-rainy' },
+    'wild-world': { snowy: 'wild-world-snowy', rainy: 'wild-world-rainy' },
+    'new-leaf': { snowy: 'new-leaf-snowy', rainy: 'new-leaf-rainy' },
+    'new-horizons': { snowy: 'new-horizons-snowy', rainy: 'new-horizons-rainy' },
     'pocket-camp': {}
   }
+  // What the weather calls for: weather.js' "rain" and "snow".
+  const WEATHER_VERSIONS = { rain: 'rainy', snow: 'snowy' }
   const BASE_GAMES = Object.keys(VERSIONS)
 
   // What the tray and the media controls call each game and version, as
@@ -68,12 +74,16 @@
     return Object.keys(seasons).find(name => inSpan(seasons[name], month, day)) || null
   }
 
-  // The version of a game to play on a date: its own season's version if it
-  // has one, else the game itself.
-  const versionFor = (game, date, hemisphere) => {
+  // The version of a game to play on a date: the weather's version if it's
+  // raining or snowing and the game has one, else its season's version if
+  // it has one, else the game itself. condition is weather.js' "rain",
+  // "snow" or "dry", or null without live weather.
+  const versionFor = (game, date, hemisphere, condition = null) => {
     const base = baseOf(game)
     const versions = VERSIONS[base]
     if (!versions) return game
+    const weather = versions[WEATHER_VERSIONS[condition]]
+    if (weather) return weather
     const season = seasonOn(date, hemisphere)
     return (season && versions[season]) || base
   }

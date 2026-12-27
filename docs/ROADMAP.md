@@ -153,7 +153,7 @@ release as 2.2.0 on Christmas Eve.
 Around the clock: the music follows the seasons, the weather and the
 week.
 
-- [ ] **Seasons and weather:** one setting, *Seasons*, that picks each
+- [x] **Seasons and weather:** one setting, *Seasons*, that picks each
       game's normal, snowy or cherry blossom version for you. Decided:
     - **Off:** as now. The game list shows every version ("New Leaf
       [Snowy]" and so on), and the one chosen plays.
@@ -176,14 +176,18 @@ week.
       at midnight.
     - **Shown:** the header, tray and media controls name the version
       playing ("New Leaf, snowy, 3pm").
-    - **Live weather (opt-in, after *by date*):** rainy or snowy when it's
-      raining or snowing where you are, from
+    - **Live weather ("follow the weather"):** rainy or snowy when it's
+      raining or snowing where you are; a dry day follows the calendar, so
+      winter stays snowy. From
       [Open-Meteo](https://open-meteo.com/) (free for non-commercial use,
       no account or key). You type a town once; only coordinates rounded
       to about 10 km are kept, and there's no IP lookup. It checks at most
       once an hour, only while this is on, and falls back to *by date*
-      without a network. Open-Meteo's data is CC BY 4.0, so it's credited
-      in the About box and `app/credits.json`.
+      without a network (or when the last answer is over three hours old).
+      Open-Meteo's data is CC BY 4.0, so "Weather data by Open-Meteo.com"
+      sits next to the weather in settings, as their terms ask, and in the
+      credits with GeoNames, whose data the town search uses. Choosing a
+      town sets the hemisphere from it.
 - [ ] **Holiday mode:** follows the in-game holidays by the system date,
       as each game has them, and plays that game's holiday music on the day
       (or evening) where it has some, then goes back to the usual hour.

@@ -218,5 +218,7 @@ test('kept offline: the selected game, and with seasons on, its snowy and cherry
   assert.deepStrictEqual(games(), ['population-growing', 'population-growing-cherry', 'population-growing-snowy'])
   await settings.set('game', { game: 'new-leaf' })
   assert.deepStrictEqual(games(), ['new-leaf', 'new-leaf-snowy'])
+  await settings.set('seasons', { mode: 'live' })
+  assert.deepStrictEqual(games(), ['new-leaf', 'new-leaf-rainy', 'new-leaf-snowy'], 'and the rainy one, following the weather')
   assert.strictEqual(lib.essentialTracks().filter(x => x.type === 'rain').length, 3, 'and the rain')
 })
