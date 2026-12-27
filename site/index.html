@@ -51,12 +51,14 @@
           <a href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-linux-amd64.snap">snap</a>
           <a href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-linux-x86_64.flatpak">.flatpak</a>
 <!-- /no-flatpak-repo -->
-          <a href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-linux-amd64.deb">.deb</a>
-          <a href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-linux-x86_64.rpm">.rpm</a>
 <!-- flatpak-repo -->
+          <a href="#apt">.deb</a>
+          <a href="#dnf">.rpm</a>
           <a href="#arch">.pacman</a>
 <!-- /flatpak-repo -->
 <!-- no-flatpak-repo -->
+          <a href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-linux-amd64.deb">.deb</a>
+          <a href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-linux-x86_64.rpm">.rpm</a>
           <a href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-linux-x64.pacman">.pacman</a>
 <!-- /no-flatpak-repo -->
         </div>
@@ -122,6 +124,61 @@
         switch to the repository later, remove it first (your settings are
         kept):</p>
       <pre>flatpak uninstall --user io.github.NateTheSage.nook-cafe</pre>
+    </section>
+    <section id="apt" class="repo" aria-labelledby="apt-title" tabindex="-1">
+      <h2 id="apt-title">apt on debian and ubuntu</h2>
+      <p class="small">for debian, ubuntu, linux mint, pop!_os and the like.
+        two ways to install: add nook café's apt repository, or download the
+        .deb file.</p>
+      <h3>the repository</h3>
+      <p class="small">it updates along with the rest of your system. in a
+        terminal:</p>
+      <pre>sudo install -d -m 0755 /etc/apt/keyrings
+sudo wget -qO /etc/apt/keyrings/nook-cafe.gpg \
+  @URL@/nook-cafe.gpg
+sudo wget -qO /etc/apt/sources.list.d/nook-cafe.sources \
+  @URL@/apt/nook-cafe.sources
+sudo apt update
+sudo apt install nook-cafe</pre>
+      <p class="small">the key is trusted for this repository alone, and
+        everything in it is signed. its fingerprint is in the
+        <a href="https://github.com/NateTheSage/nook-cafe#debian-and-ubuntu">readme</a>.</p>
+      <h3>the .deb file</h3>
+      <div class="file-buttons">
+        <a class="download" href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-linux-amd64.deb">amd64</a>
+        <a class="download" href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-linux-arm64.deb">arm64</a>
+      </div>
+      <p class="small">open it in your software center, or in a terminal:</p>
+      <pre>sudo apt install ./nook-cafe-*.deb</pre>
+      <p class="small">apt won't update it: nook café tells you when a new
+        version is out. to switch to the repository later, add it as above:
+        the next update comes from it.</p>
+    </section>
+    <section id="dnf" class="repo" aria-labelledby="dnf-title" tabindex="-1">
+      <h2 id="dnf-title">dnf on fedora</h2>
+      <p class="small">for fedora, nobara and the like. two ways to install:
+        add nook café's dnf repository, or download the .rpm file.</p>
+      <h3>the repository</h3>
+      <p class="small">it updates along with the rest of your system. in a
+        terminal:</p>
+      <pre>sudo curl -fsSLo /etc/yum.repos.d/nook-cafe.repo \
+  @URL@/rpm/nook-cafe.repo
+sudo dnf install nook-cafe</pre>
+      <p class="small">dnf asks you to trust its key the first time: check
+        that the fingerprint is 9580 32F3 E74D 3D92 CEE7 3087 1032 3BBF 820F
+        B5D5. its list of packages is signed, and each package, downloaded
+        from the <a href="https://github.com/NateTheSage/nook-cafe/releases/latest">release page</a>,
+        is checked against it.</p>
+      <h3>the .rpm file</h3>
+      <div class="file-buttons">
+        <a class="download" href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-linux-x86_64.rpm">x86_64</a>
+        <a class="download" href="https://github.com/NateTheSage/nook-cafe/releases/download/v@VERSION@/nook-cafe-@VERSION@-linux-aarch64.rpm">aarch64</a>
+      </div>
+      <p class="small">open it in your software center, or in a terminal:</p>
+      <pre>sudo dnf install ./nook-cafe-*.rpm</pre>
+      <p class="small">dnf won't update it: nook café tells you when a new
+        version is out. to switch to the repository later, add it as above:
+        the next update comes from it.</p>
     </section>
     <section id="arch" class="repo" aria-labelledby="arch-title" tabindex="-1">
       <h2 id="arch-title">pacman on arch linux</h2>

@@ -110,12 +110,15 @@ release on a branch of its own instead:
 
 GitHub Pages serves Nook Café's site at
 <https://natethesage.github.io/nook-cafe/>: the download page (`site/`),
-the Flatpak repository and the pacman repository (`arch/`).
+the Flatpak repository, the pacman repository (`arch/`), the APT
+repository (`apt/`) and the DNF repository's index (`rpm/`).
 `.github/workflows/site.yml` rebuilds it for each published release. To
 see the page locally, `npm run site` builds it into `dist/site` for the
 current version (add `-- --flatpak` for the version with the repositories'
 sections). Pages takes sites up to 1 GB; the Site run logs the size (about
-230 MB for the pacman repository, plus the Flatpak repository).
+230 MB for the pacman repository and 200 MB for the APT repository, plus
+the Flatpak repository; the DNF index is a few KB). Every repository keeps
+only the latest release, so the size stays about the same.
 
 ### The download page
 
@@ -191,6 +194,37 @@ to pacman. The release's `.pacman` file (from electron-builder) is also
 named `nook-cafe`, but its install script makes `/usr/bin/nook-cafe`
 itself, so pacman won't replace it in place: people remove the file's copy
 first, as the README says.
+
+### APT and DNF repositories
+
+Built by the Site workflow's publish job from the release's `.deb` and
+`.rpm` files, signed with the same key:
+
+- **APT** (`packaging/deb/publish-repo.sh`): the `.deb` files for amd64 and
+  arm64 with their index, under `apt/` on the site, and `nook-cafe.sources`
+  for people to put in `/etc/apt/sources.list.d`. The key is the site's
+  `nook-cafe.gpg`, trusted for this repository only (`Signed-By`).
+- **DNF** (`packaging/rpm/publish-repo.sh`): only the index (`repodata/`,
+  signed) goes on the site, under `rpm/`, with `nook-cafe.repo`. The index
+  points dnf at the release page for the packages themselves, so the site
+  doesn't carry them. dnf checks the index's signature
+  (`repo_gpgcheck=1`, with the site's `nook-cafe.asc`) and each package
+  against the checksum in it. The packages aren't signed themselves
+  (`gpgcheck=0`): they're the release's own files.
+
+Before publishing, the workflow serves the finished site locally and
+installs from both repositories as the page says, in fresh Debian 12 and
+13 and Ubuntu 24.04 containers (`packaging/deb/check-repo.sh`) and Fedora
+41 and latest (`packaging/rpm/check-repo.sh`), with dependencies from each
+distribution. The checks also make sure apt refuses the repository with
+another key, and dnf refuses an index that was changed. To run them
+yourself, serve a built site and pass its address and the site's real one.
+
+Installed from either repository, the app leaves updates to apt or dnf: it
+looks for `/etc/apt/sources.list.d/nook-cafe.sources` or
+`/etc/yum.repos.d/nook-cafe.repo` when it runs from `/opt/Nook Café`
+(`updatedByStore` in `src/main/updates.js`). A `.deb` or `.rpm` installed
+by hand, with neither file, still shows its own update notice.
 
 ## AUR
 

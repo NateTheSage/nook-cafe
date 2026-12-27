@@ -130,13 +130,15 @@ too.
 ### Which Linux package?
 
 Every Linux package is the same app; pick the one that suits your system.
-Each shows a notice when a new version is out, and you update by installing
-the newer file the same way.
+Nook Café's own repositories (APT, DNF, pacman and Flatpak) keep it up to
+date along with the rest of your system. Installed from a downloaded file
+instead, it shows a notice when a new version is out, and you update by
+installing the newer file the same way.
 
 | Package | Best for | Install |
 | --- | --- | --- |
-| `.deb` | Debian, Ubuntu, Mint, Pop!\_OS | Open it in your software center, or `sudo apt install ./nook-cafe-*.deb` |
-| `.rpm` | Fedora, RHEL, openSUSE | `sudo dnf install ./nook-cafe-*.rpm` (openSUSE: `sudo zypper install`) |
+| `.deb` | Debian, Ubuntu, Mint, Pop!\_OS | See [Debian and Ubuntu](#debian-and-ubuntu) below |
+| `.rpm` | Fedora, RHEL, openSUSE | See [Fedora](#fedora) below (openSUSE: `sudo zypper install ./nook-cafe-*.rpm`) |
 | pacman | Arch, Manjaro, EndeavourOS | See [Arch Linux](#arch-linux) below |
 | Flatpak | Any distribution with Flatpak, including immutable ones (Silverblue, SteamOS, Bazzite) | See [Flatpak](#flatpak) below |
 | `.AppImage` | Trying it without installing anything | `chmod +x nook-cafe-*.AppImage`, then run it |
@@ -180,6 +182,49 @@ are kept), then install from the repository.
 The runtime comes from Flathub, which Flatpak sets up the first
 time if it isn't there yet. Nook Café itself isn't on Flathub. Settings from
 the 1.x Flatpak (`camp.nook.nookdesktop`) don't carry over to the new app ID.
+
+### Debian and Ubuntu
+
+Nook Café has its own APT repository, for Debian, Ubuntu, Linux Mint,
+Pop!\_OS and the like, on amd64 and arm64. Add it once, and `apt upgrade`
+(and your software updater) keep Nook Café up to date:
+
+```sh
+sudo install -d -m 0755 /etc/apt/keyrings
+sudo wget -qO /etc/apt/keyrings/nook-cafe.gpg https://natethesage.github.io/nook-cafe/nook-cafe.gpg
+sudo wget -qO /etc/apt/sources.list.d/nook-cafe.sources https://natethesage.github.io/nook-cafe/apt/nook-cafe.sources
+sudo apt update
+sudo apt install nook-cafe
+```
+
+The repository is signed with the same key as the others (fingerprint
+`958032F3 E74D3D92 CEE73087 10323BBF 820FB5D5`), and apt trusts the key for
+this repository alone.
+
+You can also download the `.deb` from the release, and open it in your
+software center or run `sudo apt install ./nook-cafe-*.deb`. Then it tells
+you when a new version is out. To move to the repository, add it as above:
+the next update comes from it.
+
+### Fedora
+
+Nook Café has its own DNF repository, for Fedora and the like, on x86_64
+and aarch64. Add it once, and `dnf upgrade` (and your software center)
+keep Nook Café up to date:
+
+```sh
+sudo curl -fsSLo /etc/yum.repos.d/nook-cafe.repo https://natethesage.github.io/nook-cafe/rpm/nook-cafe.repo
+sudo dnf install nook-cafe
+```
+
+The first time, dnf asks you to trust its key: check that the fingerprint is
+`958032F3 E74D3D92 CEE73087 10323BBF 820FB5D5`. The repository's list of
+packages is signed, and lives on the site; the packages themselves are the
+release's own `.rpm` files, and dnf checks each one against the list.
+
+You can also download the `.rpm` from the release and install it with
+`sudo dnf install ./nook-cafe-*.rpm`. Then it tells you when a new version
+is out. To move to the repository, add it as above.
 
 ### Arch Linux
 
