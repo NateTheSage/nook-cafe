@@ -37,6 +37,12 @@ test('media widgets show the game and hour, and play and pause the music', async
   assert.strictEqual(playing.album, 'Nook Café')
   await h.waitFor(() => player().artUrl, { message: 'cover art' })
 
+  // A version is named as one (the tray gets the same name).
+  await run.ui.evaluate(() => window.nook.setSetting('game', 'new-leaf-snowy'))
+  await h.waitFor(() => { const p = player(); return p && p.artist[0] === 'New Leaf, snowy' }, { message: 'New Leaf, snowy in the media controls' })
+  await run.ui.evaluate(() => window.nook.setSetting('game', 'new-leaf'))
+  await h.waitFor(() => { const p = player(); return p && p.artist[0] === 'New Leaf' }, { message: 'New Leaf again' })
+
   mpris(python, 'PlayPause')
   await h.waitFor(() => run.player.evaluate('paused === true'), { message: 'paused in the player' })
   await h.waitFor(async () => (await run.ui.getAttribute('#pause', 'title')) === 'Play', { message: 'the window shows paused' })

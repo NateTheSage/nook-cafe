@@ -525,7 +525,7 @@ const registerPlayerIpc = () => {
   ipcMain.on('playing', (event, args) => {
     if (!fromWindow(event, 'player')) return
     const [game, track] = Array.isArray(args) ? args : []
-    const playing = game ? `${APP_NAME} – playing ${game} (${track})` : `${APP_NAME} – playing nothing`
+    const playing = game ? `${APP_NAME} – playing ${game} (${track})` : `${APP_NAME} – playing nothing` // "New Leaf, snowy (3pm)"
     tray.update({ playing })
   })
 }

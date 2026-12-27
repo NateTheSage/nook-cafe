@@ -252,6 +252,16 @@ week.
       and by keyboard, with the open one announced to screen readers.
     - Keeps the site's `flatpak-repo` markers, so the page still makes
       sense before a repository is set up.
+- [ ] **Security and usability review, last before the release:**
+    - **Security:** every new path in from outside or across the app's
+      walls: live weather's requests (what's sent, what's kept, bad or
+      hostile answers), the clipboard for tune codes, the settings checks
+      for the new options, and the test-only hooks (`global.__sleepTimer`)
+      staying out of packaged builds.
+    - **Usability:** the settings page, now long enough to be hard to
+      scan (group it, or move some to their own pages); every new control
+      by keyboard and screen reader on Linux, Windows and macOS; the
+      wording in each language; and what someone sees on first run.
 
 ## 2.4: Global Village
 

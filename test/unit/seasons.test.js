@@ -66,3 +66,13 @@ test('the game a version belongs to', () => {
   // Every game folder belongs to one of the base games.
   for (const g of sources.GAMES) assert.ok(BASE_GAMES.includes(baseOf(g)), g)
 })
+
+test('what the tray and media controls call each version', () => {
+  const { nameOf } = require('../../app/hidden/seasons.js')
+  assert.strictEqual(nameOf('new-leaf'), 'New Leaf')
+  assert.strictEqual(nameOf('new-leaf-snowy'), 'New Leaf, snowy')
+  assert.strictEqual(nameOf('wild-world-rainy'), 'City Folk, rainy')
+  assert.strictEqual(nameOf('population-growing-cherry'), 'Population Growing, cherry blossom')
+  assert.strictEqual(nameOf('pocket-camp'), 'Pocket Camp')
+  for (const g of sources.GAMES) assert.doesNotMatch(nameOf(g), /-/, g)
+})

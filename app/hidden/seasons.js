@@ -29,9 +29,29 @@
   }
   const BASE_GAMES = Object.keys(VERSIONS)
 
+  // What the tray and the media controls call each game and version, as
+  // in the game list ("wild-world" is City Folk's music there too).
+  const NAMES = {
+    'population-growing': 'Population Growing',
+    'wild-world': 'City Folk',
+    'new-leaf': 'New Leaf',
+    'new-horizons': 'New Horizons',
+    'pocket-camp': 'Pocket Camp'
+  }
+  const VERSION_NAMES = { snowy: 'snowy', cherry: 'cherry blossom', rainy: 'rainy' }
+
   // The game a version belongs to: "new-leaf-snowy" is New Leaf. Anything
   // else (K.K., Random) is itself.
   const baseOf = (game) => BASE_GAMES.find(base => game === base || game.startsWith(`${base}-`)) || game
+
+  // "new-leaf-snowy" is "New Leaf, snowy"; "new-leaf" is "New Leaf".
+  const nameOf = (game) => {
+    const base = baseOf(game)
+    const name = NAMES[base]
+    if (!name) return game
+    const version = VERSION_NAMES[game.slice(base.length + 1)]
+    return version ? `${name}, ${version}` : name
+  }
 
   const inSpan = ([[m1, d1], [m2, d2]], month, day) => {
     const at = month * 100 + day
@@ -58,7 +78,7 @@
     return (season && versions[season]) || base
   }
 
-  const api = { SEASONS, BASE_GAMES, baseOf, seasonOn, versionFor }
+  const api = { SEASONS, BASE_GAMES, baseOf, nameOf, seasonOn, versionFor }
   if (typeof module !== 'undefined' && module.exports) module.exports = api
   else window.NookSeasons = api
 })()

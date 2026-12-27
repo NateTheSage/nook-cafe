@@ -181,16 +181,7 @@ const currentTrack = () => {
 
 const trackLabel = (track) => track.type === 'kk'
   ? ['K.K. Slider', track.song]
-  : [convertGameToHuman(track.game), track.hour]
-
-const convertGameToHuman = (game) => {
-  const g = game.split('-')
-  const finalGame = []
-  g.forEach(gameName => {
-    finalGame.push(gameName.substring(0, 1).toUpperCase() + gameName.substring(1))
-  })
-  return finalGame.join(' ')
-}
+  : [NookSeasons.nameOf(track.game), track.hour]
 
 const soundLoaded = async (a, isSound = true, label) => {
   return new Promise(async resolve => { // eslint-disable-line no-async-promise-executor
