@@ -98,15 +98,15 @@ const openSettings = async (ui) => {
 }
 
 // Main window state, for checking minimize / hide behavior.
-const windowState = (app) => app.evaluate(({ BrowserWindow }) => {
-  const w = BrowserWindow.getAllWindows().find(w => w.getTitle() === 'Nook Café')
+const windowState = (app) => app.evaluate(({ BaseWindow }) => {
+  const w = BaseWindow.getAllWindows().find(w => w.getTitle() === 'Nook Café')
   return { visible: w.isVisible(), minimized: w.isMinimized(), minimizeCalls: global.__minimizeCalls || 0 }
 })
 
 // Count calls to minimize(): Xvfb has no window manager, so a minimized
 // window never reports isMinimized().
-const countMinimizeCalls = (app) => app.evaluate(({ BrowserWindow }) => {
-  const w = BrowserWindow.getAllWindows().find(w => w.getTitle() === 'Nook Café')
+const countMinimizeCalls = (app) => app.evaluate(({ BaseWindow }) => {
+  const w = BaseWindow.getAllWindows().find(w => w.getTitle() === 'Nook Café')
   const orig = w.minimize.bind(w)
   w.minimize = () => { global.__minimizeCalls = (global.__minimizeCalls || 0) + 1; orig() }
 })

@@ -25,6 +25,7 @@ const autostart = require('./src/main/autostart')
 const appProtocol = require('./src/main/app-protocol')
 const sources = require('./src/main/sources')
 const { UpdateChecker, updatedByStore } = require('./src/main/updates')
+const mainWindow = require('./src/main/main-window')
 
 // The automated tests (test/) serve the music from a local fake server.
 // Never honored in a packaged build.
@@ -98,6 +99,7 @@ let showChangelog = false
 // ---- State ------------------------------------------------------------------
 
 let win = null
+let winPage = null // the main window's page (its webContents)
 let playerWin = null
 let tray = null
 let library = null
@@ -107,7 +109,7 @@ let quitting = false
 const log = (...args) => { if (!app.isPackaged) console.log('[nook]', ...args) }
 
 const toWindow = (args) => {
-  if (win && !win.isDestroyed()) win.webContents.send('toWindow', args)
+  if (win && !win.isDestroyed() && !winPage.isDestroyed()) winPage.send('toWindow', args)
 }
 const toPlayer = (args) => {
   if (playerWin && !playerWin.isDestroyed()) playerWin.webContents.send('toPlayer', args)
@@ -116,8 +118,8 @@ const toPlayer = (args) => {
 // ---- Settings ---------------------------------------------------------------
 
 const toPages = (changes) => {
-  for (const w of [win, playerWin]) {
-    if (w && !w.isDestroyed()) w.webContents.send('settings:changed', changes)
+  for (const page of [winPage, playerWin && playerWin.webContents]) {
+    if (page && !page.isDestroyed()) page.send('settings:changed', changes)
   }
 }
 
@@ -259,7 +261,7 @@ appProtocol.registerScheme(protocol)
 
 // Only accept IPC from our own two pages.
 const fromWindow = (event, which) => {
-  const wc = which === 'player' ? playerWin && playerWin.webContents : win && win.webContents
+  const wc = which === 'player' ? playerWin && playerWin.webContents : win && winPage
   if (!wc || event.sender !== wc) return false
   const url = event.senderFrame && event.senderFrame.url
   return typeof url === 'string' && url.startsWith(appRoot)
@@ -292,31 +294,38 @@ const securePrefs = (preload) => ({
 const FIRST_SHOW_FALLBACK_MS = 500
 
 const createWindows = (startHidden) => {
-  win = new BrowserWindow({
-    width: 400,
-    height: 500,
-    show: false,
-    autoHideMenuBar: true,
-    transparent: true,
-    frame: false,
-    resizable: false,
-    maximizable: false,
-    title: APP_NAME,
-    icon: path.join(lookIconDir(currentLook()), 'nook.png'),
-    webPreferences: securePrefs('ui.js')
-  })
+  // Shown once its page is ready (below); on Windows, a BaseWindow for
+  // screen readers' sake (src/main/main-window.js).
+  let firstShow = () => {}
+  ;({ win, page: winPage } = mainWindow.createMainWindow({
+    kind: mainWindow.kindFor(process.platform, TESTING, process.env),
+    options: {
+      width: 400,
+      height: 500,
+      show: false,
+      autoHideMenuBar: true,
+      transparent: true,
+      frame: false,
+      resizable: false,
+      maximizable: false,
+      title: APP_NAME,
+      icon: path.join(lookIconDir(currentLook()), 'nook.png')
+    },
+    webPreferences: securePrefs('ui.js'),
+    onReady: () => firstShow()
+  }))
   // No menu bar: the window has no frame to show one in, but Electron's
   // default menu would still be listed for screen readers, and brings
   // shortcuts (reload, full screen, developer tools) that don't fit this
   // window. macOS keeps its app menu in the system menu bar.
   if (process.platform !== 'darwin') win.removeMenu()
-  win.loadURL(appProtocol.pageUrl('main/index.html'))
+  winPage.loadURL(appProtocol.pageUrl('main/index.html'))
 
   // Show the window once its first frame is painted. On Wayland, Chromium
   // doesn't paint a window that has never been mapped, so 'ready-to-show' may
   // never come: fall back to showing it shortly after the page has loaded.
   let shown = false
-  const firstShow = async () => {
+  firstShow = async () => {
     if (shown) return
     shown = true
     if (startHidden && await tray.refresh()) {
@@ -326,8 +335,7 @@ const createWindows = (startHidden) => {
       if (startHidden) win.minimize()
     }
   }
-  win.once('ready-to-show', firstShow)
-  win.webContents.once('did-finish-load', () => setTimeout(firstShow, FIRST_SHOW_FALLBACK_MS))
+  winPage.once('did-finish-load', () => setTimeout(firstShow, FIRST_SHOW_FALLBACK_MS))
 
   // The window manager's close (Alt+F4, the taskbar's "Close window") acts
   // like the close button. Quitting (tray menu, Cmd+Q, logout) still closes.
@@ -469,7 +477,7 @@ const registerUiIpc = () => {
       tray.update(traySettings())
       showUpdateState(updates.state()) // checks are back on by default
       // Restart both pages from the default settings.
-      win.webContents.reload()
+      winPage.reload()
       playerWin.webContents.reload()
       const result = await library.redownload((n) => toWindow(['bar', n]))
       if (result === 'failed') toWindow(['error', 'failedToDownload'])

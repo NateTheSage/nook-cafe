@@ -40,8 +40,9 @@ const pageLook = (ui) => ui.evaluate(() => ({
 }))
 
 // Record the icons given to the window from now on.
-const watchWindowIcon = (app) => app.evaluate(({ BrowserWindow }) => {
-  const win = BrowserWindow.getAllWindows().find(w => /main\/index\.html$/.test(w.webContents.getURL()))
+const watchWindowIcon = (app) => app.evaluate(({ BaseWindow }) => {
+  // A BrowserWindow, or on Windows a BaseWindow with the page as its view.
+  const win = BaseWindow.getAllWindows().find(w => /main\/index\.html$/.test((w.webContents || w.contentView.webContents).getURL()))
   global.__icons = []
   const setIcon = win.setIcon.bind(win)
   win.setIcon = (icon) => { global.__icons.push(String(icon)); return setIcon(icon) }

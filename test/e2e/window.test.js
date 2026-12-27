@@ -15,8 +15,8 @@ let server
 test.before(async () => { server = await startMusicServer() })
 test.after(() => server.close())
 
-const restore = (app) => app.evaluate(({ BrowserWindow }) => {
-  const w = BrowserWindow.getAllWindows().find(w => w.getTitle() === 'Nook Café')
+const restore = (app) => app.evaluate(({ BaseWindow }) => {
+  const w = BaseWindow.getAllWindows().find(w => w.getTitle() === 'Nook Café')
   w.show(); w.restore()
 })
 
@@ -62,8 +62,8 @@ test('with a tray: close hides to the tray, and so does the window manager\'s cl
 
   // Alt+F4 / the taskbar's "Close window".
   await restore(run.app)
-  await run.app.evaluate(({ BrowserWindow }) =>
-    BrowserWindow.getAllWindows().find(w => w.getTitle() === 'Nook Café').close())
+  await run.app.evaluate(({ BaseWindow }) =>
+    BaseWindow.getAllWindows().find(w => w.getTitle() === 'Nook Café').close())
   await h.waitFor(async () => !(await h.windowState(run.app)).visible, { message: 'WM close hides' })
   assert.strictEqual(await h.exitCode(run.app, 1000), 'still running')
 

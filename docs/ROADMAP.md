@@ -219,6 +219,12 @@ week.
       there's no pane over it, keeping its transparent frameless look,
       first show and tray show/hide; test with Narrator and NVDA. Drop it
       if an Electron release fixes the bug first.
+    - **On `feature/2.3-screen-readers`:** `src/main/main-window.js`
+      builds it on Windows; Mac and Linux keep the BrowserWindow. The app's
+      tests pass on both kinds (CI runs them twice, the second time with
+      `NOOK_TEST_WINDOW=base`). Still to do: try it with Narrator and NVDA
+      on Windows. The bug was still open in December 2026, reported
+      through Electron 44.
 
 - [ ] **APT and DNF repositories on the site** (2.3, or later): Debian,
       Ubuntu, Fedora and openSUSE get updates with the system's own, as Arch

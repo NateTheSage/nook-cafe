@@ -50,6 +50,12 @@ jobs:
       - run: npm ci
       - run: npm run test:unit
       - run: npm run test:e2e
+      # Again with the main window Windows uses (src/main/main-window.js),
+      # since the tests only run on Linux.
+      - name: npm run test:e2e (with the Windows main window)
+        env:
+          NOOK_TEST_WINDOW: base
+        run: npm run test:e2e
 
   # Packages: for pull requests, version tags and manual runs (not every push).
   build:

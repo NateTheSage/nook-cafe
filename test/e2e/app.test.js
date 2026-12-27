@@ -35,8 +35,8 @@ test('both windows are sandboxed, without Node.js', async () => {
     process: 'undefined',
     bridge: ['init', 'loadChime', 'loadTrack', 'onCommand', 'onSettings', 'send']
   })
-  const prefs = await run.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().map(w => {
-    const p = w.webContents.getLastWebPreferences()
+  const prefs = await run.app.evaluate(({ BaseWindow }) => BaseWindow.getAllWindows().map(w => {
+    const p = (w.webContents || w.contentView.webContents).getLastWebPreferences()
     return [p.contextIsolation, p.nodeIntegration, p.sandbox]
   }))
   assert.deepStrictEqual(prefs, [[true, false, true], [true, false, true]])
