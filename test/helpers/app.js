@@ -89,9 +89,14 @@ const launchSecondInstance = ({ server, home }) => new Promise((resolve) => {
   child.on('exit', code => resolve(code))
 })
 
-// The first run shows the changelog; go to the home page.
+// The first run shows a welcome or the changelog; go to the home page.
+// Checked and clicked in one step, in the page: answering the welcome's
+// offer goes home on its own, and the button may go in between.
 const goHome = async (ui) => {
-  if (await ui.isVisible('#home')) await ui.click('#home')
+  await ui.evaluate(() => {
+    const home = document.querySelector('#home')
+    if (home && home.offsetParent) home.click()
+  })
   await ui.waitForSelector('#settings', { state: 'visible' })
 }
 
