@@ -1,4 +1,22 @@
 {
+    "2.3.0": [
+        "The Seasonal Menu: the café's music now changes with the seasons, and with the weather outside your window. Happy New Year, and thank you for listening",
+        "Seasons, a new setting: follow the calendar, and each game plays its snowy music from 11 December to 24 February, and Population Growing its cherry blossom music from 1 to 10 April. In the southern hemisphere, from 11 June to 24 August, and 1 to 10 October",
+        "Or follow the weather: choose your town once, and the rainy or snowy music plays while it's raining or snowing there. Only the town you search for, and once an hour its location to about 10 km, are sent, to Open-Meteo. Without a connection, the calendar plays",
+        "With Seasons on, the game list shows just the games, and the header, tray and media controls name the version playing (\"New Leaf, snowy\")",
+        "K.K. concerts can play on the days and hours you choose, past midnight too, not only on Saturday from 8pm to midnight",
+        "A sleep timer, from settings or the tray: 15 minutes to 2 hours, then the music fades out and pauses",
+        "Quiet hours: no town tune between the hours you choose, 10pm to 8am unless you change them",
+        "Share your town tune as a code (\"9e19-8d1b-c0f0-5100\"): copy yours from the tune editor, or paste a friend's in to play and save it",
+        "Settings are grouped under headings (music, sound, town tune, K.K. concerts, window and music library), with each group's buttons beside it",
+        "New installs open on a welcome instead of the changelog, in your system's language if Nook Café speaks it. If you're updating, your language stays as it was",
+        "Every setting and button is translated in all six languages now: the music source setting, and the changelog and credits headings, showed in English before",
+        "Our own APT repository for Debian, Ubuntu and their relatives: add it once and Nook Café updates with the rest of your system (amd64 and arm64)",
+        "And a DNF repository for Fedora, with each .rpm file signed as well as the repository. openSUSE still uses the .rpm file for now",
+        "The download page shows one system at a time, starting with yours, and opens each way to install in place, with the commands to copy",
+        "The BSD and unix-app builds no longer accept the settings the automated tests use",
+        "Known limitation on Windows, still: Narrator's own cursor and NVDA's mouse tracking find the whole window rather than the control you're on, because of a bug in Electron. Moving with Tab and the arrow keys reads each control as usual"
+    ],
     "2.2.0": [
         "Merry Christmas Eve from the café! 🎄 Late Shift keeps the lights on after closing: pour something warm, pick one of the snowy games, and stay as late as you like. Happy holidays, and thank you for listening",
         "Night Owl, a new dark look: The Perch after closing time, in dark coffee and tan, with its own icons",
