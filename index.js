@@ -29,8 +29,10 @@ const sources = require('./src/main/sources')
 const { UpdateChecker, updatedByStore } = require('./src/main/updates')
 
 // The automated tests (test/) serve the music from a local fake server.
-// Never honored in a packaged build.
-const TESTING = !app.isPackaged && !!process.env.NOOK_TEST_MUSIC_SERVER
+// Only when run from the source folder: never in a build, including the BSD
+// and unix-app ones, which run app.asar on a system Electron, where
+// app.isPackaged is false.
+const TESTING = !app.isPackaged && !app.getAppPath().endsWith('.asar') && !!process.env.NOOK_TEST_MUSIC_SERVER
 if (TESTING) sources.useTestServer(process.env.NOOK_TEST_MUSIC_SERVER)
 
 const PROJECT_URL = pkg.homepage
@@ -200,6 +202,9 @@ if (TESTING) global.__sleepTimer = sleepTimer
 // place is chosen. The player hears "rain", "snow" or "dry" (null while
 // unknown, when the calendar takes over); the window shows it.
 const weather = new Weather({
+  // Chromium's network stack, as for the music and the update check: it
+  // follows the system's proxy settings and certificates.
+  fetch: (url, opts) => net.fetch(url, opts),
   base: TESTING ? { search: `${process.env.NOOK_TEST_MUSIC_SERVER}/weather/search`, forecast: `${process.env.NOOK_TEST_MUSIC_SERVER}/weather/forecast` } : undefined,
   log: (line) => log(line),
   onChange: (state) => {

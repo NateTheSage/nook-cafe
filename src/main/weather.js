@@ -160,9 +160,22 @@ class Weather {
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const size = Number(res.headers.get('content-length'))
     if (size > MAX_RESPONSE_BYTES) throw new Error('response too large')
-    const body = await res.text()
-    if (body.length > MAX_RESPONSE_BYTES) throw new Error('response too large')
-    return JSON.parse(body)
+    // Read it a piece at a time, and stop past the limit: an answer that
+    // doesn't give its size can't fill the memory.
+    const reader = res.body.getReader()
+    const pieces = []
+    let bytes = 0
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      bytes += value.byteLength
+      if (bytes > MAX_RESPONSE_BYTES) {
+        reader.cancel().catch(() => {})
+        throw new Error('response too large')
+      }
+      pieces.push(value)
+    }
+    return JSON.parse(Buffer.concat(pieces).toString('utf8'))
   }
 
   stop () {

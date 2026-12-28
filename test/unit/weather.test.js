@@ -13,7 +13,8 @@ const network = (answer) => {
     const res = answer(url)
     if (res instanceof Error) throw res
     const body = typeof res.body === 'string' ? res.body : JSON.stringify(res.body)
-    return { ok: (res.status || 200) < 400, status: res.status || 200, headers: { get: () => null }, text: async () => body }
+    // A real Response, without a size, as a streamed answer comes.
+    return new Response(body, { status: res.status || 200 })
   }
   return { fetch, asked }
 }
@@ -139,7 +140,7 @@ test('weather older than three hours isn\'t trusted; waking up checks again if a
 test('a place changed while its weather was being asked for doesn\'t get the old answer', async () => {
   const c = clock()
   let release
-  const slow = { fetch: (url) => new Promise(resolve => { release = () => resolve({ ok: true, headers: { get: () => null }, text: async () => JSON.stringify(current(61).body) }) }) }
+  const slow = { fetch: (url) => new Promise(resolve => { release = () => resolve(new Response(JSON.stringify(current(61).body))) }) }
   const weather = new Weather({ fetch: slow.fetch, base, now: c.now, timers: c.timers })
   const first = weather.watch(portland)
   await new Promise(resolve => setImmediate(resolve))

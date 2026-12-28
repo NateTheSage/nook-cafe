@@ -266,11 +266,24 @@ week.
       way's section below. The `flatpak-repo` and `dnf-repo` markers
       still choose what the page offers.
 - [ ] **Security and usability review, last before the release:**
-    - **Security:** every new path in from outside or across the app's
-      walls: live weather's requests (what's sent, what's kept, bad or
-      hostile answers), the clipboard for tune codes, the settings checks
-      for the new options, and the test-only hooks (`global.__sleepTimer`)
-      staying out of packaged builds.
+    - [x] **Security:** every new path in from outside or across the
+      app's walls: live weather's requests (what's sent, what's kept, bad
+      or hostile answers), the clipboard for tune codes, the settings
+      checks for the new options, and the test-only hooks
+      (`global.__sleepTimer`) staying out of packaged builds. Found and
+      fixed:
+        - The test switches worked in the BSD and unix-app builds, which
+          run `app.asar` on a system Electron, where `app.isPackaged` is
+          false. Now only a run from the source folder honors them.
+        - Live weather used Node's `fetch`, not Chromium's like the music
+          and update check, so it ignored the system's proxy and
+          certificates. Now `net.fetch`.
+        - An answer without a size was read whole before its size was
+          checked. Now it's read in pieces and stopped past 64 KB.
+      Fine as they were: tune codes (only a checked code is written to
+      the clipboard, and nothing reads it), the new settings' checks, the
+      download page's script, and the release job's signing key (in one
+      step, in a keyring that's deleted after).
     - **Usability:** the settings page, now long enough to be hard to
       scan (group it, or move some to their own pages); every new control
       by keyboard and screen reader on Linux, Windows and macOS; the
