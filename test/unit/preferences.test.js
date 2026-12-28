@@ -185,3 +185,15 @@ test('the weather\'s place: a name and coordinates, rounded to about 10 km; or n
     assert.strictEqual(preferences.check('place', bad, context), undefined, JSON.stringify(bad))
   }
 })
+
+test('a new install takes the first system language Nook Café speaks', () => {
+  const { languageFor } = require('../../src/main/preferences')
+  assert.strictEqual(languageFor(['de-DE', 'en-US']), 'de')
+  assert.strictEqual(languageFor(['nl-NL', 'fr-CA']), 'fr', 'skips one it doesn\'t speak')
+  assert.strictEqual(languageFor(['zh-Hans-CN']), 'cn')
+  assert.strictEqual(languageFor(['zh_TW.UTF-8']), 'cn')
+  assert.strictEqual(languageFor(['es_419']), 'es')
+  assert.strictEqual(languageFor(['ja-JP']), 'en', 'else English')
+  assert.strictEqual(languageFor([]), 'en')
+  assert.strictEqual(languageFor(undefined), 'en')
+})

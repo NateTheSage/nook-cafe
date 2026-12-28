@@ -33,6 +33,7 @@ let trayAvailable = false
 let settings = {}
 let rendered = false
 let musicOfferAnswered = true
+let firstRun = false // a new install's first start: a welcome, no changelog
 let downloading = false // a "download all" is running
 // Update notices (src/main/updates.js): { supported, enabled, available }.
 let updateState = { supported: false, enabled: false, available: null }
@@ -426,6 +427,7 @@ const template = () => `
           <div class="log"></div>
       </div>
       <div class="changelog page hidden">
+          <p class="welcome hidden" data-i18n="welcome" role="heading" aria-level="1"></p>
           <section class="music-offer hidden" aria-labelledby="musicOfferTitle">
               <p id="musicOfferTitle" data-i18n="musicOfferTitle" role="heading" aria-level="2"></p>
               <p data-i18n="musicOfferText"></p>
@@ -435,8 +437,10 @@ const template = () => `
               </div>
               <p class="music-offer-note" data-i18n="musicOfferLater"></p>
           </section>
-          <p data-i18n="changelog" role="heading" aria-level="1"></p>
-          <div class="log"></div>
+          <div class="whats-new">
+            <p data-i18n="changelog" role="heading" aria-level="1"></p>
+            <div class="log"></div>
+          </div>
       </div>
   </div>
 </div>
@@ -677,6 +681,8 @@ const fadeLengthNames = (root, lang) => {
 
 const changeLang = (lang, manual, arg) => {
   if (!translations[lang]) lang = 'en' // unknown or corrupted setting
+  // So screen readers read it in its language's voice.
+  document.documentElement.lang = localeOf(lang)
   i18n = key => {
     let t = translations[lang][key]
     if (!t) {
@@ -748,7 +754,11 @@ const changeLang = (lang, manual, arg) => {
 
     if (arg.showChangelog) {
       // First run (of this version): offer to download all the music,
-      // unless that was answered before.
+      // unless that was answered before. A new install gets a welcome
+      // instead of what's new: it's all new.
+      firstRun = !!arg.firstRun
+      setHidden('.welcome', !firstRun)
+      setHidden('.whats-new', firstRun)
       if (!musicOfferAnswered) setHidden('.music-offer', false)
       showPage('changelog', '#home')
     }
@@ -979,6 +989,8 @@ const exec = () => {
     await nook.answerMusicOffer(answer)
     musicOfferAnswered = true
     setHidden('.music-offer', true)
+    // On a new install, the welcome has nothing more to say.
+    if (firstRun) return showPage('home', '#settings')
     $('#home').focus()
   }
   on('#offerDownloadAll', 'click', () => answerMusicOffer('all'))
@@ -1199,7 +1211,7 @@ const start = async () => {
 
   Object.assign(replaceData, data.counts)
   rendered = true
-  changeLang(settings.lang, false, { showChangelog: data.showChangelog })
+  changeLang(settings.lang, false, { showChangelog: data.showChangelog, firstRun: data.firstRun })
   progress = progressBar($('.header'))
 }
 

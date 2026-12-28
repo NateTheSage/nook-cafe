@@ -96,6 +96,9 @@ if (settings.get('latestVersion').version && settings.get('look').look === undef
   prefs.look = 'cafe'
   settings.set('look', { look: 'cafe' }).catch(err => log('saving the look failed:', err))
 }
+// No settings from any version, back to mn6's: a new install. It opens on
+// a welcome rather than on what's new, in the system's language.
+const newInstall = !existingDataDir
 // Show the changelog on the first start of a new version.
 let showChangelog = false
 
@@ -405,6 +408,7 @@ const registerUiIpc = () => {
       settings: prefs,
       counts: library.counts(),
       showChangelog,
+      firstRun: newInstall,
       musicOfferAnswered: !!settings.get('musicOffer').answer,
       updates: updates.state(),
       trayAvailable: await tray.refresh(),
@@ -592,6 +596,12 @@ if (!app.requestSingleInstanceLock()) {
   app.on('second-instance', () => showWindow())
 
   app.whenReady().then(async () => {
+    // A new install speaks the system's language, if Nook Café does.
+    if (newInstall && settings.get('lang').lang === undefined) {
+      const lang = preferences.languageFor(app.getPreferredSystemLanguages())
+      prefs.lang = lang
+      settings.set('lang', { lang }).catch(err => log('saving the language failed:', err))
+    }
     appProtocol.handleScheme(protocol, path.join(__dirname, 'app'))
     lockDown()
 

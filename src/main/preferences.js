@@ -116,4 +116,16 @@ const read = (settings, context) => {
 // Save one (already checked) value in its stored shape.
 const write = (settings, name, value) => settings.set(name, { [PREFERENCES[name].field]: value })
 
-module.exports = { NAMES, GAMES, LANGUAGES, LOOKS, TUNE_NOTES, DEFAULT_TUNE, check, read, write }
+// A new install's language: the first of the system's preferred languages
+// ("de-DE", "zh-Hans-CN"...) that Nook Café speaks, else English. Chinese
+// is "cn" here.
+const languageFor = (locales) => {
+  for (const locale of Array.isArray(locales) ? locales : []) {
+    const base = String(locale).toLowerCase().split(/[-_.@]/)[0]
+    const code = base === 'zh' ? 'cn' : base
+    if (LANGUAGES.includes(code)) return code
+  }
+  return 'en'
+}
+
+module.exports = { NAMES, GAMES, LANGUAGES, LOOKS, TUNE_NOTES, DEFAULT_TUNE, check, read, write, languageFor }

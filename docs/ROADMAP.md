@@ -284,10 +284,28 @@ week.
       the clipboard, and nothing reads it), the new settings' checks, the
       download page's script, and the release job's signing key (in one
       step, in a keyring that's deleted after).
-    - **Usability:** the settings page, now long enough to be hard to
-      scan (group it, or move some to their own pages); every new control
-      by keyboard and screen reader on Linux, Windows and macOS; the
+    - [x] **Usability:** the settings page, now long enough to be hard
+      to scan; every new control by keyboard and screen reader; the
       wording in each language; and what someone sees on first run.
+      Found and fixed:
+        - Settings are grouped under headings (music, sound, town tune,
+          K.K. concerts, window, music library), each group's buttons
+          with it; look, language and music source are rows.
+        - 14 strings, and Italian's "Open on startup", had never been
+          translated; now they are, and the test fails on a missing one.
+          A native speaker's read before the release would still help.
+        - A checkbox's wrapped label lines up under its text.
+        - A new install opened on the changelog (Christmas notes for
+          someone who's never used it), in English whatever the system
+          spoke. It now opens on a welcome with the download offer, then
+          goes home, in the system's language if Nook Café speaks it;
+          someone updating keeps their language and sees what's new.
+          The page says its language, for screen readers.
+        - The accessibility test now reads the weather controls and the
+          tune code too.
+      Still to do by hand: Narrator and NVDA on Windows (with the
+      screen-reader branch), and VoiceOver on macOS, for the 2.3
+      controls.
 
 ## 2.4: Global Village
 

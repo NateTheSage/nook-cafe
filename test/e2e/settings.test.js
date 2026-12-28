@@ -88,8 +88,12 @@ test('reset clears settings, music and the login entry, then downloads again', a
 })
 
 test('the changelog and credits pages render', async (t) => {
-  const run = await withApp(t)
-  // First run opens on the changelog for this version.
+  // Updating from an earlier version opens on the changelog for this one.
+  const home = h.makeHome()
+  const { data } = h.paths(home)
+  fs.mkdirSync(data, { recursive: true })
+  fs.writeFileSync(path.join(data, 'latestVersion.json'), JSON.stringify({ version: '2.1.0' }))
+  const run = await withApp(t, { home })
   const version = require('../../package.json').version
   const changelog = await run.ui.$eval('.changelog', e => e.textContent)
   assert.ok(changelog.includes(version), `the changelog shows ${version}`)

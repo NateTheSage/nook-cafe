@@ -1,8 +1,9 @@
 'use strict'
 
-// The first-run offer to download all the music: shown above the changelog
-// on a new install (or the first run of a new version) until answered,
-// opt-in only, and the "download all" buttons in settings stay for later.
+// The first-run offer to download all the music: on a new install, in its
+// welcome (no changelog: it's all new); on the first run of a new version,
+// above the changelog. Until answered, opt-in only, and the "download all"
+// buttons in settings stay for later.
 
 const test = require('node:test')
 const assert = require('node:assert')
@@ -27,9 +28,11 @@ const withApp = async (t, opts = {}) => {
 const offerShown = (ui) => ui.isVisible('.music-offer')
 const kkFiles = (run) => h.soundFiles(run.sound).filter(f => f.startsWith('kk-')).length
 
-test('a new install offers to download all the music, above the changelog', async (t) => {
+test('a new install welcomes you and offers to download all the music', async (t) => {
   const run = await withApp(t)
   assert.strictEqual(await run.ui.isVisible('.changelog.page'), true)
+  assert.strictEqual(await run.ui.textContent('.welcome'), 'welcome to Nook Café')
+  assert.strictEqual(await run.ui.isVisible('.whats-new'), false, 'no changelog for a new install')
   assert.strictEqual(await offerShown(run.ui), true)
   const text = await run.ui.$eval('.music-offer', e => e.textContent)
   assert.match(text, /about 650 MB/)
@@ -51,6 +54,8 @@ test('"not now" keeps to the usual downloads and is not asked again', async (t) 
   await run.ui.click('#offerNotNow')
   await h.waitFor(async () => !(await offerShown(run.ui)), { message: 'offer hidden' })
   assert.deepStrictEqual(h.readSetting(run.data, 'musicOffer'), { answer: 'later' })
+  // The welcome said all it had to: on to the home page.
+  await run.ui.waitForSelector('#settings', { state: 'visible' })
 
   // Only rain and the selected game come down on their own.
   await h.waitFor(() => h.soundFiles(run.sound).length === 27, { timeout: 60000, interval: 500, message: 'auto-sync' })
@@ -108,7 +113,11 @@ test('upgrading from an earlier version asks too; reset does not ask again', asy
   fs.writeFileSync(path.join(data, 'latestVersion.json'), JSON.stringify({ version: '1.0.10' }))
   const run = await withApp(t, { home })
   assert.strictEqual(await offerShown(run.ui), true)
+  // Above what's new, and without the welcome.
+  assert.strictEqual(await run.ui.isVisible('.whats-new'), true)
+  assert.strictEqual(await run.ui.isVisible('.welcome'), false)
   await run.ui.click('#offerNotNow')
+  assert.strictEqual(await run.ui.isVisible('.whats-new'), true, 'what\'s new stays')
   await h.waitFor(() => h.readSetting(run.data, 'musicOffer'), { message: 'answer saved' })
 
   await h.goHome(run.ui)
@@ -141,4 +150,21 @@ test('"download all music" while offline says so and gives the buttons back', as
   await h.openSettings(run.ui)
   await h.waitFor(() => run.ui.isEnabled('#downloadHourly'), { timeout: 30000, message: 'buttons back' })
   assert.strictEqual(await run.ui.textContent('#downloadHourly'), 'download all hourly music')
+})
+
+test('a new install speaks the system\'s language; an existing one keeps its own', async (t) => {
+  const run = await withApp(t, { env: { LANG: 'de_DE.UTF-8' } })
+  await h.waitFor(() => h.readSetting(run.data, 'lang'), { message: 'language saved' })
+  assert.deepStrictEqual(h.readSetting(run.data, 'lang'), { lang: 'de' })
+  assert.strictEqual(await run.ui.textContent('.welcome'), 'Willkommen bei Nook Café')
+  assert.strictEqual(await run.ui.evaluate(() => document.documentElement.lang), 'de', 'screen readers read it in German')
+
+  // Someone updating, who never chose a language, stays in English.
+  const home = h.makeHome()
+  const { data } = h.paths(home)
+  fs.mkdirSync(data, { recursive: true })
+  fs.writeFileSync(path.join(data, 'latestVersion.json'), JSON.stringify({ version: '2.1.0' }))
+  const updated = await withApp(t, { home, env: { LANG: 'de_DE.UTF-8' } })
+  assert.strictEqual(h.readSetting(updated.data, 'lang'), null)
+  assert.strictEqual(await updated.ui.evaluate(() => document.documentElement.lang), 'en')
 })
