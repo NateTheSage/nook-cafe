@@ -317,6 +317,14 @@ p.library {
     margin-top: 25px;
 }
 
+/* The settings' groups: music, sound, town tune, K.K. concerts, window, music
+   library. */
+.settings p.group {
+    margin: 22px 0 8px;
+    text-align: center;
+    font-weight: bold;
+}
+
 button.download {
     margin-top: 10px;
     font-weight: bold;
@@ -1343,6 +1351,19 @@ button#quitApp {
     align-items: center;
     gap: 8px;
 }
+
+/* A row's name stays on one line, and its list shrinks to fit the window
+   (the music source's long names), rather than widen the page. */
+.settings label.sleep-timer > span { white-space: nowrap; display: inline-block; }
+/* "look", "language" and "music source" were headings, in lowercase; as
+   rows they start with a capital, as "Sleep timer" does. */
+.settings label.sleep-timer > span::first-letter { text-transform: uppercase; }
+.settings label.sleep-timer select {
+    min-width: 0;
+    max-width: 100%;
+    text-overflow: ellipsis;
+}
+.settings label.sleep-timer { margin-right: 15px; }
 
 .settings p.sleep-status {
     margin: 2px 0 8px 25px;

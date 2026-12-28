@@ -178,6 +178,7 @@ const template = () => `
       </div>
       <div class="settings page hidden">
           <p data-i18n="player settings" role="heading" aria-level="1"></p>
+          <p class="group" data-i18n="music" role="heading" aria-level="2"></p>
           <label class="sleep-timer">
               <span data-i18n="Sleep timer"></span>
               <select id="sleepTimer">
@@ -214,6 +215,13 @@ const template = () => `
             <p id="weatherStatus" class="weather-status" aria-live="polite"></p>
             <p id="weatherNote" class="weather-note"><span data-i18n="weather privacy"></span> <button id="weatherCredit" class="weather-credit" data-i18n="Weather data by Open-Meteo.com"></button></p>
           </div>
+          <label class="sleep-timer">
+              <span data-i18n="music source"></span>
+              <select id="sourceSelect">
+                <option value="nook" data-i18n="sourceNook"></option>
+                <option value="acmusicext" data-i18n="sourceAcmusicext"></option>
+              </select>
+          </label>
           <label>
               <input id="grandFather" type="checkbox"/>
               <span data-i18n="Grandfather clock mode"></span> <span class="tiny" data-i18n="(plays once, no loop)"></span>
@@ -226,6 +234,7 @@ const template = () => `
               <input class="rains" id="peacefulRain" type="checkbox"/>
               <span data-i18n="Use no-thunder rain sound"></span>
           </label>
+          <p class="group" data-i18n="sound" role="heading" aria-level="2"></p>
           <label>
               <input id="fadePause" type="checkbox"/>
               <span data-i18n="Fade in and out when pausing"></span>
@@ -240,6 +249,7 @@ const template = () => `
                 ${FADE_SECONDS.map(n => `<option value="${n}"></option>`).join('')}
               </select>
           </label>
+          <p class="group" data-i18n="town tune" role="heading" aria-level="2"></p>
           <div class="towntune-setting">
             <label>
                 <input id="townTune" type="checkbox"/>
@@ -253,6 +263,10 @@ const template = () => `
           <div class="schedule" role="group" aria-labelledby="quietHoursLabel">
             ${hourRangeHtml('quiet', 'quietHoursLabel')}
           </div>
+          <div class="btnContainer">
+            <button class="towntune-custom" id="towntune_customize" data-i18n="customize town tune"></button>
+          </div>
+          <p class="group" data-i18n="K.K. concerts" role="heading" aria-level="2"></p>
           <label class="kk-label">
             <input id="kkSaturday" type="checkbox"/>
             <span id="concertLabel" data-i18n="K.K. concerts"></span>
@@ -263,6 +277,23 @@ const template = () => `
             </div>
             ${hourRangeHtml('concert', 'concertLabel')}
           </div>
+          <div class="btnContainer">
+            <button id="kkCustomize" data-i18n="customize k.k. playlist"></button>
+          </div>
+          <p class="group" data-i18n="window" role="heading" aria-level="2"></p>
+          <label class="sleep-timer">
+              <span data-i18n="look"></span>
+              <select id="lookSelect">
+                <option value="system" data-i18n="lookSystem"></option>
+                <option value="cafe" data-i18n="lookCafe"></option>
+                <option value="night" data-i18n="lookNight"></option>
+                <option value="classic" data-i18n="lookClassic"></option>
+              </select>
+          </label>
+          <label class="sleep-timer">
+              <span data-i18n="language"></span>
+              <select id="langSelect">${languageOptions()}</select>
+          </label>
           <label>
               <input id="openOnStartup" type="checkbox"/>
               <span data-i18n="Open on startup"></span>
@@ -275,31 +306,7 @@ const template = () => `
               <input id="updateCheck" type="checkbox"/>
               <span data-i18n="Check for updates"></span>
           </label>
-          <div class="btnContainer">
-            <button id="kkCustomize" data-i18n="customize k.k. playlist"></button>
-            <button class="towntune-custom" id="towntune_customize" data-i18n="customize town tune"></button>
-          </div>
-          <label class="lang-label">
-            <p data-i18n="look"></p>
-              <select id="lookSelect">
-                <option value="system" data-i18n="lookSystem"></option>
-                <option value="cafe" data-i18n="lookCafe"></option>
-                <option value="night" data-i18n="lookNight"></option>
-                <option value="classic" data-i18n="lookClassic"></option>
-              </select>
-          </label>
-          <label class="lang-label">
-            <p data-i18n="language"></p>
-              <select id="langSelect">${languageOptions()}</select>
-          </label>
-          <label class="lang-label">
-            <p data-i18n="music source"></p>
-              <select id="sourceSelect">
-                <option value="nook" data-i18n="sourceNook"></option>
-                <option value="acmusicext" data-i18n="sourceAcmusicext"></option>
-              </select>
-          </label>
-          <p class="library" data-i18n="music library" role="heading" aria-level="2"></p>
+          <p class="group library" data-i18n="music library" role="heading" aria-level="2"></p>
           <span class="libraryCount" data-i18n="{{downloadedFiles}}/{{totalFiles}} hourly music files downloaded"></span>
           <span class="libraryCount" data-i18n="{{downloadedKKFiles}}/{{totalKKFiles}} k.k. music files downloaded"></span>
           <span class="libraryCount" data-i18n="{{downloadedRainFiles}}/{{totalRainFiles}} rain sound files downloaded"></span>
