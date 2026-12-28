@@ -15,6 +15,7 @@ const media = window.NookMedia.createMediaControls({
 })
 const NookLoudness = window.NookLoudness // app/hidden/loudness.js
 const NookSchedule = window.NookSchedule // app/hidden/schedule.js
+const NookSeasons = window.NookSeasons // app/hidden/seasons.js
 
 // Each note's slice of chime.ogg, in seconds.
 const CHIME_SPRITES = {
@@ -82,6 +83,10 @@ let kkSaturday // K.K.'s concerts on (the setting's first name)
 let concert // when: { days, start, end }
 let concertOn = false // whether this hour is in a concert, as last checked
 let quietHours
+let seasons = 'off' // "date": each game's version follows the calendar
+let hemisphere = 'north'
+let weather = null // live weather's "rain", "snow" or "dry"; null without it
+let playingGame = null // the hourly game (version) last started
 let quietRange
 
 const tunes = [
@@ -159,8 +164,16 @@ const setMuted = (value, { fade = false } = {}) => {
 const kkPlaylist = () => (kkEnabled && kkEnabled.length ? kkEnabled : kkSongs)
 
 // What should be playing right now, independent of where it is downloaded from.
+// The version the chosen game would play now (not for Random or K.K.).
+const versionNow = () => seasons !== 'off' ? NookSeasons.versionFor(game, new Date(), hemisphere, liveWeather()) : game
+const liveWeather = () => seasons === 'live' ? weather : null
+
 const currentTrack = () => {
-  const g = game === 'random' ? games[~~(Math.random() * games.length)] : game
+  const seasonal = seasons !== 'off'
+  // Random picks a game; with seasons on, a game rather than a version.
+  const pool = seasonal ? NookSeasons.BASE_GAMES : games
+  let g = game === 'random' ? pool[~~(Math.random() * pool.length)] : game
+  if (seasonal) g = NookSeasons.versionFor(g, new Date(), hemisphere, liveWeather())
   if (g === 'kk-slider-desktop') {
     const list = kkPlaylist()
     return { type: 'kk', song: list[~~(Math.random() * list.length)] }
@@ -170,16 +183,7 @@ const currentTrack = () => {
 
 const trackLabel = (track) => track.type === 'kk'
   ? ['K.K. Slider', track.song]
-  : [convertGameToHuman(track.game), track.hour]
-
-const convertGameToHuman = (game) => {
-  const g = game.split('-')
-  const finalGame = []
-  g.forEach(gameName => {
-    finalGame.push(gameName.substring(0, 1).toUpperCase() + gameName.substring(1))
-  })
-  return finalGame.join(' ')
-}
+  : [NookSeasons.nameOf(track.game), track.hour]
 
 const soundLoaded = async (a, isSound = true, label) => {
   return new Promise(async resolve => { // eslint-disable-line no-async-promise-executor
@@ -332,6 +336,7 @@ const decode = async (res) => {
 const playSound = async (track) => {
   if (!track) return
   if (track.type === 'kk' && !track.known) remember(track.song)
+  playingGame = track.type === 'hourly' ? track.game : null
   const res = await nook.loadTrack(track)
   const audioBuffer = await decode(res)
 
@@ -477,9 +482,19 @@ const restartSound = async () => {
   if (!paused) await playSound(currentTrack())
 }
 
+// It started or stopped raining or snowing: switch to the version that
+// calls for, as in the games, if that changes what plays.
+const weatherChanged = async (condition) => {
+  weather = condition
+  if (seasons === 'live' && playingGame && !['kk-slider-desktop', 'random'].includes(game) && versionNow() !== playingGame) {
+    await restartSound()
+  }
+}
+
 // Commands from the window: notes played while composing the town tune.
 const handleCommand = async ([command, value]) => {
   if (command === 'sleepFade') sleepFade = Number(value) || 0
+  if (command === 'weather') await weatherChanged(['rain', 'snow', 'dry'].includes(value) ? value : null)
   if (command === 'skip') await skipSong(value)
   else if (command === 'playNote') await playBeep(value, 350)
   else if (command === 'playTune') await playBeeps(value)
@@ -510,6 +525,8 @@ const applySettings = async (changes) => {
   if (has('concert')) concert = changes.concert
   if (has('quietHours')) quietHours = changes.quietHours
   if (has('quietRange')) quietRange = changes.quietRange
+  if (has('seasons')) seasons = changes.seasons
+  if (has('hemisphere')) hemisphere = changes.hemisphere
   if (has('game')) game = savedGame = changes.game
 
   if (has('paused') && changes.paused !== paused) {
@@ -528,6 +545,12 @@ const applySettings = async (changes) => {
     const was = game
     checkConcert()
     if (game !== was && !paused) await restartSound()
+  }
+  // Seasons switch the version right away, if that changes what plays (Random
+  // keeps its pick until the hour).
+  if ((has('seasons') || has('hemisphere')) && !has('game') && playingGame &&
+      !['kk-slider-desktop', 'random'].includes(game) && versionNow() !== playingGame) {
+    await restartSound()
   }
   if (['grandFather', 'game', 'musicSource'].some(has) ||
       (has('kkEnabled') && game === 'kk-slider-desktop')) {
@@ -582,6 +605,8 @@ const doMain = async (settings) => {
   concert = settings.concert
   quietHours = settings.quietHours
   quietRange = settings.quietRange
+  seasons = settings.seasons
+  hemisphere = settings.hemisphere
 
   // If the bundled chime can't be decoded, play the hour without it.
   try {
@@ -730,6 +755,7 @@ const start = async () => {
   const data = await nook.init()
   if (!data) return
   kkSongs = data.kkSongs
+  weather = ['rain', 'snow', 'dry'].includes(data.weather) ? data.weather : null
   nook.onSettings(applySettings)
   await doMain(data.settings)
 }

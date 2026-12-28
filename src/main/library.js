@@ -11,6 +11,7 @@ const fs = require('fs')
 const fsp = fs.promises
 const path = require('path')
 const sources = require('./sources')
+const seasons = require('../../app/hidden/seasons.js')
 
 // Give up if a server doesn't answer, or a transfer stalls, for this long.
 // (Not a limit on total time, so slow connections still finish.)
@@ -322,13 +323,18 @@ class Library {
   }
 
   // What is needed right now: every rain sound plus the selected game's
-  // hourly music. Small (tens of MB), and nothing is fetched twice.
-  // "Random" and K.K. are downloaded as they play, or with the buttons.
+  // hourly music, and with seasons on, the game's seasonal versions too
+  // (and its rainy one, when following the weather), so they play offline. Small (tens of MB), and nothing is fetched
+  // twice. "Random" and K.K. are downloaded as they play, or with the buttons.
   essentialTracks () {
     const game = this.settings.get('game').game || 'new-leaf'
     const tracks = [...sources.allRainTracks()]
-    if (sources.GAMES.includes(game)) {
-      tracks.push(...sources.hoursForGame(game).map(hour => ({ type: 'hourly', game, hour })))
+    const mode = this.settings.get('seasons').mode
+    const games = mode === 'date' || mode === 'live'
+      ? sources.GAMES.filter(g => seasons.baseOf(g) === seasons.baseOf(game) && (mode === 'live' || !g.endsWith('-rainy')))
+      : [game]
+    for (const g of games.filter(g => sources.GAMES.includes(g))) {
+      tracks.push(...sources.hoursForGame(g).map(hour => ({ type: 'hourly', game: g, hour })))
     }
     return tracks
   }

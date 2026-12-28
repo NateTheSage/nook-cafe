@@ -11,6 +11,8 @@
 // left on disk until the setting is changed.
 
 const sources = require('./sources')
+const seasons = require('../../app/hidden/seasons.js')
+const { checkPlace } = require('./weather')
 
 const GAMES = [...sources.GAMES, 'kk-slider-desktop', 'random']
 // app/main/i18n/languages.json lists the languages; English is the fallback.
@@ -21,6 +23,7 @@ const LOOKS = ['system', 'cafe', 'night', 'classic']
 const TUNE_NOTES = ['zZz', '-', 'G0', 'A1', 'B1', 'C1', 'D1', 'E1', 'F1', 'G1', 'A2', 'B2', 'C2', 'D2', 'E2', '?']
 const TUNE_LENGTH = 16
 const FADE_SECONDS = [0.5, 1, 1.5, 2, 3, 5]
+const SEASON_MODES = ['off', 'date', 'live']
 const DEFAULT_TUNE = ['G1', 'E2', '-', 'G1', 'F1', 'D2', '-', 'B2', 'C2', 'zZz', '?', 'zZz', 'C1', '-', 'zZz', 'zZz']
 
 // Each check returns the value to store, or undefined to refuse it.
@@ -73,7 +76,16 @@ const PREFERENCES = {
   fadeSeconds: { field: 'seconds', fallback: 1.5, check: oneOf(FADE_SECONDS) },
   lang: { field: 'lang', fallback: 'en', check: oneOf(LANGUAGES) },
   look: { field: 'look', fallback: 'system', check: oneOf(LOOKS) },
-  musicSource: { field: 'source', fallback: sources.DEFAULT_SOURCE, check: oneOf(Object.keys(sources.SOURCES)) }
+  musicSource: { field: 'source', fallback: sources.DEFAULT_SOURCE, check: oneOf(Object.keys(sources.SOURCES)) },
+  // Seasons (app/hidden/seasons.js): "off" plays the version chosen; "date"
+  // picks each game's snowy or cherry blossom version by the calendar;
+  // "live" also plays the rainy or snowy one when the weather where you are
+  // says so (src/main/weather.js).
+  seasons: { field: 'mode', fallback: 'off', check: oneOf(SEASON_MODES) },
+  hemisphere: { field: 'hemisphere', fallback: 'north', check: oneOf(Object.keys(seasons.SEASONS)) },
+  // Where the weather is from: { name, latitude, longitude }, rounded to
+  // 0.1°, or null.
+  place: { field: 'place', fallback: null, check: (v) => v === null ? null : (checkPlace(v) || undefined) }
 }
 
 const NAMES = Object.keys(PREFERENCES)

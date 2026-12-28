@@ -1,6 +1,6 @@
 'use strict'
 
-/* global OscillatorNode, kkEnabled, tune, tuneEnabled, grandFather, kkSaturday, game, savedGame, concert, quietHours, quietRange */ // the player page's own variables, read in evaluate()
+/* global OscillatorNode, kkEnabled, tune, tuneEnabled, grandFather, kkSaturday, game, savedGame, concert, quietHours, quietRange, playingGame, seasons, hemisphere */ // the player page's own variables, read in evaluate()
 
 // The window's controls that the other tests don't reach: the K.K. playlist
 // editor, the town tune editor, the language list and the remaining
@@ -205,6 +205,107 @@ test('quiet hours are saved and reach the player', async () => {
   await h.waitFor(async () => JSON.stringify(await run.player.evaluate(() => quietRange)) === '{"start":23,"end":6}', { message: 'quiet hours in the player' })
   await savedAs('quietHours', { enabled: true })
   await savedAs('quietRange', { hours: { start: 23, end: 6 } })
+})
+
+test('seasons: the game list shows just the games, and the version follows the calendar', async () => {
+  const { versionFor } = require('../../app/hidden/seasons.js')
+  await openSettings()
+  // A version chosen before turning seasons on becomes its game.
+  await run.ui.evaluate(() => window.nook.setSetting('game', 'new-leaf-snowy'))
+  await h.waitFor(() => run.player.evaluate(() => playingGame === 'new-leaf-snowy'), { message: 'New Leaf [Snowy] playing' })
+  assert.strictEqual(await run.ui.isDisabled('#hemisphereSelect'), true, 'no hemisphere while seasons are off')
+
+  await run.ui.selectOption('#seasonsSelect', 'date')
+  await savedAs('seasons', { mode: 'date' })
+  await savedAs('game', { game: 'new-leaf' })
+  assert.strictEqual(await run.ui.inputValue('#gameSelect'), 'new-leaf')
+  const shown = await run.ui.$$eval('#gameSelect option', options => options.filter(o => !o.hidden).map(o => o.value))
+  assert.deepStrictEqual(shown, ['population-growing', 'wild-world', 'new-leaf', 'new-horizons', 'pocket-camp', 'kk-slider-desktop', 'random'])
+  const north = versionFor('new-leaf', new Date(), 'north')
+  await h.waitFor(() => run.player.evaluate((v) => playingGame === v, north), { message: `${north} for today, in the north` })
+
+  // The other hemisphere, right away.
+  await run.ui.waitForSelector('#hemisphereSelect:not([disabled])')
+  await run.ui.selectOption('#hemisphereSelect', 'south')
+  await savedAs('hemisphere', { hemisphere: 'south' })
+  const south = versionFor('new-leaf', new Date(), 'south')
+  await h.waitFor(() => run.player.evaluate((v) => playingGame === v && hemisphere === 'south', south), { message: `${south} for today, in the south` })
+
+  // Off again: the full list, and the game as it is.
+  await run.ui.waitForSelector('#seasonsSelect:not([disabled])')
+  await run.ui.selectOption('#seasonsSelect', 'off')
+  await h.waitFor(() => run.player.evaluate(() => seasons === 'off' && playingGame === 'new-leaf'), { message: 'New Leaf, seasons off' })
+  assert.strictEqual(await run.ui.locator('#gameSelect option[hidden]').count(), 0, 'every version listed again')
+  assert.deepStrictEqual(run.pageErrors, [])
+})
+
+test('live weather: find a town, choose it, and the music follows its rain', async () => {
+  const { versionFor } = require('../../app/hidden/seasons.js')
+  await openSettings()
+  await run.ui.evaluate(() => window.nook.setSetting('game', 'new-leaf'))
+  const before = server.weatherAsks().length
+  await run.ui.waitForSelector('#seasonsSelect:not([disabled])')
+  await run.ui.selectOption('#seasonsSelect', 'live')
+  await savedAs('seasons', { mode: 'live' })
+  await run.ui.waitForSelector('.weather-place:not(.hidden)')
+  assert.match(await run.ui.textContent('#weatherStatus'), /^Search for your town/)
+  assert.strictEqual(server.weatherAsks().length, before, 'nothing asked before a town is chosen')
+
+  // Search, by Enter.
+  await run.ui.fill('#weatherTown', 'Portland')
+  await run.ui.press('#weatherTown', 'Enter')
+  await run.ui.waitForSelector('.weather-results:not(.hidden)')
+  assert.deepStrictEqual(server.weatherAsks().slice(before), ['/weather/search?name=Portland&count=5&language=en&format=json'])
+  assert.deepStrictEqual(await run.ui.$$eval('#weatherPlace option', os => os.map(o => o.textContent)),
+    ['…', 'Portland, Oregon, United States', 'Portland, Maine, United States'])
+  assert.strictEqual(await run.ui.textContent('#weatherStatus'), 'Pick your town from the list.')
+
+  // Choose one: only its name and rounded coordinates are kept.
+  await run.ui.selectOption('#weatherPlace', '0')
+  await savedAs('place', { place: { name: 'Portland, Oregon, United States', latitude: 45.5, longitude: -122.7 } })
+  await savedAs('hemisphere', { hemisphere: 'north' })
+  await h.waitFor(async () => /^Portland, Oregon, United States: not raining \(checked /.test(await run.ui.textContent('#weatherStatus')), { message: 'the weather shown' })
+  assert.ok(server.weatherAsks().includes('/weather/forecast?latitude=45.5&longitude=-122.7&current=weather_code'))
+  assert.strictEqual(await run.ui.isHidden('.weather-results'), true)
+  const dry = versionFor('new-leaf', new Date(), 'north', 'dry')
+  await h.waitFor(() => run.player.evaluate((v) => playingGame === v, dry), { message: `${dry} on a dry day` })
+
+  // It starts raining: the rainy version, right away.
+  server.state.weatherCode = 61
+  await run.app.evaluate(() => global.__weather.check())
+  await h.waitFor(() => run.player.evaluate(() => playingGame === 'new-leaf-rainy'), { message: 'New Leaf, rainy' })
+  assert.match(await run.ui.textContent('#weatherStatus'), /: raining \(checked /)
+
+  // The weather service is down: the calendar, until it's back.
+  server.state.weatherCode = null
+  await run.app.evaluate(() => { global.__weather.checkedAt -= 4 * 60 * 60 * 1000; return global.__weather.check() })
+  await h.waitFor(async () => /weather unavailable/.test(await run.ui.textContent('#weatherStatus')), { message: 'no weather shown' })
+  const calendar = versionFor('new-leaf', new Date(), 'north')
+  await h.waitFor(() => run.player.evaluate((v) => playingGame === v, calendar), { message: `${calendar} by the calendar` })
+  server.state.weatherCode = 0
+
+  // A place south of the equator is in the southern hemisphere.
+  await run.ui.evaluate(() => window.nook.setSetting('place', { name: 'Hobart, Tasmania, Australia', latitude: -42.88, longitude: 147.33 }))
+  await savedAs('hemisphere', { hemisphere: 'south' })
+
+  // Nothing found, and the search failing.
+  server.state.places = []
+  await run.ui.fill('#weatherTown', 'Qwxyz')
+  await run.ui.click('#findTown')
+  await h.waitFor(async () => /^No places found/.test(await run.ui.textContent('#weatherStatus')), { message: 'nothing found' })
+  server.state.places = null
+  await run.ui.click('#findTown')
+  await h.waitFor(async () => /^Couldn't reach/.test(await run.ui.textContent('#weatherStatus')), { message: 'the search failing' })
+
+  // Seasons off: no more weather asked for.
+  await run.ui.selectOption('#seasonsSelect', 'off')
+  await savedAs('seasons', { mode: 'off' })
+  assert.strictEqual(await run.ui.isHidden('.weather-place'), true)
+  const asked = server.weatherAsks().length
+  await run.app.evaluate(() => global.__weather.wake())
+  await new Promise(resolve => setTimeout(resolve, 300))
+  assert.strictEqual(server.weatherAsks().length, asked)
+  assert.deepStrictEqual(run.pageErrors, [])
 })
 
 test('choosing a language translates the window and is saved', async () => {

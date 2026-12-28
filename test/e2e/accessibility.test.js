@@ -60,15 +60,16 @@ test('a screen reader hears a name for every control, and the tune in words', as
   await h.waitFor(() => read().some(c => c.name === 'Unmute' && c.pressed), { message: 'mute reads as pressed, "Unmute"' })
   await run.ui.click('#mute')
 
-  const settings = await page('settings', () => run.ui.click('#settings'), cs => cs.some(c => c.name === 'K.K. concerts'))
-  assert.deepStrictEqual(unnamed(settings), [], 'every control in settings has a name')
-  // The hours say whose they are, and the days their full names.
-  for (const name of ['Quiet hours, with no town tune from', 'Quiet hours, with no town tune until', 'K.K. concerts from', 'K.K. concerts until', 'Saturday']) {
-    assert.ok(settings.some(c => c.name === name), `"${name}" is there`)
-  }
-  // The rest of the page, scrolled into view.
+  // Settings is longer than the window: read it in three views.
+  const settings = await page('settings', () => run.ui.click('#settings'), cs => cs.some(c => c.name === 'Sleep timer'))
+  const middle = await page('middle of settings', () => run.ui.evaluate(() => document.querySelector('#concertStart').scrollIntoView({ block: 'center' })), cs => cs.some(c => c.name === 'K.K. concerts from'))
   const lower = await page('lower settings', () => run.ui.evaluate(() => document.querySelector('#lookSelect').scrollIntoView()), cs => cs.some(c => c.name === 'look'))
-  assert.deepStrictEqual(unnamed(lower), [], 'every control lower in settings has a name')
+  const all = [...settings, ...middle, ...lower]
+  assert.deepStrictEqual(unnamed(all), [], 'every control in settings has a name')
+  // The hours say whose they are, and the days their full names.
+  for (const name of ['Sleep timer', 'Seasons', 'Hemisphere', 'Quiet hours, with no town tune from', 'Quiet hours, with no town tune until', 'K.K. concerts from', 'K.K. concerts until', 'Saturday']) {
+    assert.ok(all.some(c => c.name === name), `"${name}" is there`)
+  }
 
   const tune = await page('tune', () => run.ui.click('#towntune_customize'), cs => cs.some(c => c.name === 'note 1'))
   assert.deepStrictEqual(unnamed(tune), [], 'every control in the tune editor has a name')

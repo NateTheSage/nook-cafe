@@ -161,3 +161,27 @@ test('the default concert is a copy, so changing one read doesn\'t change the ne
   first.concert.days.push(0)
   assert.deepStrictEqual(preferences.read(store(), context).concert.days, [6])
 })
+
+test('seasons: off by default, by date or by the weather; the northern hemisphere by default', () => {
+  const values = preferences.read(store(), context)
+  assert.strictEqual(values.seasons, 'off')
+  assert.strictEqual(values.hemisphere, 'north')
+  assert.strictEqual(preferences.check('seasons', 'date', context), 'date')
+  assert.strictEqual(preferences.check('hemisphere', 'south', context), 'south')
+  assert.strictEqual(preferences.check('seasons', 'live', context), 'live')
+  for (const bad of ['weather', 'on', true, null]) assert.strictEqual(preferences.check('seasons', bad, context), undefined)
+  for (const bad of ['east', 'North', 1]) assert.strictEqual(preferences.check('hemisphere', bad, context), undefined)
+})
+
+test('the weather\'s place: a name and coordinates, rounded to about 10 km; or none', () => {
+  assert.strictEqual(preferences.read(store(), context).place, null)
+  assert.deepStrictEqual(preferences.check('place', { name: 'Portland, Oregon, United States', latitude: 45.52345, longitude: -122.67621 }, context),
+    { name: 'Portland, Oregon, United States', latitude: 45.5, longitude: -122.7 })
+  assert.strictEqual(preferences.check('place', null, context), null)
+  // Only those three things are kept.
+  assert.deepStrictEqual(Object.keys(preferences.check('place', { name: 'Oslo', latitude: 59.9, longitude: 10.7, ip: '1.2.3.4' }, context)), ['name', 'latitude', 'longitude'])
+  for (const bad of [{ name: '', latitude: 1, longitude: 1 }, { name: 'X', latitude: 91, longitude: 0 }, { name: 'X', latitude: 0, longitude: -181 },
+    { name: 'X', latitude: '1', longitude: 1 }, { name: 'X', latitude: NaN, longitude: 1 }, 'Oslo', [], 7]) {
+    assert.strictEqual(preferences.check('place', bad, context), undefined, JSON.stringify(bad))
+  }
+})
