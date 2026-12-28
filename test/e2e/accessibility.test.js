@@ -71,8 +71,24 @@ test('a screen reader hears a name for every control, and the tune in words', as
     assert.ok(all.some(c => c.name === name), `"${name}" is there`)
   }
 
+  // Following the weather: the town search, the places found and the
+  // credit (a link to Open-Meteo, as a button).
+  const weather = await page('weather', async () => {
+    await run.ui.evaluate(() => document.querySelector('#seasonsSelect').scrollIntoView())
+    await run.ui.selectOption('#seasonsSelect', 'live')
+    await run.ui.fill('#weatherTown', 'Portland')
+    await run.ui.click('#findTown')
+    await run.ui.waitForSelector('.weather-results:not(.hidden)')
+  }, cs => cs.some(c => c.name === 'Choose a place'))
+  assert.deepStrictEqual(unnamed(weather), [], 'every weather control has a name')
+  for (const name of ['Town', 'find', 'Choose a place', 'Weather data by Open-Meteo.com']) {
+    assert.ok(weather.some(c => c.name === name), `"${name}" is there`)
+  }
+  await run.ui.selectOption('#seasonsSelect', 'off')
+
   const tune = await page('tune', () => run.ui.click('#towntune_customize'), cs => cs.some(c => c.name === 'note 1'))
   assert.deepStrictEqual(unnamed(tune), [], 'every control in the tune editor has a name')
+  for (const name of ['tune code', 'use code']) assert.ok(tune.some(c => c.name === name), `"${name}" is there`)
   const notes = tune.filter(c => c.role === 'slider')
   assert.deepStrictEqual(notes.map(c => c.name), Array.from({ length: 16 }, (_, i) => `note ${i + 1}`))
   const words = /^(rest|hold|random|(low |high )?[A-G])$/

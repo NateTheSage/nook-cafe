@@ -33,7 +33,7 @@ test('languages.json lists each language once, with a file and a name', () => {
 })
 
 for (const { code, file } of languages) {
-  test(`${code} (${file}) matches English`, (t) => {
+  test(`${code} (${file}) matches English`, () => {
     const strings = read(file)
     for (const [key, value] of Object.entries(strings)) {
       assert(Object.hasOwn(english, key), `${code}: "${key}" isn't an English key`)
@@ -42,8 +42,9 @@ for (const { code, file } of languages) {
       assert.doesNotMatch(value, /<[a-z/!]/i, `${code}: "${key}" has no markup`)
       assert.deepStrictEqual(placeholders(value), placeholders(english[key]), `${code}: "${key}" keeps the placeholders`)
     }
+    // Each language has every string: a missing one would show in English.
     const missing = Object.keys(english).filter(k => !Object.hasOwn(strings, k))
-    if (missing.length) t.diagnostic(`${code}: ${missing.length} not translated yet (shown in English): ${missing.join(' | ')}`)
+    assert.deepStrictEqual(missing, [], `${code}: not translated (shown in English)`)
   })
 }
 

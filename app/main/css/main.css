@@ -536,6 +536,17 @@ html:not(.keyboard) :focus-visible {
     display: block;
 }
 
+/* A checkbox and its one line of text: if the text wraps (German,
+   French...), it lines up under itself, not under the box. */
+.settings label:has(> input[type="checkbox"]:first-child + span:last-child) {
+    display: flex;
+    align-items: baseline;
+    gap: 5px; /* the space a line of text had */
+}
+.settings label:has(> input[type="checkbox"]:first-child + span:last-child) > input {
+    flex: none;
+}
+
 .settings label.fade-length {
     display: flex;
     align-items: center;
