@@ -60,11 +60,13 @@ test('a screen reader hears a name for every control, and the tune in words', as
   await h.waitFor(() => read().some(c => c.name === 'Unmute' && c.pressed), { message: 'mute reads as pressed, "Unmute"' })
   await run.ui.click('#mute')
 
-  // Settings is longer than the window: read it in three views.
+  // Settings is longer than the window: read it in views, one per group
+  // that might fall between the others on a given screen.
   const settings = await page('settings', () => run.ui.click('#settings'), cs => cs.some(c => c.name === 'Sleep timer'))
+  const quiet = await page('town tune settings', () => run.ui.evaluate(() => document.querySelector('#quietStart').scrollIntoView({ block: 'center' })), cs => cs.some(c => c.name === 'Quiet hours, with no town tune from'))
   const middle = await page('middle of settings', () => run.ui.evaluate(() => document.querySelector('#concertStart').scrollIntoView({ block: 'center' })), cs => cs.some(c => c.name === 'K.K. concerts from'))
   const lower = await page('lower settings', () => run.ui.evaluate(() => document.querySelector('#lookSelect').scrollIntoView()), cs => cs.some(c => c.name === 'Look'))
-  const all = [...settings, ...middle, ...lower]
+  const all = [...settings, ...quiet, ...middle, ...lower]
   assert.deepStrictEqual(unnamed(all), [], 'every control in settings has a name')
   // The hours say whose they are, and the days their full names.
   for (const name of ['Sleep timer', 'Seasons', 'Hemisphere', 'Quiet hours, with no town tune from', 'Quiet hours, with no town tune until', 'K.K. concerts from', 'K.K. concerts until', 'Saturday']) {
