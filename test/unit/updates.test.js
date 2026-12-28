@@ -69,7 +69,7 @@ test('Flatpak and Snap builds are left to their stores', () => {
   // The Arch package, which pacman updates (its launcher says so).
   assert.ok(updatedByStore({ NOOK_UPDATED_BY: 'pacman' }))
   assert.ok(!updatedByStore({ NOOK_UPDATED_BY: '' }))
-  assert.ok(!updatedByStore({}))
+  assert.ok(!updatedByStore({}, { execPath: '/usr/bin/node', exists: () => true }))
 })
 
 test('the API address comes from the project page, and nothing else', () => {
@@ -168,4 +168,13 @@ test('unsupported builds never ask', async () => {
   assert.strictEqual(await updates.check({ force: true }), null)
   assert.strictEqual(gh.calls.length, 0)
   assert.deepStrictEqual(updates.state(), { supported: false, enabled: false, available: null })
+})
+
+test('a .deb or .rpm is left to apt or dnf only when installed from the repositories', () => {
+  const opt = '/opt/Nook Café/nook-cafe'
+  const files = (...present) => (f) => present.includes(f)
+  assert.ok(updatedByStore({}, { execPath: opt, exists: files('/etc/apt/sources.list.d/nook-cafe.sources') }))
+  assert.ok(updatedByStore({}, { execPath: opt, exists: files('/etc/yum.repos.d/nook-cafe.repo') }))
+  assert.ok(!updatedByStore({}, { execPath: opt, exists: files() }), 'downloaded by hand: Nook Café says when there\'s a new version')
+  assert.ok(!updatedByStore({}, { execPath: '/home/me/Nook Café.AppImage', exists: files('/etc/apt/sources.list.d/nook-cafe.sources') }), 'an AppImage beside the repository')
 })

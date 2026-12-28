@@ -224,38 +224,47 @@ week.
       first show and tray show/hide; test with Narrator and NVDA. Drop it
       if an Electron release fixes the bug first.
 
-- [ ] **APT and DNF repositories on the site** (2.3, or later): Debian,
-      Ubuntu, Fedora and openSUSE get updates with the system's own, as Arch
-      does from the pacman repository.
-    - **APT:** the `.deb` files for x86_64 and arm64 in `pool/`, with a
-      signed `InRelease`/`Release` and `Packages`. The download page and
-      README show adding the key (with `signed-by`) and the sources line.
-    - **DNF/zypper:** a signed `repodata/` and a `nook-cafe.repo` file. The
-      repository's index points at the `.rpm` files on the GitHub release
-      (`xml:base`), so they don't take up room on the site. The `.rpm`
-      files are signed in the Build, before the attestation, so the
-      release's copies are the signed ones.
+- [x] **APT and DNF repositories on the site** (2.3): Debian, Ubuntu and
+      Fedora get updates with the system's own, as Arch does from the
+      pacman repository.
+    - **APT:** the `.deb` files for amd64 and arm64 under `apt/` on the
+      site, with a signed `InRelease`/`Release` and `Packages`. The
+      download page and README show adding the key (`Signed-By`, for this
+      repository alone) and `nook-cafe.sources`.
+    - **DNF:** only a signed `repodata/` and `nook-cafe.repo` on the site;
+      the index points at the `.rpm` files on the GitHub release
+      (`xml:base`), so they take no room there. dnf checks the index's
+      signature, each package's checksum in it, and each package's own
+      signature: the Build's release job signs the `.rpm` files before the
+      attestation (`gpgcheck=1`, from 2.3.0).
+    - **openSUSE (later):** zypper ignores `xml:base` and looks for the
+      packages beside the index, so the DNF repository doesn't work there.
+      Putting the `.rpm` files on the site would fix it, for about 180 MB
+      more. Until then, openSUSE uses the `.rpm` file.
     - Both signed with the key the site already uses for Flatpak and
       pacman; no new key.
-    - **Room:** GitHub Pages allows 1 GB a site. The site is about 450 MB;
-      the debs add about 190 MB. Only the current version is kept.
-    - **Tests:** CI installs from the finished repositories in Debian and
-      Fedora containers, with signatures required, before publishing, as
-      it does for pacman.
-- [ ] **The download page's Linux card, for more ways to install** (2.3):
-      with Flatpak, pacman, and APT and DNF repositories, the Linux card's
-      row of links, and the separate Flatpak and pacman sections below it,
-      get crowded.
-    - The Linux card goes back to a small card like Windows' and Mac's,
-      with one button per way to install: Flatpak, Debian/Ubuntu,
-      Fedora/openSUSE, Arch, snap and AppImage.
-    - Choosing one expands the card in place to show how: the repository's
-      commands to copy for the ones that have one, or the download for
-      x86_64 and arm64 for the rest. One open at a time.
-    - Works without JavaScript (each button links to its section, as now)
-      and by keyboard, with the open one announced to screen readers.
-    - Keeps the site's `flatpak-repo` markers, so the page still makes
-      sense before a repository is set up.
+    - **Room:** the debs add about 200 MB to the site (about 650 MB of
+      Pages' 1 GB). Only the current version is kept.
+    - **Tests:** the Site workflow installs from both, in Debian 12 and 13,
+      Ubuntu 24.04 and Fedora 41 and latest, before publishing; apt must
+      refuse another key, and dnf a changed index.
+    - The app leaves updates to apt or dnf when installed from them.
+- [x] **The download page, one system at a time** (2.3): with Flatpak,
+      pacman, and APT and DNF repositories, three cards side by side, and
+      each way's steps in its own section below them, got crowded.
+    - A windows / mac / linux switch over one card, starting on the
+      visitor's own system (`site/downloads.js`). Tabs, by mouse or arrow
+      keys.
+    - Each way to install is a button: Flatpak, Debian & Ubuntu, Fedora,
+      Arch, AppImage and snap on Linux; installer and portable on Windows;
+      disk image and zip on Mac. The ones with steps (the repositories, and
+      opening it the first time on Windows and Mac) open them in the card,
+      one at a time; the rest are downloads.
+    - The address follows (`#linux`, `#apt`...), so a link opens that
+      system and way.
+    - Without JavaScript, the page is as before: all three cards, and each
+      way's section below. The `flatpak-repo` and `dnf-repo` markers
+      still choose what the page offers.
 - [ ] **Security and usability review, last before the release:**
     - **Security:** every new path in from outside or across the app's
       walls: live weather's requests (what's sent, what's kept, bad or

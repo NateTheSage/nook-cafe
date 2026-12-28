@@ -16,12 +16,17 @@ const RELEASE = `https://github.com/NateTheSage/nook-cafe/releases/download/v${v
 const skip = process.platform === 'win32' && 'needs sh'
 
 function build (...flags) {
+  const env = { ...process.env, NOOK_SITE_NO_DNF: '' }
+  if (flags.at(-1) && typeof flags.at(-1) === 'object') Object.assign(env, flags.pop())
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'nook-site-'))
-  execFileSync('sh', [path.join(root, 'site', 'build.sh'), out, 'https://example.test/nook-cafe/', version, ...flags], { stdio: 'pipe' })
+  execFileSync('sh', [path.join(root, 'site', 'build.sh'), out, 'https://example.test/nook-cafe/', version, ...flags], { stdio: 'pipe', env })
   return { out, html: fs.readFileSync(path.join(out, 'index.html'), 'utf8') }
 }
 
 function checkPage ({ out, html }) {
+  // downloads.js shows one system at a time (test/e2e/site.test.js).
+  assert.match(html, /<script src="downloads\.js"><\/script>/)
+  assert.ok(fs.existsSync(path.join(out, 'downloads.js')), 'copies downloads.js')
   assert.doesNotMatch(html, /@[A-Z]+@/, 'every placeholder is filled')
   assert.doesNotMatch(html, /flatpak-repo -->/, 'no marker comments are left')
   // Files the page loads are in the site.
@@ -57,7 +62,9 @@ test('the screenshots software centers show are The Perch first, and on the site
 
 test('the download page on its own says nothing about the Flatpak repository', { skip }, () => {
   const page = build()
-  assert.doesNotMatch(page.html, /flatpakref|flatpakrepo|nook-cafe\.gpg|id="flatpak"|id="arch"|pacman-key/)
+  assert.doesNotMatch(page.html, /flatpakref|flatpakrepo|nook-cafe\.gpg|id="flatpak"|id="arch"|id="apt"|id="dnf"|pacman-key/)
+  assert.match(page.html, /linux-amd64\.deb">\.deb</, 'offers the .deb file')
+  assert.match(page.html, /linux-x86_64\.rpm">\.rpm</, 'offers the .rpm file')
   assert.match(page.html, /linux-x64\.pacman"/, 'offers the .pacman file')
   assert.match(page.html, /linux-x86_64\.flatpak"/, 'offers the .flatpak file')
   assert.match(page.html, /class="main-pick" href="[^"]+\.AppImage"/, 'starts Linux with the AppImage')
@@ -73,7 +80,7 @@ test('with --flatpak, the page shows how to install from the repository', { skip
   assert.match(page.html, /class="download" href="[^"]+linux-x86_64\.flatpak">x86_64</)
   assert.match(page.html, /class="download" href="[^"]+linux-aarch64\.flatpak">aarch64</)
   // And the pacman repository, signed with the same key.
-  assert.match(page.html, /<a href="#arch">\.pacman<\/a>/)
+  assert.match(page.html, /<a href="#arch">arch<\/a>/)
   assert.match(page.html, /<section id="arch"/)
   assert.match(page.html, /Server = https:\/\/example\.test\/nook-cafe\/arch\/\$arch/)
   assert.match(page.html, /pacman-key --lsign-key 958032F3E74D3D92CEE7308710323BBF820FB5D5/)
@@ -91,4 +98,27 @@ test('the build refuses a version that is not a release', { skip }, () => {
 test('the build refuses to write into site/ itself', { skip }, () => {
   const site = path.join(root, 'site')
   assert.throws(() => execFileSync('sh', [path.join(site, 'build.sh'), site, '.', version], { stdio: 'pipe' }))
+})
+
+test('with --flatpak, the page shows the APT and DNF repositories too', { skip }, () => {
+  const page = build('--flatpak')
+  assert.match(page.html, /<a href="#apt">debian &amp; ubuntu<\/a>/)
+  assert.match(page.html, /<a href="#dnf">fedora<\/a>/)
+  assert.match(page.html, /<section id="apt"/)
+  assert.match(page.html, /sudo wget -qO \/etc\/apt\/keyrings\/nook-cafe\.gpg \\\n {2}https:\/\/example\.test\/nook-cafe\/nook-cafe\.gpg/)
+  assert.match(page.html, /https:\/\/example\.test\/nook-cafe\/apt\/nook-cafe\.sources/)
+  assert.match(page.html, /<section id="dnf"/)
+  assert.match(page.html, /https:\/\/example\.test\/nook-cafe\/rpm\/nook-cafe\.repo/)
+  for (const file of ['linux-amd64.deb">amd64', 'linux-arm64.deb">arm64', 'linux-x86_64.rpm">x86_64', 'linux-aarch64.rpm">aarch64']) {
+    assert.ok(page.html.includes(file), file)
+  }
+  checkPage(page)
+})
+
+test('for a release with unsigned .rpm files, the page leaves out the DNF repository', { skip }, () => {
+  const page = build('--flatpak', { NOOK_SITE_NO_DNF: '1' })
+  assert.doesNotMatch(page.html, /id="dnf"|href="#dnf"|nook-cafe\.repo/)
+  assert.match(page.html, /linux-x86_64\.rpm">\.rpm</, 'offers the .rpm file instead')
+  assert.match(page.html, /<section id="apt"/, 'the APT repository stays')
+  checkPage(page)
 })

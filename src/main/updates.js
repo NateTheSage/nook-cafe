@@ -37,11 +37,20 @@ const isNewer = (a, b) => {
   return false
 }
 
-// Is this a build that a store updates for the user?
-const updatedByStore = (env = process.env) =>
+// The .deb and .rpm install under /opt; their repositories' files, which
+// people add to install from them (the download page, packaging/deb and
+// packaging/rpm).
+const DEB_RPM_DIR = '/opt/Nook Café/'
+const REPO_FILES = ['/etc/apt/sources.list.d/nook-cafe.sources', '/etc/yum.repos.d/nook-cafe.repo']
+
+// Is this a build that a store or a package manager updates for the user?
+// The .deb and .rpm count only when installed from Nook Café's repositories:
+// downloaded by hand, nothing updates them.
+const updatedByStore = (env = process.env, { execPath = process.execPath, exists = require('fs').existsSync } = {}) =>
   (!!env.FLATPAK_ID && env.NOOK_FLATPAK_BUNDLE !== '1') ||
   (!!env.SNAP && !/^x\d+$/.test(env.SNAP_REVISION || '')) ||
-  env.NOOK_UPDATED_BY === 'pacman'
+  env.NOOK_UPDATED_BY === 'pacman' ||
+  (typeof execPath === 'string' && execPath.startsWith(DEB_RPM_DIR) && REPO_FILES.some(f => exists(f)))
 
 // https://github.com/<owner>/<repo> -> its latest-release API URL.
 const latestReleaseApi = (projectUrl) => {
