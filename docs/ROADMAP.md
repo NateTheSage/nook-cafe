@@ -151,7 +151,8 @@ release as 2.2.0 on Christmas Eve.
 ## 2.3: Seasonal Menu
 
 Around the clock: the music follows the seasons, the weather and the
-week.
+week, and K.K. plays on special days. Reviewed for security and usability;
+ready to release as 2.3.0 at the New Year.
 
 - [x] **Seasons and weather:** one setting, *Seasons*, that picks each
       game's normal, snowy or cherry blossom version for you. Decided:
@@ -265,7 +266,7 @@ week.
     - Without JavaScript, the page is as before: all three cards, and each
       way's section below. The `flatpak-repo` and `dnf-repo` markers
       still choose what the page offers.
-- [ ] **Security and usability review, last before the release:**
+- [x] **Security and usability review, last before the release:**
     - [x] **Security:** every new path in from outside or across the
       app's walls: live weather's requests (what's sent, what's kept, bad
       or hostile answers), the clipboard for tune codes, the settings

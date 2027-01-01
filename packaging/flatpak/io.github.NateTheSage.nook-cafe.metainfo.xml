@@ -57,6 +57,18 @@
   </branding>
   <releases>
 
+    <release version="2.3.0" date="2027-01-01">
+      <description>
+        <ul>
+          <li>Seasons: each game's snowy and cherry blossom music by the calendar, or its rainy and snowy music with the weather where you are</li>
+          <li>Holiday mode: a K.K. song on New Year's Day, Valentine's Day, the first day of cherry blossom season and your birthday</li>
+          <li>K.K. concerts on the days and hours you choose, a sleep timer, and quiet hours with no town tune</li>
+          <li>Share your town tune as a code</li>
+          <li>Settings grouped under headings, and a welcome in your system's language</li>
+          <li>APT and DNF repositories for Debian, Ubuntu and Fedora</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.2.0" date="2026-12-24">
       <description>
         <ul>
