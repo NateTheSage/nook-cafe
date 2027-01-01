@@ -565,7 +565,7 @@ html:not(.keyboard) :focus-visible {
 /* The small lists: the fade length, and the concert and quiet hours. The
    arrow's band fits them, with the arrow in its middle. */
 .settings label.fade-length select,
-.settings label.sleep-timer select,
+.settings .sleep-timer select,
 .settings .schedule select {
     width: auto;
     height: 2em;
@@ -1346,7 +1346,8 @@ button#quitApp {
 }
 
 /* The sleep timer, at the top of settings, and when it will stop. */
-.settings label.sleep-timer {
+.settings label.sleep-timer,
+.settings div.sleep-timer {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -1354,16 +1355,27 @@ button#quitApp {
 
 /* A row's name stays on one line, and its list shrinks to fit the window
    (the music source's long names), rather than widen the page. */
-.settings label.sleep-timer > span { white-space: nowrap; display: inline-block; }
+.settings .sleep-timer > span { white-space: nowrap; display: inline-block; }
 /* "look", "language" and "music source" were headings, in lowercase; as
    rows they start with a capital, as "Sleep timer" does. */
-.settings label.sleep-timer > span::first-letter { text-transform: uppercase; }
-.settings label.sleep-timer select {
+.settings .sleep-timer > span::first-letter { text-transform: uppercase; }
+.settings .sleep-timer select {
     min-width: 0;
     max-width: 100%;
     text-overflow: ellipsis;
 }
-.settings label.sleep-timer { margin-right: 15px; }
+.settings .sleep-timer { margin-right: 15px; }
+/* The birthday's two lists, lined up with the rows above. */
+.settings div.sleep-timer { margin: 0 15px 5px 25px; }
+/* The special days, under holiday mode, as small as the weather note. */
+.settings p.holiday-status:empty { display: none; }
+.settings p.holiday-days {
+    margin: 0 15px 8px 47px;
+    text-align: left;
+    font-weight: normal;
+    font-size: 11px;
+    color: var(--text-muted);
+}
 
 .settings p.sleep-status {
     margin: 2px 0 8px 25px;

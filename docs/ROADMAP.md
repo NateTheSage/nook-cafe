@@ -188,18 +188,29 @@ week.
       sits next to the weather in settings, as their terms ask, and in the
       credits with GeoNames, whose data the town search uses. Choosing a
       town sets the hemisphere from it.
-- [ ] **Holiday mode:** follows the in-game holidays by the system date,
-      as each game has them, and plays that game's holiday music on the day
-      (or evening) where it has some, then goes back to the usual hour.
-    - Fixed dates come from a table; moving ones (a holiday on the fourth
-      Thursday, or tied to the spring full moon) are worked out from the
-      calendar. Nothing comes from the network.
-    - Uses the computer's date and time zone, with a choice of northern
-      or southern hemisphere for the holidays that depend on it, shared
-      with *Seasons and weather*.
-    - Off by default. While on, the header shows the holiday's name, and
-      the tray and media controls show it as the game's title does now.
-    - Where a game has no music for a holiday, the hour plays as usual.
+- [x] **Holiday mode:** on special days, a fitting K.K. song, worked out from
+      the computer's date alone (`app/hidden/holidays.js`). Neither music
+      source has the games' own holiday music, so K.K. stands in:
+    - New Year's Day (K.K. Parade), Valentine's Day (K.K. Love Song), the
+      first day of cherry blossom season (Spring Blossoms: 1 April in the
+      north, 1 October in the south, with Seasons' hemisphere) and your
+      birthday (K.K. Birthday), set as a month and day in settings.
+    - The day's song plays once as each hour starts, once in the evening
+      (from 8pm) or all day in place of the hourly music, as chosen. Next
+      goes on to the usual music.
+    - Off by default. The tray and media controls name the day ("K.K.
+      Slider, New Year's Day"), and the songs are kept for offline use.
+    - Reviewed (security and usability), after it was built: the birthday
+      and the other settings stay on the computer and go through the same
+      checks as every setting; nothing new is fetched but the four songs.
+      Fixed: a fade could wait for good if the volume changed during it,
+      which with track changes queued would have stopped every later one.
+      Added: a line saying today's special day, or the next one and its
+      date, and the evening's hour beside "once in the evening". Checked:
+      names for screen readers, and all six languages fit the window.
+    - Later: the games' own holiday music (Toy Day, the countdown, Bunny
+      Day, the festivals), if a music source has it, with the moving days
+      worked out from the calendar.
 - [x] **Town tune sharing:** the tune editor shows the tune as a code, 16
       hexadecimal digits, one per note (`9e19-8d1b-c0f0-5100`), to copy;
       pasting one in and choosing *use code* sets the notes, to play and

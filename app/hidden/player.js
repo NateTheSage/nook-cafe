@@ -16,6 +16,7 @@ const media = window.NookMedia.createMediaControls({
 const NookLoudness = window.NookLoudness // app/hidden/loudness.js
 const NookSchedule = window.NookSchedule // app/hidden/schedule.js
 const NookSeasons = window.NookSeasons // app/hidden/seasons.js
+const NookHolidays = window.NookHolidays // app/hidden/holidays.js
 
 // Each note's slice of chime.ogg, in seconds.
 const CHIME_SPRITES = {
@@ -87,6 +88,11 @@ let seasons = 'off' // "date": each game's version follows the calendar
 let hemisphere = 'north'
 let weather = null // live weather's "rain", "snow" or "dry"; null without it
 let playingGame = null // the hourly game (version) last started
+let holidays = false // holiday mode
+let holidayPlay = 'hourly' // when the day's song plays (app/hidden/holidays.js)
+let birthday = null
+let holidayDone = null // which day's song last played, and when: "day date hour", or "day date" for the evening
+let playingHoliday = null // the day whose song is playing (its id), or null
 let quietRange
 
 const tunes = [
@@ -168,7 +174,28 @@ const kkPlaylist = () => (kkEnabled && kkEnabled.length ? kkEnabled : kkSongs)
 const versionNow = () => seasons !== 'off' ? NookSeasons.versionFor(game, new Date(), hemisphere, liveWeather()) : game
 const liveWeather = () => seasons === 'live' ? weather : null
 
+// Holiday mode: today's special day, or null.
+const holidayNow = () => holidays ? NookHolidays.dayFor(new Date(), { hemisphere, birthday }) : null
+const holidayTrack = (day) => ({ type: 'kk', song: day.song, holiday: day.name, day: day.id })
+const dateKey = (d) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`
+// Where the day's song plays once ("hourly" each hour, "evening" from 8pm),
+// the key for this day and time, or null when it isn't due. Another day's
+// song (a birthday set for today, on a holiday) has its own key.
+const holidayKey = (day) => {
+  const d = new Date()
+  if (holidayPlay === 'hourly') return `${day.id} ${dateKey(d)} ${d.getHours()}`
+  if (holidayPlay === 'evening' && d.getHours() >= NookHolidays.EVENING) return `${day.id} ${dateKey(d)}`
+  return null
+}
+const holidayDue = (day) => {
+  const key = holidayKey(day)
+  return key !== null && key !== holidayDone
+}
+
 const currentTrack = () => {
+  // All day on a holiday, its song plays in place of the hourly music.
+  const day = holidayNow()
+  if (day && holidayPlay === 'allday') return holidayTrack(day)
   const seasonal = seasons !== 'off'
   // Random picks a game; with seasons on, a game rather than a version.
   const pool = seasonal ? NookSeasons.BASE_GAMES : games
@@ -182,7 +209,7 @@ const currentTrack = () => {
 }
 
 const trackLabel = (track) => track.type === 'kk'
-  ? ['K.K. Slider', track.song]
+  ? [track.holiday ? `K.K. Slider, ${track.holiday}` : 'K.K. Slider', track.song]
   : [NookSeasons.nameOf(track.game), track.hour]
 
 const soundLoaded = async (a, isSound = true, label) => {
@@ -320,6 +347,10 @@ const fadeSound = async (mode = 'sound', fadeIn = true) => {
         resolve('done')
       }
     }
+    // The volume changed during the fade, so it missed its mark: done all
+    // the same, or the track change waiting on it (and every one after it)
+    // would wait for good.
+    resolve('done')
   })
 }
 
@@ -337,6 +368,7 @@ const playSound = async (track) => {
   if (!track) return
   if (track.type === 'kk' && !track.known) remember(track.song)
   playingGame = track.type === 'hourly' ? track.game : null
+  playingHoliday = track.day || null
   const res = await nook.loadTrack(track)
   const audioBuffer = await decode(res)
 
@@ -398,7 +430,18 @@ const playRain = async () => {
   await soundLoaded(source, false)
 }
 
-const timeCheck = async () => {
+// Changes of track run one at a time, in order: a K.K. song ending as a
+// setting changes or the hour turns would otherwise start two tracks at once,
+// the later one over the first.
+let changing = Promise.resolve()
+const oneAtATime = (fn) => {
+  const run = changing.then(fn)
+  changing = run.catch(() => {})
+  return run
+}
+
+const timeCheck = () => oneAtATime(checkTime)
+const checkTime = async () => {
   return new Promise(async resolve => { // eslint-disable-line no-async-promise-executor
     const newHour = getHour()
     if (paused || newHour === hour) {
@@ -411,7 +454,15 @@ const timeCheck = async () => {
       hour = newHour
       checkConcert()
 
-      await playSound(currentTrack())
+      // On a holiday, its song once as the hour starts (or the evening), then
+      // the usual music.
+      const day = holidayNow()
+      if (day && holidayDue(day)) {
+        holidayDone = holidayKey(day)
+        await playSound(holidayTrack(day))
+      } else {
+        await playSound(currentTrack())
+      }
       resolve('played')
     }
   })
@@ -448,6 +499,23 @@ const remember = (song) => {
 const skipSong = async (direction) => {
   if (skipping) { skipNext = direction; return }
   if (!canSkip) return
+  // The day's song played once: next goes on to the usual music, and
+  // previous starts it again.
+  if (playingHoliday && holidayPlay !== 'allday') {
+    const day = holidayNow()
+    skipping = true
+    try {
+      await oneAtATime(async () => {
+        hour = getHour()
+        await stopAudio('sound')
+        if (!paused) await playSound(direction === 'previous' && day ? holidayTrack(day) : currentTrack())
+      })
+    } finally {
+      skipping = false
+      updateSkip()
+    }
+    return
+  }
   let song
   if (direction === 'previous') {
     if (getContext().currentTime - kkStartedAt > RESTART_AFTER || kkAt <= 0) song = kkNow
@@ -461,9 +529,11 @@ const skipSong = async (direction) => {
   }
   skipping = true
   try {
-    hour = getHour()
-    await stopAudio('sound')
-    if (!paused) await playSound({ type: 'kk', song, known: true })
+    await oneAtATime(async () => {
+      hour = getHour()
+      await stopAudio('sound')
+      if (!paused) await playSound({ type: 'kk', song, known: true })
+    })
   } finally {
     skipping = false
     updateSkip()
@@ -476,11 +546,11 @@ const skipSong = async (direction) => {
 }
 
 // Stop the current track and start whatever should play now.
-const restartSound = async () => {
+const restartSound = () => oneAtATime(async () => {
   hour = getHour()
   await stopAudio('sound')
   if (!paused) await playSound(currentTrack())
-}
+})
 
 // It started or stopped raining or snowing: switch to the version that
 // calls for, as in the games, if that changes what plays.
@@ -528,6 +598,9 @@ const applySettings = async (changes) => {
   if (has('seasons')) seasons = changes.seasons
   if (has('hemisphere')) hemisphere = changes.hemisphere
   if (has('game')) game = savedGame = changes.game
+  if (has('holidays')) holidays = changes.holidays
+  if (has('holidayPlay')) holidayPlay = changes.holidayPlay
+  if (has('birthday')) birthday = changes.birthday
 
   if (has('paused') && changes.paused !== paused) {
     await pauseClicked()
@@ -545,6 +618,22 @@ const applySettings = async (changes) => {
     const was = game
     checkConcert()
     if (game !== was && !paused) await restartSound()
+  }
+  // Holiday mode turned on, or changed, on a holiday: its song starts now.
+  // Turned off, or it's no longer the day, while its song plays: back to the
+  // usual music.
+  if (['holidays', 'holidayPlay', 'birthday', 'hemisphere'].some(has) && !has('game') && !paused) {
+    const day = holidayNow()
+    const wanted = day && (holidayPlay === 'allday' || holidayDue(day))
+    if (wanted && playingHoliday !== day.id) {
+      hour = null
+      await timeCheck()
+      return
+    }
+    if (!day && playingHoliday) {
+      await restartSound()
+      return
+    }
   }
   // Seasons switch the version right away, if that changes what plays (Random
   // keeps its pick until the hour).
@@ -607,6 +696,9 @@ const doMain = async (settings) => {
   quietRange = settings.quietRange
   seasons = settings.seasons
   hemisphere = settings.hemisphere
+  holidays = settings.holidays
+  holidayPlay = settings.holidayPlay
+  birthday = settings.birthday
 
   // If the bundled chime can't be decoded, play the hour without it.
   try {

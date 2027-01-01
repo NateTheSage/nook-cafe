@@ -222,3 +222,11 @@ test('kept offline: the selected game, and with seasons on, its snowy and cherry
   assert.deepStrictEqual(games(), ['new-leaf', 'new-leaf-rainy', 'new-leaf-snowy'], 'and the rainy one, following the weather')
   assert.strictEqual(lib.essentialTracks().filter(x => x.type === 'rain').length, 3, 'and the rain')
 })
+
+test('kept offline: with holiday mode on, the holidays\' K.K. songs', async (t) => {
+  const { lib } = setup(t)
+  const songs = () => lib.essentialTracks().filter(x => x.type === 'kk').map(x => x.song).sort()
+  assert.deepStrictEqual(songs(), [], 'none while it is off')
+  await settings.set('holidays', { enabled: true })
+  assert.deepStrictEqual(songs(), ['K.K. Birthday', 'K.K. Love Song', 'K.K. Parade', 'Spring Blossoms'])
+})

@@ -1,6 +1,6 @@
 'use strict'
 
-/* global OscillatorNode, kkEnabled, tune, tuneEnabled, grandFather, kkSaturday, game, savedGame, concert, quietHours, quietRange, playingGame, seasons, hemisphere */ // the player page's own variables, read in evaluate()
+/* global OscillatorNode, kkEnabled, tune, tuneEnabled, grandFather, kkSaturday, game, savedGame, concert, quietHours, quietRange, playingGame, seasons, hemisphere, holidays, holidayPlay, birthday, playingHoliday, kkNow, skipSong, trackLabel */ // the player page's own variables, read in evaluate()
 
 // The window's controls that the other tests don't reach: the K.K. playlist
 // editor, the town tune editor, the language list and the remaining
@@ -171,6 +171,68 @@ test('K.K. concerts play on the days and hours chosen', async () => {
   await run.ui.click('label:has(#kkSaturday)')
   await h.waitFor(() => run.player.evaluate(() => game === savedGame), { message: 'the chosen game again' })
   assert.strictEqual(await run.ui.isDisabled('#concertStart'), true, 'the hours are off with the concerts')
+  assert.deepStrictEqual(run.pageErrors, [])
+})
+
+test('holiday mode: the day\'s K.K. song, once each hour or all day', async () => {
+  const { dayFor } = require('../../app/hidden/holidays.js')
+  await openSettings()
+  assert.strictEqual(await run.ui.isDisabled('#holidayPlay'), true, 'its options are off with it')
+  assert.strictEqual(await run.ui.isDisabled('#birthdayMonth'), true)
+  await run.ui.waitForSelector('#holidays:not([disabled])') // not during the settings' cooldown
+  await run.ui.click('label:has(#holidays)')
+  await h.waitFor(() => run.player.evaluate(() => holidays === true), { message: 'holiday mode on' })
+  await savedAs('holidays', { enabled: true })
+  // It says which day is today's, or the next one and when.
+  const status = await run.ui.textContent('#holidayStatus')
+  const today = dayFor(new Date(), { hemisphere: await run.player.evaluate(() => hemisphere) })
+  assert.match(status, today ? /^Today is / : /^Next: .+, [A-Z][a-z]+ \d+$/, status)
+  assert.match(await run.ui.textContent('#holidayPlay option[value="evening"]'), /^once in the evening \(8\sPM\)$/)
+  assert.strictEqual(await run.ui.isDisabled('#hemisphereSelect'), false, 'the hemisphere matters for cherry blossoms')
+  assert.strictEqual(await run.ui.isDisabled('#birthdayDay'), true, 'no day without a month')
+
+  // A month shows only its days, in the window's language.
+  await run.ui.selectOption('#birthdayMonth', '2')
+  assert.strictEqual(await run.ui.locator('#birthdayMonth option[value="2"]').textContent(), 'February')
+  assert.deepStrictEqual(await run.ui.$$eval('#birthdayDay option:not([hidden])', o => o.length), 29)
+  await savedAs('birthday', { birthday: { month: 2, day: 1 } })
+
+  // A birthday today: K.K. Birthday plays once, as the hour has started.
+  const now = await run.ui.evaluate(() => ({ month: new Date().getMonth() + 1, day: new Date().getDate() }))
+  await run.ui.selectOption('#birthdayMonth', String(now.month))
+  await run.ui.selectOption('#birthdayDay', String(now.day))
+  await savedAs('birthday', { birthday: now })
+  await h.waitFor(() => run.ui.textContent('#holidayStatus').then(t => t === 'Today is your birthday'), { message: 'today is your birthday' })
+  await h.waitFor(() => run.player.evaluate(() => playingHoliday && kkNow === 'K.K. Birthday'), { message: 'K.K. Birthday plays' })
+  assert.deepStrictEqual(await run.player.evaluate(() => trackLabel({ type: 'kk', song: 'K.K. Birthday', holiday: 'your birthday' })),
+    ['K.K. Slider, your birthday', 'K.K. Birthday'], 'the tray and media controls name the day')
+
+  // Next goes on to the usual music, and it isn't played again this hour.
+  await run.player.evaluate(() => skipSong('next'))
+  await h.waitFor(() => run.player.evaluate(() => !playingHoliday && playingGame !== null), { message: 'the usual music' })
+
+  // All day: the song again, in place of the hourly music.
+  await run.ui.selectOption('#holidayPlay', 'allday')
+  await savedAs('holidayPlay', { when: 'allday' })
+  await h.waitFor(() => run.player.evaluate(() => holidayPlay === 'allday' && playingHoliday && kkNow === 'K.K. Birthday'), { message: 'K.K. Birthday all day' })
+
+  // No birthday: the usual music, unless today is a holiday as well.
+  await run.ui.selectOption('#birthdayMonth', '')
+  await savedAs('birthday', { birthday: null })
+  assert.strictEqual(await run.ui.isDisabled('#birthdayDay'), true)
+  const hemisphereNow = await run.player.evaluate(() => hemisphere)
+  const holiday = dayFor(new Date(), { hemisphere: hemisphereNow })
+  if (holiday) {
+    await h.waitFor(() => run.player.evaluate((song) => playingHoliday && kkNow === song, holiday.song), { message: `${holiday.song} for today` })
+  } else {
+    await h.waitFor(() => run.player.evaluate(() => birthday === null && !playingHoliday), { message: 'the usual music again' })
+  }
+
+  // Off: the usual music, and its options are off.
+  await run.ui.waitForSelector('#holidays:not([disabled])') // not during the settings' cooldown
+  await run.ui.click('label:has(#holidays)')
+  await h.waitFor(() => run.player.evaluate(() => holidays === false && !playingHoliday && playingGame !== null), { message: 'holiday mode off' })
+  assert.strictEqual(await run.ui.isDisabled('#holidayPlay'), true)
   assert.deepStrictEqual(run.pageErrors, [])
 })
 

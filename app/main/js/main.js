@@ -281,6 +281,31 @@ const template = () => `
           <div class="btnContainer">
             <button id="kkCustomize" data-i18n="customize k.k. playlist"></button>
           </div>
+          <p class="group" data-i18n="holidays" role="heading" aria-level="2"></p>
+          <label>
+              <input id="holidays" type="checkbox" aria-describedby="holidayDays"/>
+              <span data-i18n="Holiday mode"></span>
+          </label>
+          <p id="holidayDays" class="holiday-days" data-i18n="holidayDays"></p>
+          <p id="holidayStatus" class="holiday-days holiday-status" aria-live="polite"></p>
+          <label class="sleep-timer">
+              <span data-i18n="The day's song"></span>
+              <select id="holidayPlay">
+                <option value="hourly" data-i18n="once each hour"></option>
+                <option value="evening"></option>
+                <option value="allday" data-i18n="all day"></option>
+              </select>
+          </label>
+          <div class="sleep-timer birthday" role="group" aria-labelledby="birthdayLabel">
+              <span id="birthdayLabel" data-i18n="Birthday"></span>
+              <select id="birthdayMonth" data-i18n-label="month">
+                <option value="" data-i18n="not set"></option>
+                ${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}"></option>`).join('')}
+              </select>
+              <select id="birthdayDay" data-i18n-label="day">
+                ${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}"></option>`).join('')}
+              </select>
+          </div>
           <p class="group" data-i18n="window" role="heading" aria-level="2"></p>
           <label class="sleep-timer">
               <span data-i18n="look"></span>
@@ -491,7 +516,62 @@ const showDependent = () => {
   off('.concert-schedule input, .concert-schedule select', !settings.kkSaturday)
   off('#quietHours', !settings.tuneEnabled)
   off('#quietStart, #quietEnd', !settings.tuneEnabled || !settings.quietHours)
-  off('#hemisphereSelect', settings.seasons === 'off')
+  off('#hemisphereSelect', settings.seasons === 'off' && !settings.holidays)
+  off('#holidayPlay, #birthdayMonth', !settings.holidays)
+  off('#birthdayDay', !settings.holidays || !settings.birthday)
+}
+
+// The birthday's month names and days in the window's language. A month
+// shows only the days it has (29 February, for leap years).
+const DAYS_IN = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+const birthdayNames = (root, lang) => {
+  const locale = localeOf(lang)
+  // "once in the evening (8pm)", with the hour as the window's language
+  // writes it.
+  const evening = $('#holidayPlay option[value="evening"]', root)
+  const eight = new Intl.DateTimeFormat(locale, { hour: 'numeric' }).format(new Date(2026, 0, 4, window.NookHolidays.EVENING))
+  if (evening) evening.textContent = `${i18n('once in the evening')} (${eight})`
+  const month = new Intl.DateTimeFormat(locale, { month: 'long' })
+  const day = new Intl.NumberFormat(locale)
+  for (const option of $$('#birthdayMonth option[value]:not([value=""])', root)) {
+    option.textContent = month.format(new Date(2028, Number(option.value) - 1, 1))
+  }
+  for (const option of $$('#birthdayDay option', root)) option.textContent = day.format(Number(option.value))
+}
+// Under holiday mode, today's special day, or the next one and its date, so
+// it's plain that it works on an ordinary day too.
+const HOLIDAY_NAMES = { newYear: 'holidayNewYear', valentines: 'holidayValentines', blossoms: 'holidayBlossoms', birthday: 'holidayBirthday' }
+const showHolidays = () => {
+  const status = $('#holidayStatus')
+  if (!status || !i18n) return
+  if (!settings.holidays) { status.textContent = ''; return }
+  const { dayFor, nextDay } = window.NookHolidays
+  const options = { hemisphere: settings.hemisphere, birthday: settings.birthday }
+  const now = new Date()
+  const today = dayFor(now, options)
+  const next = !today && nextDay(now, options)
+  if (today) {
+    status.textContent = i18n('holidayToday').replace('{{day}}', i18n(HOLIDAY_NAMES[today.id]))
+  } else if (next) {
+    const date = next.date.toLocaleDateString(localeOf(settings.lang), { month: 'long', day: 'numeric' })
+    status.textContent = i18n('holidayNext').replace('{{day}}', i18n(HOLIDAY_NAMES[next.id])).replace('{{date}}', date)
+  } else {
+    status.textContent = ''
+  }
+}
+
+const showBirthday = (birthday) => {
+  setValue('#birthdayMonth', birthday ? birthday.month : '')
+  const days = birthday ? DAYS_IN[birthday.month - 1] : 31
+  for (const option of $$('#birthdayDay option')) option.hidden = Number(option.value) > days
+  setValue('#birthdayDay', birthday ? birthday.day : 1)
+}
+// The birthday from its two lists: no month is no birthday, and a day the
+// month doesn't have becomes its last.
+const birthdayFrom = () => {
+  const month = Number($('#birthdayMonth').value)
+  if (!month) return null
+  return { month, day: Math.min(Number($('#birthdayDay').value) || 1, DAYS_IN[month - 1]) }
 }
 
 // With seasons on, the game list shows just the games: the calendar picks
@@ -714,12 +794,14 @@ const changeLang = (lang, manual, arg) => {
   tuneSliderNames(root)
   fadeLengthNames(root, lang)
   scheduleNames(root, lang)
+  birthdayNames(root, lang)
   sleepNames(root, lang)
   // Translations are plain text, never markup.
   for (const el of $$('[data-i18n]', root)) el.textContent = i18n(el.getAttribute('data-i18n'))
   if (manual) {
     showSleep()
     showWeather()
+    showHolidays()
   }
 
   let changelogHtml = ''
@@ -772,7 +854,7 @@ const showSettings = (changes) => {
   if (has('soundVol')) setValue('#music', changes.soundVol)
   if (has('rainVol')) setValue('#rain', changes.rainVol)
   if (has('game')) setValue('#gameSelect', changes.game)
-  for (const id of ['grandFather', 'gameRain', 'peacefulRain', 'fadePause', 'fadeMute', 'kkSaturday', 'openOnStartup', 'closeToBackground']) {
+  for (const id of ['grandFather', 'gameRain', 'peacefulRain', 'fadePause', 'fadeMute', 'kkSaturday', 'holidays', 'openOnStartup', 'closeToBackground']) {
     if (has(id)) setChecked(`#${id}`, changes[id])
   }
   if (has('tuneEnabled')) setChecked('#townTune', changes.tuneEnabled)
@@ -793,7 +875,10 @@ const showSettings = (changes) => {
     setValue('#concertStart', changes.concert.start)
     setValue('#concertEnd', changes.concert.end)
   }
-  if (['fadePause', 'fadeMute', 'kkSaturday', 'tuneEnabled', 'quietHours', 'seasons'].some(has)) showDependent()
+  if (has('holidayPlay')) setValue('#holidayPlay', changes.holidayPlay)
+  if (has('birthday')) showBirthday(changes.birthday)
+  if (['holidays', 'birthday', 'hemisphere'].some(has)) showHolidays()
+  if (['fadePause', 'fadeMute', 'kkSaturday', 'tuneEnabled', 'quietHours', 'seasons', 'holidays', 'birthday'].some(has)) showDependent()
   if (has('closeToBackground')) updateCloseTitle()
   if (has('lang')) setValue('#langSelect', changes.lang)
   if (has('musicSource')) setValue('#sourceSelect', changes.musicSource)
@@ -855,6 +940,7 @@ const showUpdates = () => {
 const showPage = (name, backButton) => {
   for (const page of $$('.page')) page.classList.add('hidden')
   $(`.${name}.page`).classList.remove('hidden')
+  if (name === 'settings') showHolidays() // the day may have changed
   // The pages share one scrolling area: each opens at its top.
   const scroller = $('.main')
   if (scroller) scroller.scrollTop = 0
@@ -953,6 +1039,10 @@ const exec = () => {
   onSettingChange('.settings #sourceSelect', 'musicSource', (el) => el.value)
   onSettingChange('.settings #seasonsSelect', 'seasons', (el) => el.value)
   onSettingChange('.settings #hemisphereSelect', 'hemisphere', (el) => el.value)
+  onSettingChange('.settings #holidays', 'holidays')
+  onSettingChange('.settings #holidayPlay', 'holidayPlay', (el) => el.value)
+  onSettingChange('.settings #birthdayMonth', 'birthday', birthdayFrom)
+  onSettingChange('.settings #birthdayDay', 'birthday', birthdayFrom)
   on('#findTown', 'click', findTown)
   on('#weatherTown', 'keydown', (e) => { if (e.key === 'Enter') findTown() })
   on('#weatherPlace', 'change', choosePlace)
