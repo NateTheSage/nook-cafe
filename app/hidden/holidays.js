@@ -66,12 +66,25 @@
     return found ? { id: found.id, ...DAYS[found.id] } : null
   }
 
+  // The next special day after this date, as dayFor gives it with its
+  // date, or null (none in a year: not possible while the fixed days are
+  // there, but a table could change).
+  const nextDay = (date, opts) => {
+    const d = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12)
+    for (let i = 0; i < 366; i++) {
+      d.setDate(d.getDate() + 1)
+      const found = dayFor(d, opts)
+      if (found) return { ...found, date: new Date(d) }
+    }
+    return null
+  }
+
   // When the day's song plays: "hourly" once as each hour starts, "evening"
   // once from 8pm, "allday" in place of the hourly music.
   const PLAY_MODES = ['hourly', 'evening', 'allday']
   const EVENING = 20
 
-  const api = { DAYS, SONGS, PLAY_MODES, EVENING, checkBirthday, dayFor }
+  const api = { DAYS, SONGS, PLAY_MODES, EVENING, checkBirthday, dayFor, nextDay }
   if (typeof module !== 'undefined' && module.exports) module.exports = api
   else window.NookHolidays = api
 })()

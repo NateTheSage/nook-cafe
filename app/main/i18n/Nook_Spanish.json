@@ -159,5 +159,11 @@
     "Birthday": "Cumpleaños",
     "not set": "sin definir",
     "month": "mes",
-    "day": "día"
+    "day": "día",
+    "holidayToday": "Hoy es {{day}}",
+    "holidayNext": "Lo próximo: {{day}}, {{date}}",
+    "holidayNewYear": "Año Nuevo",
+    "holidayValentines": "San Valentín",
+    "holidayBlossoms": "el primer día de los cerezos en flor",
+    "holidayBirthday": "tu cumpleaños"
 }

@@ -347,6 +347,10 @@ const fadeSound = async (mode = 'sound', fadeIn = true) => {
         resolve('done')
       }
     }
+    // The volume changed during the fade, so it missed its mark: done all
+    // the same, or the track change waiting on it (and every one after it)
+    // would wait for good.
+    resolve('done')
   })
 }
 

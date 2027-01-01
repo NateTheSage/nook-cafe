@@ -1368,6 +1368,7 @@ button#quitApp {
 /* The birthday's two lists, lined up with the rows above. */
 .settings div.sleep-timer { margin: 0 15px 5px 25px; }
 /* The special days, under holiday mode, as small as the weather note. */
+.settings p.holiday-status:empty { display: none; }
 .settings p.holiday-days {
     margin: 0 15px 8px 47px;
     text-align: left;

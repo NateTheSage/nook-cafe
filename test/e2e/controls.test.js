@@ -183,6 +183,11 @@ test('holiday mode: the day\'s K.K. song, once each hour or all day', async () =
   await run.ui.click('label:has(#holidays)')
   await h.waitFor(() => run.player.evaluate(() => holidays === true), { message: 'holiday mode on' })
   await savedAs('holidays', { enabled: true })
+  // It says which day is today's, or the next one and when.
+  const status = await run.ui.textContent('#holidayStatus')
+  const today = dayFor(new Date(), { hemisphere: await run.player.evaluate(() => hemisphere) })
+  assert.match(status, today ? /^Today is / : /^Next: .+, [A-Z][a-z]+ \d+$/, status)
+  assert.match(await run.ui.textContent('#holidayPlay option[value="evening"]'), /^once in the evening \(8\sPM\)$/)
   assert.strictEqual(await run.ui.isDisabled('#hemisphereSelect'), false, 'the hemisphere matters for cherry blossoms')
   assert.strictEqual(await run.ui.isDisabled('#birthdayDay'), true, 'no day without a month')
 
@@ -197,6 +202,7 @@ test('holiday mode: the day\'s K.K. song, once each hour or all day', async () =
   await run.ui.selectOption('#birthdayMonth', String(now.month))
   await run.ui.selectOption('#birthdayDay', String(now.day))
   await savedAs('birthday', { birthday: now })
+  await h.waitFor(() => run.ui.textContent('#holidayStatus').then(t => t === 'Today is your birthday'), { message: 'today is your birthday' })
   await h.waitFor(() => run.player.evaluate(() => playingHoliday && kkNow === 'K.K. Birthday'), { message: 'K.K. Birthday plays' })
   assert.deepStrictEqual(await run.player.evaluate(() => trackLabel({ type: 'kk', song: 'K.K. Birthday', holiday: 'your birthday' })),
     ['K.K. Slider, your birthday', 'K.K. Birthday'], 'the tray and media controls name the day')

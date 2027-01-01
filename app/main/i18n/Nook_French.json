@@ -159,5 +159,11 @@
     "Birthday": "Anniversaire",
     "not set": "non défini",
     "month": "mois",
-    "day": "jour"
+    "day": "jour",
+    "holidayToday": "Aujourd'hui, c'est {{day}}",
+    "holidayNext": "À venir : {{day}}, {{date}}",
+    "holidayNewYear": "le jour de l'An",
+    "holidayValentines": "la Saint-Valentin",
+    "holidayBlossoms": "le premier jour des cerisiers en fleurs",
+    "holidayBirthday": "votre anniversaire"
 }

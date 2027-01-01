@@ -159,5 +159,11 @@
     "Birthday": "生日",
     "not set": "未设置",
     "month": "月",
-    "day": "日"
+    "day": "日",
+    "holidayToday": "今天是{{day}}",
+    "holidayNext": "下一个：{{day}}，{{date}}",
+    "holidayNewYear": "元旦",
+    "holidayValentines": "情人节",
+    "holidayBlossoms": "樱花季的第一天",
+    "holidayBirthday": "你的生日"
 }

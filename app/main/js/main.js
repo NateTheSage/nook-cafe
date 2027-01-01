@@ -287,11 +287,12 @@ const template = () => `
               <span data-i18n="Holiday mode"></span>
           </label>
           <p id="holidayDays" class="holiday-days" data-i18n="holidayDays"></p>
+          <p id="holidayStatus" class="holiday-days holiday-status" aria-live="polite"></p>
           <label class="sleep-timer">
               <span data-i18n="The day's song"></span>
               <select id="holidayPlay">
                 <option value="hourly" data-i18n="once each hour"></option>
-                <option value="evening" data-i18n="once in the evening"></option>
+                <option value="evening"></option>
                 <option value="allday" data-i18n="all day"></option>
               </select>
           </label>
@@ -525,6 +526,11 @@ const showDependent = () => {
 const DAYS_IN = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 const birthdayNames = (root, lang) => {
   const locale = localeOf(lang)
+  // "once in the evening (8pm)", with the hour as the window's language
+  // writes it.
+  const evening = $('#holidayPlay option[value="evening"]', root)
+  const eight = new Intl.DateTimeFormat(locale, { hour: 'numeric' }).format(new Date(2026, 0, 4, window.NookHolidays.EVENING))
+  if (evening) evening.textContent = `${i18n('once in the evening')} (${eight})`
   const month = new Intl.DateTimeFormat(locale, { month: 'long' })
   const day = new Intl.NumberFormat(locale)
   for (const option of $$('#birthdayMonth option[value]:not([value=""])', root)) {
@@ -532,6 +538,28 @@ const birthdayNames = (root, lang) => {
   }
   for (const option of $$('#birthdayDay option', root)) option.textContent = day.format(Number(option.value))
 }
+// Under holiday mode, today's special day, or the next one and its date, so
+// it's plain that it works on an ordinary day too.
+const HOLIDAY_NAMES = { newYear: 'holidayNewYear', valentines: 'holidayValentines', blossoms: 'holidayBlossoms', birthday: 'holidayBirthday' }
+const showHolidays = () => {
+  const status = $('#holidayStatus')
+  if (!status || !i18n) return
+  if (!settings.holidays) { status.textContent = ''; return }
+  const { dayFor, nextDay } = window.NookHolidays
+  const options = { hemisphere: settings.hemisphere, birthday: settings.birthday }
+  const now = new Date()
+  const today = dayFor(now, options)
+  const next = !today && nextDay(now, options)
+  if (today) {
+    status.textContent = i18n('holidayToday').replace('{{day}}', i18n(HOLIDAY_NAMES[today.id]))
+  } else if (next) {
+    const date = next.date.toLocaleDateString(localeOf(settings.lang), { month: 'long', day: 'numeric' })
+    status.textContent = i18n('holidayNext').replace('{{day}}', i18n(HOLIDAY_NAMES[next.id])).replace('{{date}}', date)
+  } else {
+    status.textContent = ''
+  }
+}
+
 const showBirthday = (birthday) => {
   setValue('#birthdayMonth', birthday ? birthday.month : '')
   const days = birthday ? DAYS_IN[birthday.month - 1] : 31
@@ -773,6 +801,7 @@ const changeLang = (lang, manual, arg) => {
   if (manual) {
     showSleep()
     showWeather()
+    showHolidays()
   }
 
   let changelogHtml = ''
@@ -848,6 +877,7 @@ const showSettings = (changes) => {
   }
   if (has('holidayPlay')) setValue('#holidayPlay', changes.holidayPlay)
   if (has('birthday')) showBirthday(changes.birthday)
+  if (['holidays', 'birthday', 'hemisphere'].some(has)) showHolidays()
   if (['fadePause', 'fadeMute', 'kkSaturday', 'tuneEnabled', 'quietHours', 'seasons', 'holidays', 'birthday'].some(has)) showDependent()
   if (has('closeToBackground')) updateCloseTitle()
   if (has('lang')) setValue('#langSelect', changes.lang)
@@ -910,6 +940,7 @@ const showUpdates = () => {
 const showPage = (name, backButton) => {
   for (const page of $$('.page')) page.classList.add('hidden')
   $(`.${name}.page`).classList.remove('hidden')
+  if (name === 'settings') showHolidays() // the day may have changed
   // The pages share one scrolling area: each opens at its top.
   const scroller = $('.main')
   if (scroller) scroller.scrollTop = 0

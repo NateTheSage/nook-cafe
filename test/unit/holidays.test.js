@@ -49,3 +49,12 @@ test('every holiday song is a K.K. song Nook Café knows', () => {
   const songs = Array.isArray(kk) ? kk : Object.keys(kk)
   for (const song of holidays.SONGS) assert.ok(songs.includes(song), song)
 })
+
+test('the next special day, after today', () => {
+  const next = (date, opts) => { const d = holidays.nextDay(date, opts); return d && [d.id, d.date.getMonth() + 1, d.date.getDate(), d.date.getFullYear()] }
+  assert.deepEqual(next(on(2027, 1, 1)), ['valentines', 2, 14, 2027], 'today itself is not next')
+  assert.deepEqual(next(on(2027, 2, 14)), ['blossoms', 4, 1, 2027])
+  assert.deepEqual(next(on(2027, 2, 14), { hemisphere: 'south' }), ['blossoms', 10, 1, 2027])
+  assert.deepEqual(next(on(2027, 12, 31)), ['newYear', 1, 1, 2028], 'into the next year')
+  assert.deepEqual(next(on(2027, 3, 1), { birthday: { month: 3, day: 9 } }), ['birthday', 3, 9, 2027])
+})

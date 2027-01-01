@@ -200,6 +200,14 @@ week.
       goes on to the usual music.
     - Off by default. The tray and media controls name the day ("K.K.
       Slider, New Year's Day"), and the songs are kept for offline use.
+    - Reviewed (security and usability), after it was built: the birthday
+      and the other settings stay on the computer and go through the same
+      checks as every setting; nothing new is fetched but the four songs.
+      Fixed: a fade could wait for good if the volume changed during it,
+      which with track changes queued would have stopped every later one.
+      Added: a line saying today's special day, or the next one and its
+      date, and the evening's hour beside "once in the evening". Checked:
+      names for screen readers, and all six languages fit the window.
     - Later: the games' own holiday music (Toy Day, the countdown, Bunny
       Day, the festivals), if a music source has it, with the moving days
       worked out from the calendar.
