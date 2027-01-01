@@ -213,17 +213,6 @@ week.
 - [x] **Concert options:** "K.K. concerts", Saturday 8pm to midnight by
       default as before, or on the days and hours chosen, past midnight
       too. Days in the language's own names and week order.
-- [ ] **Screen readers on Windows, past Electron's bug:** since Electron 30
-      an empty pane the size of the window sits over the page in what
-      Windows screen readers see, so Narrator's cursor and NVDA's mouse
-      tracking find the whole window
-      ([electron#42945](https://github.com/electron/electron/issues/42945)).
-      Try, on a test branch, building the main window as a `BaseWindow`
-      whose content view is the page's `WebContentsView` itself, so
-      there's no pane over it, keeping its transparent frameless look,
-      first show and tray show/hide; test with Narrator and NVDA. Drop it
-      if an Electron release fixes the bug first.
-
 - [x] **APT and DNF repositories on the site** (2.3): Debian, Ubuntu and
       Fedora get updates with the system's own, as Arch does from the
       pacman repository.
@@ -447,6 +436,24 @@ up rather than in a release of its own.
   and only the latest three get security fixes, so move up one major each
   quarter or so. Dependabot, with its updates grouped, keeps the other
   dependencies and the GitHub actions current.
+- **Screen readers on Windows, past Electron's bug,** after the features
+  are done: since Electron 30, Windows screen readers can't find what's
+  under the pointer, so NVDA's mouse tracking says nothing and Narrator's
+  cursor finds the whole window
+  ([electron#42945](https://github.com/electron/electron/issues/42945),
+  still open in 2026). Tab and the arrow keys read every control, and
+  2.2 and 2.3 list it as a known limitation.
+    - **Tried in 2.3, no better:** the main window as a `BaseWindow` whose
+      content view is the page's own `WebContentsView`, so no empty pane
+      sits over it (`feature/2.3-screen-readers`, kept for reference).
+      The app's tests passed on it, but on Windows NVDA's mouse tracking
+      still said nothing, and Narrator still fell back to the whole
+      window, sometimes staying there.
+    - **Next to try:** the window without transparency on Windows (a
+      transparent window takes another path through Windows, which may
+      be what blocks the lookup), checked with Accessibility Insights for
+      Windows to see what sits under the pointer. Each new Electron major
+      is worth a retest first, in case it's fixed there.
 - **A supported-platforms policy:** which Windows, macOS and Linux
   versions Nook Café supports, following what Electron supports, written
   down in the README.
