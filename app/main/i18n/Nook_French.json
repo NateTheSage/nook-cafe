@@ -148,5 +148,16 @@
     "Check for updates": "Rechercher des mises à jour",
     "update available": "mise à jour disponible",
     "updateAvailableTitle": "Nook Café {{version}} est sorti. Ouvrir sa page de téléchargement.",
-    "closeKeepsPlaying": "Fermer (la musique continue)"
+    "closeKeepsPlaying": "Fermer (la musique continue)",
+    "holidays": "jours de fête",
+    "Holiday mode": "Mode jours de fête",
+    "holidayDays": "Une chanson de Kéké le jour de l'An, à la Saint-Valentin, au premier jour des cerisiers en fleurs et à votre anniversaire",
+    "The day's song": "La chanson du jour",
+    "once each hour": "une fois par heure",
+    "once in the evening": "une fois le soir",
+    "all day": "toute la journée",
+    "Birthday": "Anniversaire",
+    "not set": "non défini",
+    "month": "mois",
+    "day": "jour"
 }

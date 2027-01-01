@@ -148,5 +148,16 @@
     "Check for updates": "Buscar actualizaciones",
     "update available": "actualización disponible",
     "updateAvailableTitle": "Ya está disponible Nook Café {{version}}. Abrir su página de descarga.",
-    "closeKeepsPlaying": "Cerrar (la música sigue sonando)"
+    "closeKeepsPlaying": "Cerrar (la música sigue sonando)",
+    "holidays": "días festivos",
+    "Holiday mode": "Modo festivo",
+    "holidayDays": "Una canción de Totakeke en Año Nuevo, San Valentín, el primer día de los cerezos en flor y tu cumpleaños",
+    "The day's song": "La canción del día",
+    "once each hour": "una vez cada hora",
+    "once in the evening": "una vez por la noche",
+    "all day": "todo el día",
+    "Birthday": "Cumpleaños",
+    "not set": "sin definir",
+    "month": "mes",
+    "day": "día"
 }

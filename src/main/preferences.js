@@ -12,6 +12,7 @@
 
 const sources = require('./sources')
 const seasons = require('../../app/hidden/seasons.js')
+const holidays = require('../../app/hidden/holidays.js')
 const { checkPlace } = require('./weather')
 
 const GAMES = [...sources.GAMES, 'kk-slider-desktop', 'random']
@@ -83,6 +84,12 @@ const PREFERENCES = {
   // says so (src/main/weather.js).
   seasons: { field: 'mode', fallback: 'off', check: oneOf(SEASON_MODES) },
   hemisphere: { field: 'hemisphere', fallback: 'north', check: oneOf(Object.keys(seasons.SEASONS)) },
+  // Holiday mode (app/hidden/holidays.js): on special days a fitting K.K.
+  // song plays, once each hour, once in the evening or all day. The
+  // birthday is { month, day }, or null.
+  holidays: { field: 'enabled', fallback: false, check: bool },
+  holidayPlay: { field: 'when', fallback: 'hourly', check: oneOf(holidays.PLAY_MODES) },
+  birthday: { field: 'birthday', fallback: null, check: holidays.checkBirthday },
   // Where the weather is from: { name, latitude, longitude }, rounded to
   // 0.1°, or null.
   place: { field: 'place', fallback: null, check: (v) => v === null ? null : (checkPlace(v) || undefined) }

@@ -148,5 +148,16 @@
     "Check for updates": "Controlla aggiornamenti",
     "update available": "aggiornamento disponibile",
     "updateAvailableTitle": "È uscito Nook Café {{version}}. Apri la pagina di download.",
-    "closeKeepsPlaying": "Chiudi (la musica continua)"
+    "closeKeepsPlaying": "Chiudi (la musica continua)",
+    "holidays": "festività",
+    "Holiday mode": "Modalità festività",
+    "holidayDays": "Una canzone di K.K. a Capodanno, a San Valentino, il primo giorno della fioritura dei ciliegi e al tuo compleanno",
+    "The day's song": "La canzone del giorno",
+    "once each hour": "una volta ogni ora",
+    "once in the evening": "una volta la sera",
+    "all day": "tutto il giorno",
+    "Birthday": "Compleanno",
+    "not set": "non impostato",
+    "month": "mese",
+    "day": "giorno"
 }

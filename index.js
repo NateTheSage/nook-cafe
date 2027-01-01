@@ -157,7 +157,7 @@ const applyPreferences = async (changes) => {
   if ('look' in changes) applyLook()
   if (['paused', 'muted', 'soundVol', 'rainVol'].some(n => n in changes) && tray) tray.update(traySettings())
   // These change what should be kept offline.
-  if (['game', 'musicSource', 'seasons', 'hemisphere'].some(n => n in changes) && library) library.scheduleAutoSync(2000)
+  if (['game', 'musicSource', 'seasons', 'hemisphere', 'holidays'].some(n => n in changes) && library) library.scheduleAutoSync(2000)
   if ('seasons' in changes || 'place' in changes) watchWeather()
   await saveAll(changes)
   if ('openOnStartup' in changes) await applyOpenOnStartup(changes.openOnStartup)

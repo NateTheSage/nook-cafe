@@ -281,6 +281,30 @@ const template = () => `
           <div class="btnContainer">
             <button id="kkCustomize" data-i18n="customize k.k. playlist"></button>
           </div>
+          <p class="group" data-i18n="holidays" role="heading" aria-level="2"></p>
+          <label>
+              <input id="holidays" type="checkbox" aria-describedby="holidayDays"/>
+              <span data-i18n="Holiday mode"></span>
+          </label>
+          <p id="holidayDays" class="holiday-days" data-i18n="holidayDays"></p>
+          <label class="sleep-timer">
+              <span data-i18n="The day's song"></span>
+              <select id="holidayPlay">
+                <option value="hourly" data-i18n="once each hour"></option>
+                <option value="evening" data-i18n="once in the evening"></option>
+                <option value="allday" data-i18n="all day"></option>
+              </select>
+          </label>
+          <div class="sleep-timer birthday" role="group" aria-labelledby="birthdayLabel">
+              <span id="birthdayLabel" data-i18n="Birthday"></span>
+              <select id="birthdayMonth" data-i18n-label="month">
+                <option value="" data-i18n="not set"></option>
+                ${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}"></option>`).join('')}
+              </select>
+              <select id="birthdayDay" data-i18n-label="day">
+                ${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}"></option>`).join('')}
+              </select>
+          </div>
           <p class="group" data-i18n="window" role="heading" aria-level="2"></p>
           <label class="sleep-timer">
               <span data-i18n="look"></span>
@@ -491,7 +515,35 @@ const showDependent = () => {
   off('.concert-schedule input, .concert-schedule select', !settings.kkSaturday)
   off('#quietHours', !settings.tuneEnabled)
   off('#quietStart, #quietEnd', !settings.tuneEnabled || !settings.quietHours)
-  off('#hemisphereSelect', settings.seasons === 'off')
+  off('#hemisphereSelect', settings.seasons === 'off' && !settings.holidays)
+  off('#holidayPlay, #birthdayMonth', !settings.holidays)
+  off('#birthdayDay', !settings.holidays || !settings.birthday)
+}
+
+// The birthday's month names and days in the window's language. A month
+// shows only the days it has (29 February, for leap years).
+const DAYS_IN = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+const birthdayNames = (root, lang) => {
+  const locale = localeOf(lang)
+  const month = new Intl.DateTimeFormat(locale, { month: 'long' })
+  const day = new Intl.NumberFormat(locale)
+  for (const option of $$('#birthdayMonth option[value]:not([value=""])', root)) {
+    option.textContent = month.format(new Date(2028, Number(option.value) - 1, 1))
+  }
+  for (const option of $$('#birthdayDay option', root)) option.textContent = day.format(Number(option.value))
+}
+const showBirthday = (birthday) => {
+  setValue('#birthdayMonth', birthday ? birthday.month : '')
+  const days = birthday ? DAYS_IN[birthday.month - 1] : 31
+  for (const option of $$('#birthdayDay option')) option.hidden = Number(option.value) > days
+  setValue('#birthdayDay', birthday ? birthday.day : 1)
+}
+// The birthday from its two lists: no month is no birthday, and a day the
+// month doesn't have becomes its last.
+const birthdayFrom = () => {
+  const month = Number($('#birthdayMonth').value)
+  if (!month) return null
+  return { month, day: Math.min(Number($('#birthdayDay').value) || 1, DAYS_IN[month - 1]) }
 }
 
 // With seasons on, the game list shows just the games: the calendar picks
@@ -714,6 +766,7 @@ const changeLang = (lang, manual, arg) => {
   tuneSliderNames(root)
   fadeLengthNames(root, lang)
   scheduleNames(root, lang)
+  birthdayNames(root, lang)
   sleepNames(root, lang)
   // Translations are plain text, never markup.
   for (const el of $$('[data-i18n]', root)) el.textContent = i18n(el.getAttribute('data-i18n'))
@@ -772,7 +825,7 @@ const showSettings = (changes) => {
   if (has('soundVol')) setValue('#music', changes.soundVol)
   if (has('rainVol')) setValue('#rain', changes.rainVol)
   if (has('game')) setValue('#gameSelect', changes.game)
-  for (const id of ['grandFather', 'gameRain', 'peacefulRain', 'fadePause', 'fadeMute', 'kkSaturday', 'openOnStartup', 'closeToBackground']) {
+  for (const id of ['grandFather', 'gameRain', 'peacefulRain', 'fadePause', 'fadeMute', 'kkSaturday', 'holidays', 'openOnStartup', 'closeToBackground']) {
     if (has(id)) setChecked(`#${id}`, changes[id])
   }
   if (has('tuneEnabled')) setChecked('#townTune', changes.tuneEnabled)
@@ -793,7 +846,9 @@ const showSettings = (changes) => {
     setValue('#concertStart', changes.concert.start)
     setValue('#concertEnd', changes.concert.end)
   }
-  if (['fadePause', 'fadeMute', 'kkSaturday', 'tuneEnabled', 'quietHours', 'seasons'].some(has)) showDependent()
+  if (has('holidayPlay')) setValue('#holidayPlay', changes.holidayPlay)
+  if (has('birthday')) showBirthday(changes.birthday)
+  if (['fadePause', 'fadeMute', 'kkSaturday', 'tuneEnabled', 'quietHours', 'seasons', 'holidays', 'birthday'].some(has)) showDependent()
   if (has('closeToBackground')) updateCloseTitle()
   if (has('lang')) setValue('#langSelect', changes.lang)
   if (has('musicSource')) setValue('#sourceSelect', changes.musicSource)
@@ -953,6 +1008,10 @@ const exec = () => {
   onSettingChange('.settings #sourceSelect', 'musicSource', (el) => el.value)
   onSettingChange('.settings #seasonsSelect', 'seasons', (el) => el.value)
   onSettingChange('.settings #hemisphereSelect', 'hemisphere', (el) => el.value)
+  onSettingChange('.settings #holidays', 'holidays')
+  onSettingChange('.settings #holidayPlay', 'holidayPlay', (el) => el.value)
+  onSettingChange('.settings #birthdayMonth', 'birthday', birthdayFrom)
+  onSettingChange('.settings #birthdayDay', 'birthday', birthdayFrom)
   on('#findTown', 'click', findTown)
   on('#weatherTown', 'keydown', (e) => { if (e.key === 'Enter') findTown() })
   on('#weatherPlace', 'change', choosePlace)

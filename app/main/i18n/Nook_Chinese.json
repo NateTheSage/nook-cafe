@@ -148,5 +148,16 @@
     "Check for updates": "检查更新",
     "update available": "有新版本",
     "updateAvailableTitle": "Nook Café {{version}} 已发布。打开下载页面。",
-    "closeKeepsPlaying": "关闭（音乐继续播放）"
+    "closeKeepsPlaying": "关闭（音乐继续播放）",
+    "holidays": "节日",
+    "Holiday mode": "节日模式",
+    "holidayDays": "在元旦、情人节、樱花季的第一天和你的生日播放一首 K.K. 的歌",
+    "The day's song": "当天的歌",
+    "once each hour": "每小时一次",
+    "once in the evening": "晚上一次",
+    "all day": "全天",
+    "Birthday": "生日",
+    "not set": "未设置",
+    "month": "月",
+    "day": "日"
 }

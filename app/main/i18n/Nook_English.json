@@ -148,5 +148,16 @@
     "Check for updates": "Check for updates",
     "update available": "update available",
     "updateAvailableTitle": "Nook Café {{version}} is out. Open its download page.",
-    "closeKeepsPlaying": "Close (the music keeps playing)"
+    "closeKeepsPlaying": "Close (the music keeps playing)",
+    "holidays": "holidays",
+    "Holiday mode": "Holiday mode",
+    "holidayDays": "A K.K. song on New Year's Day, Valentine's Day, the first day of cherry blossom season and your birthday",
+    "The day's song": "The day's song",
+    "once each hour": "once each hour",
+    "once in the evening": "once in the evening",
+    "all day": "all day",
+    "Birthday": "Birthday",
+    "not set": "not set",
+    "month": "month",
+    "day": "day"
 }
