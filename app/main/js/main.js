@@ -51,8 +51,17 @@ const kkHtml = () => kkSongs.map(song => {
 }).join('')
 
 const languageOptions = () => languages
-  .map(({ code, name }) => `<option value="${escapeHtml(code)}">${escapeHtml(name)}</option>`)
+  .map(({ code, name, machine }) => `<option value="${escapeHtml(code)}"${machine ? ' data-machine=""' : ''}>${escapeHtml(name)}</option>`)
   .join('')
+// Languages translated by machine so far say so, in the window's language,
+// until a native speaker has been over them (languages.json "machine").
+const languageNames = (root) => {
+  for (const option of $$('#langSelect option', root)) {
+    const language = languages.find(l => l.code === option.value)
+    if (!language) continue
+    option.textContent = language.machine ? `${language.name} · ${i18n('machine translation')}` : language.name
+  }
+}
 
 const replaceDataInit = {
   downloadedKKFiles: 0,
@@ -821,6 +830,7 @@ const changeLang = (lang, manual, arg) => {
   fadeLengthNames(root, lang)
   scheduleNames(root, lang)
   birthdayNames(root, lang)
+  languageNames(root)
   sleepNames(root, lang)
   // Translations are plain text, never markup.
   for (const el of $$('[data-i18n]', root)) el.textContent = i18n(el.getAttribute('data-i18n'))

@@ -371,7 +371,8 @@ test('live weather: find a town, choose it, and the music follows its rain', asy
 })
 
 test('choosing a language translates the window and is saved', async () => {
-  const listed = require('../../app/main/i18n/languages.json').map(({ code, name }) => [code, name])
+  // Machine-made translations say so.
+  const listed = require('../../app/main/i18n/languages.json').map(({ code, name, machine }) => [code, machine ? `${name} · machine translation` : name])
   assert.deepStrictEqual(await run.ui.$$eval('#langSelect option', options => options.map(o => [o.value, o.textContent])), listed, 'the list comes from languages.json')
   await run.ui.waitForSelector('#langSelect:not([disabled])')
   await run.ui.selectOption('#langSelect', 'de')

@@ -398,7 +398,7 @@ const registerUiIpc = () => {
     const translations = {}
     for (const { code, file } of languages) translations[code] = readJson(`app/main/i18n/${path.basename(file)}`)
     return {
-      languages: languages.map(({ code, name }) => ({ code, name })),
+      languages: languages.map(({ code, name, machine }) => ({ code, name, machine: machine === true })),
       translations,
       changelog: readJson('app/release-log.json'),
       credits: readJson('app/credits.json'),

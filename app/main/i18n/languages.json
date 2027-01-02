@@ -4,5 +4,9 @@
   { "code": "de", "file": "Nook_German.json", "name": "German/Deutsch (DE)" },
   { "code": "it", "file": "Nook_Italian.json", "name": "Italian/Italiano (IT)" },
   { "code": "fr", "file": "Nook_French.json", "name": "French/Français (FR)" },
-  { "code": "cn", "file": "Nook_Chinese.json", "name": "Chinese/中文 (CN)" }
+  { "code": "cn", "file": "Nook_Chinese.json", "name": "Chinese/中文 (CN)" },
+  { "code": "ja", "file": "Nook_Japanese.json", "name": "Japanese/日本語 (JP)", "machine": true },
+  { "code": "ko", "file": "Nook_Korean.json", "name": "Korean/한국어 (KR)", "machine": true },
+  { "code": "pt", "file": "Nook_Portuguese.json", "name": "Portuguese/Português (BR)", "machine": true },
+  { "code": "nl", "file": "Nook_Dutch.json", "name": "Dutch/Nederlands (NL)", "machine": true }
 ]

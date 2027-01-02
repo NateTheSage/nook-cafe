@@ -312,15 +312,18 @@ ready to release as 2.3.0 at the New Year.
 
 More languages, and keeping an eye on the music sources.
 
-- [ ] **Translations:** add Japanese, Korean, Portuguese and Dutch, made
-      by machine at first and marked so, for native speakers to check and
-      replace. The five existing languages are complete since 2.3, but
-      their newer strings (the 14 that showed in English until 2.3, the
-      setting groups, the welcome, holiday mode, the server notices) were
-      written for the release and want a native speaker's eye too. Each
-      language is a translation file and a line in
-      `app/main/i18n/languages.json` (see `CONTRIBUTING.md`), and
-      `npm run test:unit` checks that none is missing.
+- [x] **Translations:** Japanese, Korean, Portuguese (Brazil) and Dutch,
+      made by machine and marked so: `"machine": true` in
+      `app/main/i18n/languages.json`, and "· machine translation" beside
+      the name in the language list, in the window's language. A new
+      install on a system in one of them starts in it. Game names stay in
+      English, as in German; K.K. is "K.K." in Japanese and Korean, as in
+      Chinese.
+    - Still wanted: native speakers for the four, and for the newer
+      strings in the five older languages (the 14 that showed in English
+      until 2.3, the setting groups, the welcome, holiday mode, the server
+      notices), which were written for the release. `CONTRIBUTING.md`
+      says how, and when to take the mark off.
 - [x] **Music source health checks:** a server that stops answering is
       noticed, said so and left out, rather than failing track by track
       (`src/main/health.js`).

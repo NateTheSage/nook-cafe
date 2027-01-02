@@ -28,6 +28,9 @@ test('languages.json lists each language once, with a file and a name', () => {
     assert(fs.existsSync(path.join(DIR, file)), `${code}: ${file} exists`)
     assert(typeof name === 'string' && name.trim(), `${code}: has a name`)
   }
+  // Machine-made translations are marked, for native speakers to replace.
+  for (const l of languages) assert(l.machine === undefined || l.machine === true, `${l.code}: "machine" is true or left out`)
+  assert(!languages[0].machine, 'English is not machine-made')
   const files = fs.readdirSync(DIR).filter(f => /^Nook_.*\.json$/.test(f)).sort()
   assert.deepStrictEqual(languages.map(l => l.file).sort(), files, 'every translation file is listed')
 })

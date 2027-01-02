@@ -45,9 +45,14 @@ translation can be finished a bit at a time.
   to `Nook_<Language>.json`, translate the values, and add a line to
   `languages.json` with its code, file name and its name as shown in the
   language list (e.g. `"Japanese/日本語 (JP)"`). That's all the app needs.
+- **Machine-made translations** have `"machine": true` in `languages.json`,
+  and the language list says so. Japanese, Korean, Portuguese (Brazil) and
+  Dutch started that way in 2.4. If you speak one, corrections are very
+  welcome; once a native speaker has been through the whole file, take the
+  `"machine"` mark off.
 - `npm run test:unit` checks every translation: no unknown keys, the same
-  placeholders as English, no markup. It also lists what each language
-  hasn't translated yet.
+  placeholders as English, no markup, and that no language misses a
+  string.
 
 ## A few ground rules
 

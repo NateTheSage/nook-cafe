@@ -170,5 +170,6 @@
     "sourceNameAcmusicext": "AC Music Extension 的服务器",
     "sourceDown": "{{source}}没有响应，暂时由{{other}}代替。",
     "sourceDownAlone": "{{source}}没有响应。已下载的音乐仍可播放。",
-    "sourceBack": "{{source}}已恢复响应。"
+    "sourceBack": "{{source}}已恢复响应。",
+    "machine translation": "机器翻译"
 }

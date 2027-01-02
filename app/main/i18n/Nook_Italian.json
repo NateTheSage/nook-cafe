@@ -170,5 +170,6 @@
     "sourceNameAcmusicext": "il server di AC Music Extension",
     "sourceDown": "{{source}} non risponde, quindi lo sostituisce {{other}}.",
     "sourceDownAlone": "{{source}} non risponde. La musica scaricata continua a suonare.",
-    "sourceBack": "{{source}} risponde di nuovo."
+    "sourceBack": "{{source}} risponde di nuovo.",
+    "machine translation": "traduzione automatica"
 }
