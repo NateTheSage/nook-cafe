@@ -97,6 +97,8 @@ test('"download all music" downloads every track, with the settings buttons busy
 test('a settings "download all" button stays busy past the cooldown', async (t) => {
   const run = await withApp(t)
   await run.ui.click('#offerNotNow')
+  // Answering goes home once it's saved: wait, or it can leave settings.
+  await h.waitFor(async () => !(await offerShown(run.ui)), { message: 'offer hidden' })
   server.state.delayMs = 40
   await h.openSettings(run.ui)
   await run.ui.click('#downloadKK')
