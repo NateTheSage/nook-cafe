@@ -185,6 +185,12 @@ test('searching for a town: the name and language go out; up to five places come
   assert.strictEqual(net.asked[1], 'https://geo.test/v1/search?name=Z%C3%BCrich%20%26%20Co%3F&count=5&language=zh&format=json')
   await weather.search('Oslo', 'xx')
   assert.match(net.asked[2], /language=en/)
+  // Every language the app speaks searches in it.
+  const { LANGUAGES } = require('../../src/main/preferences')
+  for (const code of LANGUAGES) {
+    await weather.search('Oslo', code)
+    assert.match(net.asked.at(-1), code === 'en' ? /language=en/ : /language=(?!en&)[a-z]{2}&/, code)
+  }
 })
 
 test('a search with no matches is an empty list; one that fails throws', async () => {

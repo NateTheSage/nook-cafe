@@ -54,7 +54,7 @@ const checkPlace = (place) => {
   return { name, latitude: round(latitude), longitude: round(longitude) }
 }
 
-const LANGUAGES = { en: 'en', fr: 'fr', de: 'de', it: 'it', es: 'es', cn: 'zh' }
+const LANGUAGES = { en: 'en', fr: 'fr', de: 'de', it: 'it', es: 'es', cn: 'zh', ja: 'ja', ko: 'ko', pt: 'pt', nl: 'nl' }
 
 class Weather {
   // onChange(state): the weather, or whether it's known, changed. fetch,
