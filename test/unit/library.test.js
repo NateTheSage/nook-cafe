@@ -230,3 +230,60 @@ test('kept offline: with holiday mode on, the holidays\' K.K. songs', async (t) 
   await settings.set('holidays', { enabled: true })
   assert.deepStrictEqual(songs(), ['K.K. Birthday', 'K.K. Love Song', 'K.K. Parade', 'Spring Blossoms'])
 })
+
+// mn6's server refusing every request, the other one answering.
+const nookDownFetch = async (url, opts) => {
+  if (url.includes('/nook/')) throw new Error('connection refused')
+  return fetch(url, opts)
+}
+
+test('a server that keeps failing while another answers is down: skipped, then checked again', async (t) => {
+  let fetchImpl = nookDownFetch
+  const { lib } = setup(t, { fetchImpl: (url, opts) => fetchImpl(url, opts) })
+  const changes = []
+  lib.onHealthChanged = (change) => changes.push(change)
+  lib.recheckMs = 60 * 60 * 1000
+  t.after(() => lib.stopRechecks())
+
+  // Two tracks mn6's server should have: each plays from the other one.
+  assert.strictEqual((await lib.load(hourly('new-leaf', '3pm'))).source, 'acmusicext')
+  assert.strictEqual(lib.health.isDown('nook'), false, 'one failure is not enough')
+  assert.strictEqual((await lib.load(hourly('new-leaf', '4pm'))).source, 'acmusicext')
+  assert.deepStrictEqual(lib.health.down(), ['nook'])
+  assert.deepStrictEqual(changes, [{ id: 'nook', down: true, downSources: ['nook'] }])
+  assert.ok(lib.recheckTimer, 'checks again later')
+
+  // Down: the other server is asked first, with no wait on the first.
+  const asked = []
+  fetchImpl = (url, opts) => { asked.push(new URL(url).pathname.split('/')[1]); return nookDownFetch(url, opts) }
+  assert.strictEqual((await lib.load(hourly('new-leaf', '5pm'))).source, 'acmusicext')
+  assert.deepStrictEqual(asked, ['acmusicext'])
+  // What only it has is still asked for, last.
+  assert.strictEqual(await lib.load({ type: 'kk', song: 'Agent K.K.' }), null)
+  assert.deepStrictEqual(asked, ['acmusicext', 'nook'])
+
+  // Back: the check finds it answering.
+  fetchImpl = fetch
+  await lib.recheck()
+  assert.deepStrictEqual(lib.health.down(), [])
+  assert.deepStrictEqual(changes.at(-1), { id: 'nook', down: false, downSources: [] })
+  assert.strictEqual(lib.recheckTimer, null, 'no more checks')
+  assert.strictEqual((await lib.load(hourly('new-leaf', '6pm'))).source, 'nook')
+})
+
+test('offline, no server is blamed', async (t) => {
+  const { lib } = setup(t, { fetchImpl: offlineFetch })
+  for (const hour of ['1pm', '2pm', '3pm']) assert.strictEqual(await lib.load(hourly('new-leaf', hour)), null)
+  assert.deepStrictEqual(lib.health.down(), [])
+})
+
+test('downloads for offline leave out a server that is down', async (t) => {
+  const { lib } = setup(t, { fetchImpl: nookDownFetch })
+  t.after(() => lib.stopRechecks())
+  lib.health.failed('nook')
+  lib.health.failed('nook')
+  lib.health.answered('acmusicext')
+  assert.strictEqual(lib.health.isDown('nook'), true)
+  assert.strictEqual(await lib.fetchForSync(hourly('wild-world', '1am')), 'ok')
+  assert.strictEqual(await lib.fetchForSync({ type: 'rain', variant: 'rain' }), 'failed', 'only it has the rain: tried, and it fails')
+})

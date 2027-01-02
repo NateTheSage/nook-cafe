@@ -312,19 +312,28 @@ ready to release as 2.3.0 at the New Year.
 
 More languages, and keeping an eye on the music sources.
 
-- [ ] **Translations:** add Japanese, Korean, Portuguese and Dutch, and go
-      over the five existing languages, which each miss 14 newer strings
-      (the first-run download offer, update notices, rain sounds) that show
-      in English for now. A translation engine suited to the job fills the
-      gaps first, marked as machine-made so it's easy to find and replace;
-      translations from native speakers always take priority over it. Each
+- [ ] **Translations:** add Japanese, Korean, Portuguese and Dutch, made
+      by machine at first and marked so, for native speakers to check and
+      replace. The five existing languages are complete since 2.3, but
+      their newer strings (the 14 that showed in English until 2.3, the
+      setting groups, the welcome, holiday mode, the server notices) were
+      written for the release and want a native speaker's eye too. Each
       language is a translation file and a line in
       `app/main/i18n/languages.json` (see `CONTRIBUTING.md`), and
-      `npm run test:unit` checks them and lists what's missing.
-- [ ] **Music source health checks:** while the app is online, notice when a
-      music server stops answering, say so clearly and fall back to another
-      source, instead of failing track by track. Nothing is checked while
-      there's no network; downloaded music keeps playing as it does now.
+      `npm run test:unit` checks that none is missing.
+- [x] **Music source health checks:** a server that stops answering is
+      noticed, said so and left out, rather than failing track by track
+      (`src/main/health.js`).
+    - A server is down after two failed downloads in a row, once another
+      server has answered since: when none answer, the computer is
+      offline, and no server is blamed. One answer brings it back.
+    - While down, what's downloaded from it still plays, new downloads go
+      to the other server first (it's asked last, for what only it has),
+      and it's checked again every ten minutes with one small request.
+    - The window says so for a moment when a server goes down or comes
+      back, and settings keep a line under the music source while it's
+      down ("Nook's music server isn't answering, so the AC Music
+      Extension's server is filling in"), in all six languages.
 
 ## 2.5: Window Seat (tentative)
 

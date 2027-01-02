@@ -13,6 +13,7 @@ const path = require('path')
 const sources = require('./sources')
 const seasons = require('../../app/hidden/seasons.js')
 const holidays = require('../../app/hidden/holidays.js')
+const { SourceHealth } = require('./health')
 
 // Give up if a server doesn't answer, or a transfer stalls, for this long.
 // (Not a limit on total time, so slow connections still finish.)
@@ -24,13 +25,14 @@ const SYNC_CONCURRENCY = 2
 const SYNC_SPACING_MS = 250 // pause between downloads, per worker
 const RETRY_DELAYS_MS = [2000, 8000]
 const MAX_CONSECUTIVE_FAILURES = 5
+const RECHECK_MS = 10 * 60 * 1000 // how often a server that's down is tried again
 
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms))
 
 const isOgg = (buf) => buf.length > 4 && buf.toString('latin1', 0, 4) === 'OggS'
 
 class Library {
-  constructor ({ dataPath, settings, kkSongs, fetch, onCountsChanged, onLog, syncSpacingMs = SYNC_SPACING_MS }) {
+  constructor ({ dataPath, settings, kkSongs, fetch, onCountsChanged, onLog, onHealthChanged, syncSpacingMs = SYNC_SPACING_MS, recheckMs = RECHECK_MS }) {
     this.dataPath = dataPath
     this.soundDir = path.join(dataPath, 'sound')
     this.settings = settings
@@ -45,6 +47,57 @@ class Library {
     this.activeJob = null
     this.autoSyncTimer = null
     this.generation = 0 // bumped by cancelAll() to stop running jobs
+    // Which music servers are answering (health.js). One that's down is
+    // skipped for new downloads, and tried again every recheckMs.
+    this.onHealthChanged = onHealthChanged || (() => {})
+    this.recheckMs = recheckMs
+    this.recheckTimer = null
+    this.health = new SourceHealth({
+      ids: Object.keys(sources.SOURCES),
+      onChange: (change) => this.healthChanged(change)
+    })
+  }
+
+  // ---- Server health ----------------------------------------------------
+
+  healthChanged (change) {
+    const down = this.health.down()
+    this.log(`source ${change.id} ${change.down ? 'is down' : 'is answering again'}`)
+    if (down.length && !this.recheckTimer) {
+      this.recheckTimer = setInterval(() => this.recheck(), this.recheckMs)
+      if (this.recheckTimer.unref) this.recheckTimer.unref()
+    } else if (!down.length) {
+      this.stopRechecks()
+    }
+    this.onHealthChanged({ ...change, downSources: down })
+  }
+
+  stopRechecks () {
+    clearInterval(this.recheckTimer)
+    this.recheckTimer = null
+  }
+
+  // Ask each server that's down for one small file's headers.
+  async recheck () {
+    for (const id of this.health.down()) {
+      const src = sources.SOURCES[id]
+      const probe = [...sources.allRainTracks(), ...sources.allHourlyTracks()].find(t => src.url(t))
+      if (!probe) continue
+      try {
+        await this.head(src.url(probe))
+        this.health.answered(id)
+      } catch (err) {
+        this.health.failed(id)
+      }
+    }
+  }
+
+  // Sources in the order to try them: the ones answering first, in the
+  // preferred order, then any that are down (their cached files still
+  // play, and it may be wrong about them).
+  orderFor (track) {
+    const order = sources.sourceOrder(this.preferredSource()).filter(src => src.url(track))
+    return [...order.filter(src => !this.health.isDown(src.id)), ...order.filter(src => this.health.isDown(src.id))]
   }
 
   preferredSource () {
@@ -161,7 +214,15 @@ class Library {
     if (this.inFlight.has(key)) return this.inFlight.get(key)
 
     const job = (async () => {
-      const { buf, lastModified } = await this.downloadBytes(src.url(track))
+      let got
+      try {
+        got = await this.downloadBytes(src.url(track))
+      } catch (err) {
+        this.health.failed(src.id)
+        throw err
+      }
+      this.health.answered(src.id)
+      const { buf, lastModified } = got
       await fsp.mkdir(this.soundDir, { recursive: true })
       // Write to a temp file and rename, so a crash never leaves half a file.
       const tmp = `${this.filePath(key)}.part`
@@ -193,7 +254,14 @@ class Library {
     this.revalidating.add(key)
     ;(async () => {
       try {
-        const res = await this.head(src.url(track))
+        let res
+        try {
+          res = await this.head(src.url(track))
+        } catch (err) {
+          this.health.failed(src.id)
+          throw err
+        }
+        this.health.answered(src.id)
         const remote = res.headers.get('last-modified')
         if (remote && +new Date(remote) !== +new Date(meta.lastModified)) {
           await this.saveToCache(src, track)
@@ -214,18 +282,21 @@ class Library {
   async load (rawTrack) {
     if (!sources.isValidTrack(sources.normalize(rawTrack), this.kkSongs)) return null
     const track = sources.normalize(rawTrack)
-    const order = sources.sourceOrder(this.preferredSource()).filter(src => src.url(track))
-    if (!order.length) return null
-    const [preferred, ...others] = order
+    const all = sources.sourceOrder(this.preferredSource()).filter(src => src.url(track))
+    if (!all.length) return null
+    const [preferred, ...others] = all
+    const up = (src) => !this.health.isDown(src.id)
 
     // The preferred source wins whenever it can be reached, so switching
     // sources takes effect. Otherwise (e.g. offline) any cached copy from
-    // another source plays before trying other servers.
+    // another source plays before trying other servers. A server that's
+    // down is only asked last, in case it's back.
     const steps = [
       () => this.loadFromCache(preferred, track),
-      () => this.loadFromNetwork(preferred, track),
+      ...(up(preferred) ? [() => this.loadFromNetwork(preferred, track)] : []),
       ...others.map(src => () => this.loadFromCache(src, track)),
-      ...others.map(src => () => this.loadFromNetwork(src, track))
+      ...others.filter(up).map(src => () => this.loadFromNetwork(src, track)),
+      ...all.filter(src => !up(src)).map(src => () => this.loadFromNetwork(src, track))
     ]
     for (const step of steps) {
       const result = await step()
@@ -263,8 +334,11 @@ class Library {
 
   // Download one track from the first source that has it, with retries.
   async fetchForSync (track) {
-    const order = sources.sourceOrder(this.preferredSource()).filter(src => src.url(track))
-    if (!order.length) return 'unavailable'
+    // A server that's down is left out while another one can be tried.
+    const all = this.orderFor(track)
+    if (!all.length) return 'unavailable'
+    const answering = all.filter(src => !this.health.isDown(src.id))
+    const order = answering.length ? answering : all
     for (const src of order) {
       for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
         try {

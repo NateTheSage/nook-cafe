@@ -165,5 +165,10 @@
     "holidayNewYear": "Año Nuevo",
     "holidayValentines": "San Valentín",
     "holidayBlossoms": "el primer día de los cerezos en flor",
-    "holidayBirthday": "tu cumpleaños"
+    "holidayBirthday": "tu cumpleaños",
+    "sourceNameNook": "el servidor de música de Nook",
+    "sourceNameAcmusicext": "el servidor de AC Music Extension",
+    "sourceDown": "{{source}} no responde, así que {{other}} lo sustituye.",
+    "sourceDownAlone": "{{source}} no responde. La música descargada sigue sonando.",
+    "sourceBack": "{{source}} vuelve a responder."
 }

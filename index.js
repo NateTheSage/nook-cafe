@@ -414,7 +414,8 @@ const registerUiIpc = () => {
       trayAvailable: await tray.refresh(),
       darkMode: nativeTheme.shouldUseDarkColors,
       sleep: sleepTimer.state(),
-      weather: weather.state()
+      weather: weather.state(),
+      sourcesDown: library.health.down()
     }
   })
 
@@ -614,6 +615,9 @@ if (!app.requestSingleInstanceLock()) {
       onLog: log,
       // The local test server needs no pause between downloads.
       syncSpacingMs: TESTING ? 0 : undefined,
+      // The tests check a server that's down again within seconds.
+      recheckMs: TESTING && Number(process.env.NOOK_TEST_RECHECK_MS) > 0 ? Number(process.env.NOOK_TEST_RECHECK_MS) : undefined,
+      onHealthChanged: (change) => toWindow(['sources', change]),
       onCountsChanged: () => {
         clearTimeout(countsTimer)
         countsTimer = setTimeout(() => toWindow(['libraryCounts', library.counts()]), 300)

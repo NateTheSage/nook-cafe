@@ -23,6 +23,7 @@ const startMusicServer = async () => {
     requests: [], // { method, path }
     offline: false, // drop every connection
     missing: new Set(), // decoded paths answered with 404
+    down: new Set(), // music servers ("nook", "acmusicext") answering every track with 503
     delayMs: 0, // wait this long before answering each track
     release: null, // e.g. { tag_name: 'v2.1.0' } for the update check
     places: [{ name: 'Portland', latitude: 45.52345, longitude: -122.67621, admin1: 'Oregon', country: 'United States' },
@@ -52,6 +53,7 @@ const startMusicServer = async () => {
       if (!state.release) return res.writeHead(404).end()
       return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(state.release))
     }
+    if (state.down.has(urlPath.split('/')[1])) return res.writeHead(503).end()
     if (!TRACK_PATH.test(urlPath) || state.missing.has(urlPath)) {
       res.writeHead(404).end()
       return

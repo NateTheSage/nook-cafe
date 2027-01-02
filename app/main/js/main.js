@@ -223,6 +223,7 @@ const template = () => `
                 <option value="acmusicext" data-i18n="sourceAcmusicext"></option>
               </select>
           </label>
+          <p id="sourceStatus" class="sleep-status source-status" aria-live="polite"></p>
           <label>
               <input id="grandFather" type="checkbox"/>
               <span data-i18n="Grandfather clock mode"></span> <span class="tiny" data-i18n="(plays once, no loop)"></span>
@@ -742,6 +743,31 @@ const choosePlace = async () => {
   $('#weatherTown').focus()
 }
 
+// Music servers that aren't answering (src/main/health.js): a line under
+// the music source while one is down, and a moment's notice when one goes
+// down or comes back.
+const SOURCE_NAMES = { nook: 'sourceNameNook', acmusicext: 'sourceNameAcmusicext' }
+let sourcesDown = []
+const capitalized = (text) => text.charAt(0).toUpperCase() + text.slice(1)
+const sourceMessage = (id) => {
+  const other = Object.keys(SOURCE_NAMES).find(s => s !== id && !sourcesDown.includes(s))
+  const text = other
+    ? i18n('sourceDown').replace('{{other}}', i18n(SOURCE_NAMES[other]))
+    : i18n('sourceDownAlone')
+  return capitalized(text.replace('{{source}}', i18n(SOURCE_NAMES[id])))
+}
+const showSources = () => {
+  const status = $('#sourceStatus')
+  if (!status || !i18n) return
+  status.textContent = sourcesDown.filter(id => SOURCE_NAMES[id]).map(sourceMessage).join(' ')
+}
+const sourceChanged = (change) => {
+  sourcesDown = Array.isArray(change.downSources) ? change.downSources : []
+  showSources()
+  if (!SOURCE_NAMES[change.id] || !rendered) return
+  showErr(change.down ? sourceMessage(change.id) : capitalized(i18n('sourceBack').replace('{{source}}', i18n(SOURCE_NAMES[change.id]))))
+}
+
 const showSleep = () => {
   setValue('#sleepTimer', sleep.minutes || 0)
   const status = $('.sleep-status')
@@ -802,6 +828,7 @@ const changeLang = (lang, manual, arg) => {
     showSleep()
     showWeather()
     showHolidays()
+    showSources()
   }
 
   let changelogHtml = ''
@@ -1255,6 +1282,8 @@ const onMessage = (arg) => {
   } else if (arg[0] === 'updates') {
     updateState = arg[1] || updateState
     showUpdates() // or once the page is built
+  } else if (arg[0] === 'sources') {
+    sourceChanged(arg[1] || {}) // the notice waits for the page
   } else if (!rendered) {
     // Nothing else can be shown until the page exists.
   } else if (arg[0] === 'error') {
@@ -1291,6 +1320,7 @@ const start = async () => {
   trayAvailable = data.trayAvailable
   musicOfferAnswered = !!data.musicOfferAnswered
   if (data.updates) updateState = data.updates
+  if (Array.isArray(data.sourcesDown)) sourcesDown = data.sourcesDown
   settings = data.settings
   darkMode = !!data.darkMode
   if (data.sleep) sleep = data.sleep

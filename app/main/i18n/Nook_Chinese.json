@@ -165,5 +165,10 @@
     "holidayNewYear": "元旦",
     "holidayValentines": "情人节",
     "holidayBlossoms": "樱花季的第一天",
-    "holidayBirthday": "你的生日"
+    "holidayBirthday": "你的生日",
+    "sourceNameNook": "Nook 的音乐服务器",
+    "sourceNameAcmusicext": "AC Music Extension 的服务器",
+    "sourceDown": "{{source}}没有响应，暂时由{{other}}代替。",
+    "sourceDownAlone": "{{source}}没有响应。已下载的音乐仍可播放。",
+    "sourceBack": "{{source}}已恢复响应。"
 }
