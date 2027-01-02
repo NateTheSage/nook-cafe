@@ -11,7 +11,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "test": "npm run test:unit && npm run test:e2e",
-    "test:unit": "node --test 'test/unit/*.test.js'",
+    "test:unit": "node --test \"test/unit/*.test.js\"",
     "test:e2e": "sh test/run-e2e.sh",
     "pack": "electron-builder --dir",
     "dist": "electron-builder --publish never",

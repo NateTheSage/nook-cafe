@@ -6,7 +6,7 @@
 const test = require('node:test')
 const assert = require('node:assert')
 const { startMusicServer } = require('../helpers/music-server')
-const { startFakeTray } = require('../helpers/tray')
+const { startFakeTray, findPython } = require('../helpers/tray')
 const h = require('../helpers/app')
 
 let server
@@ -96,6 +96,7 @@ test('turning "check for updates" off hides the notice and stops the checks', as
 })
 
 test('the tray menu offers the new version too', async (t) => {
+  if (!findPython()) return t.skip('needs Python with PyGObject (python3-gi)')
   const tray = await startFakeTray()
   t.after(() => tray.stop())
   server.state.release = { tag_name: 'v9.1.0' }

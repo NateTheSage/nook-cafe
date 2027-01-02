@@ -153,11 +153,15 @@ test('"download all music" while offline says so and gives the buttons back', as
 })
 
 test('a new install speaks the system\'s language; an existing one keeps its own', async (t) => {
-  const run = await withApp(t, { env: { LANG: 'de_DE.UTF-8' } })
-  await h.waitFor(() => h.readSetting(run.data, 'lang'), { message: 'language saved' })
-  assert.deepStrictEqual(h.readSetting(run.data, 'lang'), { lang: 'de' })
-  assert.strictEqual(await run.ui.textContent('.welcome'), 'Willkommen bei Nook Café')
-  assert.strictEqual(await run.ui.evaluate(() => document.documentElement.lang), 'de', 'screen readers read it in German')
+  // LANG sets the language on Linux; Windows and macOS take it from the
+  // system's settings, which a test shouldn't change.
+  if (h.LINUX) {
+    const run = await withApp(t, { env: { LANG: 'de_DE.UTF-8' } })
+    await h.waitFor(() => h.readSetting(run.data, 'lang'), { message: 'language saved' })
+    assert.deepStrictEqual(h.readSetting(run.data, 'lang'), { lang: 'de' })
+    assert.strictEqual(await run.ui.textContent('.welcome'), 'Willkommen bei Nook Café')
+    assert.strictEqual(await run.ui.evaluate(() => document.documentElement.lang), 'de', 'screen readers read it in German')
+  }
 
   // Someone updating, who never chose a language, stays in English.
   const home = h.makeHome()
