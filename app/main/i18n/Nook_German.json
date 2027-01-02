@@ -171,5 +171,8 @@
     "sourceDown": "{{source}} antwortet nicht, darum springt {{other}} ein.",
     "sourceDownAlone": "{{source}} antwortet nicht. Heruntergeladene Musik spielt weiter.",
     "sourceBack": "{{source}} antwortet wieder.",
-    "machine translation": "maschinell übersetzt"
+    "machine translation": "maschinell übersetzt",
+    "help": "Hilfe",
+    "copy diagnostics": "Diagnose kopieren",
+    "diagnosticsNote": "Für einen Fehlerbericht: Version, System, Einstellungen und die letzten Protokollzeilen, zum Einfügen bereit. Nichts wird gesendet, und dein Ort, dein Geburtstag und deine Ordner bleiben außen vor."
 }

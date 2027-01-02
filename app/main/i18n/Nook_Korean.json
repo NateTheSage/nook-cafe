@@ -171,5 +171,8 @@
     "sourceDown": "{{source}}가 응답하지 않아 {{other}}에서 대신 재생하고 있습니다.",
     "sourceDownAlone": "{{source}}가 응답하지 않습니다. 내려받은 음악은 계속 재생됩니다.",
     "sourceBack": "{{source}}가 다시 응답합니다.",
-    "machine translation": "기계 번역"
+    "machine translation": "기계 번역",
+    "help": "도움말",
+    "copy diagnostics": "진단 정보 복사",
+    "diagnosticsNote": "버그 신고용으로 버전, 시스템, 설정, 최근 로그를 복사합니다. 아무것도 전송되지 않으며, 사는 곳, 생일, 폴더 정보는 빠집니다."
 }

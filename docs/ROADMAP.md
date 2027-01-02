@@ -492,9 +492,20 @@ up rather than in a release of its own.
   AT-SPI and the no-tray window. Still not covered: the tray and open on
   startup on Windows and macOS, which need the system's own tray and login
   items, not something a runner should change.
-- **A "copy diagnostics" button** instead of telemetry: the version, the
-  system, the package type and recent log lines, put on the clipboard for
-  a bug report. Nothing is sent anywhere.
+- [x] **A "copy diagnostics" button (2.4)** instead of telemetry: Settings →
+      help. It puts a report on the clipboard, in English, as a fenced
+      block for a GitHub issue: the version, package type (Flatpak, Snap,
+      AppImage, .deb or .rpm from the repository or downloaded, …), how
+      updates arrive, Electron and Chromium, the system (desktop and
+      session on Linux), every setting, the library counts, each music
+      server's health and the last 100 log lines (`src/main/diagnostics.js`).
+      Nothing is sent anywhere.
+    - Kept out: the town and birthday (only "set" or "not set"), the home
+      folder and user name (`~`, `<user>`), and from web addresses the
+      server and anything after the path, where a weather request carries
+      the location. The path stays, to say which file failed.
+    - Log lines are now kept in packaged builds too, in memory only.
+    - The bug report form asks for it, as an optional field.
 - **An Electron hardening check** every year or so: its fuses, the content
   security policy and the sandbox.
 - **A handover note:** what someone would need to carry the project on

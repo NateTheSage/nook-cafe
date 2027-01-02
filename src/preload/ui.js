@@ -14,6 +14,8 @@ contextBridge.exposeInMainWorld('nook', {
   setLook: (look) => ipcRenderer.invoke('settings:set', 'look', look),
   answerMusicOffer: (answer) => ipcRenderer.invoke('ui:musicOffer', answer),
   setUpdateCheck: (enabled) => ipcRenderer.invoke('ui:setUpdateCheck', enabled),
+  // Puts a diagnostics report on the clipboard; resolves to true once it's there.
+  copyDiagnostics: () => ipcRenderer.invoke('ui:copyDiagnostics'),
   // Minutes until the music pauses, or 0 for off. Resolves to { minutes, endsAt }.
   setSleepTimer: (minutes) => ipcRenderer.invoke('sleep:set', minutes),
   findPlaces: (name) => ipcRenderer.invoke('weather:search', name),

@@ -171,5 +171,8 @@
     "sourceDown": "{{source}}没有响应，暂时由{{other}}代替。",
     "sourceDownAlone": "{{source}}没有响应。已下载的音乐仍可播放。",
     "sourceBack": "{{source}}已恢复响应。",
-    "machine translation": "机器翻译"
+    "machine translation": "机器翻译",
+    "help": "帮助",
+    "copy diagnostics": "复制诊断信息",
+    "diagnosticsNote": "用于报告问题：版本、系统、设置和最近的日志，可直接粘贴。不会发送任何内容，也不包含你的城镇、生日和文件夹。"
 }

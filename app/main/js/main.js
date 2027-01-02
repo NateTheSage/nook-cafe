@@ -355,6 +355,11 @@ const template = () => `
               <button id="clearSettings" data-i18n="reset settings and redownload music"></button>
               <button id="quitApp" data-i18n="Exit Nook"></button>
           </div>
+          <p class="group" data-i18n="help" role="heading" aria-level="2"></p>
+          <p class="sleep-status diagnostics-note" id="diagnosticsNote" data-i18n="diagnosticsNote"></p>
+          <div class="btnContainer">
+              <button id="copyDiagnostics" aria-describedby="diagnosticsNote" data-i18n="copy diagnostics" data-i18n-alt="copied!"></button>
+          </div>
       </div>
       <div class="kk-customize page hidden">
           <button class="back-btn" data-opener="#kkCustomize"><span aria-hidden="true">\uf053</span> <span data-i18n="back"></span></button>
@@ -1109,6 +1114,12 @@ const exec = () => {
   })
 
   on('#getUpdate', 'click', () => nook.send('ui:openUpdate'))
+
+  // A report for a bug report, on the clipboard; the button says "copied!".
+  on('.settings #copyDiagnostics', 'click', async (e) => {
+    const button = e.currentTarget
+    if (await nook.copyDiagnostics()) flash(button)
+  })
 
   const answerMusicOffer = async (answer) => {
     for (const button of $$('.music-offer button')) button.disabled = true

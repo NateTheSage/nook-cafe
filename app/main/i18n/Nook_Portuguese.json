@@ -171,5 +171,8 @@
     "sourceDown": "{{source}} não está respondendo, então {{other}} está tocando no lugar.",
     "sourceDownAlone": "{{source}} não está respondendo. As músicas baixadas continuam tocando.",
     "sourceBack": "{{source}} voltou a responder.",
-    "machine translation": "tradução automática"
+    "machine translation": "tradução automática",
+    "help": "ajuda",
+    "copy diagnostics": "copiar diagnóstico",
+    "diagnosticsNote": "Para relatar um problema: a versão, seu sistema, as configurações e as últimas linhas do registro, prontos para colar. Nada é enviado, e sua cidade, seu aniversário e suas pastas ficam de fora."
 }

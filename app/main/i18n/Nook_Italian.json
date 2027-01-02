@@ -171,5 +171,8 @@
     "sourceDown": "{{source}} non risponde, quindi lo sostituisce {{other}}.",
     "sourceDownAlone": "{{source}} non risponde. La musica scaricata continua a suonare.",
     "sourceBack": "{{source}} risponde di nuovo.",
-    "machine translation": "traduzione automatica"
+    "machine translation": "traduzione automatica",
+    "help": "aiuto",
+    "copy diagnostics": "copia diagnostica",
+    "diagnosticsNote": "Per segnalare un problema: la versione, il sistema, le impostazioni e le ultime righe del registro, pronti da incollare. Non viene inviato nulla, e la tua città, il tuo compleanno e le tue cartelle restano fuori."
 }

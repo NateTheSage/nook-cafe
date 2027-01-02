@@ -25,6 +25,16 @@ body:
         3. ...
     validations:
       required: false
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: >-
+        From 2.4 on: Settings → help → *copy diagnostics*, then paste here. It
+        has the version, your system, settings and recent log lines, with your
+        town, birthday and folders left out. Check it before you submit.
+    validations:
+      required: false
   - type: input
     id: version
     attributes:

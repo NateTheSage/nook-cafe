@@ -171,5 +171,8 @@
     "sourceDown": "{{source}} isn't answering, so {{other}} is filling in.",
     "sourceDownAlone": "{{source}} isn't answering. Music you've downloaded still plays.",
     "sourceBack": "{{source}} is answering again.",
-    "machine translation": "machine translation"
+    "machine translation": "machine translation",
+    "help": "help",
+    "copy diagnostics": "copy diagnostics",
+    "diagnosticsNote": "For a bug report: the version, your system, settings and recent log lines, ready to paste. Nothing is sent, and your town, birthday and folders are left out."
 }

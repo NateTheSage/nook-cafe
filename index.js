@@ -27,6 +27,7 @@ const autostart = require('./src/main/autostart')
 const appProtocol = require('./src/main/app-protocol')
 const sources = require('./src/main/sources')
 const { UpdateChecker, updatedByStore } = require('./src/main/updates')
+const diagnostics = require('./src/main/diagnostics')
 
 // The automated tests (test/) serve the music from a local fake server.
 // Only when run from the source folder: never in a build, including the BSD
@@ -114,7 +115,13 @@ let library = null
 let updates = null
 let quitting = false
 
-const log = (...args) => { if (!app.isPackaged) console.log('[nook]', ...args) }
+// Kept for "copy diagnostics" (src/main/diagnostics.js), in every build, and
+// printed too when running from source.
+const recentLog = new diagnostics.RecentLog()
+const log = (...args) => {
+  recentLog.add(...args)
+  if (!app.isPackaged) console.log('[nook]', ...args)
+}
 
 const toWindow = (args) => {
   if (win && !win.isDestroyed()) win.webContents.send('toWindow', args)
@@ -434,6 +441,46 @@ const registerUiIpc = () => {
   ipcMain.on('ui:copyTuneCode', (event, code) => {
     if (!fromWindow(event, 'ui')) return
     if (typeof code === 'string' && /^[0-9a-f]{4}(-[0-9a-f]{4}){3}$/.test(code)) clipboard.writeText(code)
+  })
+  // Everything a bug report needs, on the clipboard; nothing is sent.
+  ipcMain.handle('ui:copyDiagnostics', async (event) => {
+    if (!fromWindow(event, 'ui')) return false
+    const os = require('os')
+    const health = {}
+    for (const [id, s] of library.health.state) {
+      health[id] = s.down ? `not answering (${s.failures} failures)` : s.failures ? `${s.failures} failure${s.failures === 1 ? '' : 's'}, still counted as up` : 'fine'
+    }
+    const updateChecks = () => {
+      if (!app.isPackaged) return 'not checked, from source'
+      if (!updates.state().supported) return 'by the package manager or store'
+      return updates.state().enabled ? 'checks GitHub' : 'checks turned off'
+    }
+    const text = diagnostics.report({
+      app: {
+        version: app.getVersion(),
+        package: diagnostics.packageKind({ packaged: app.isPackaged }),
+        updates: updateChecks(),
+        electron: process.versions.electron,
+        chromium: process.versions.chrome
+      },
+      system: {
+        os: `${os.type()} ${os.release()} (${process.platform}, ${process.arch})`,
+        ...(process.platform === 'linux' && {
+          desktop: process.env.XDG_CURRENT_DESKTOP || 'unknown',
+          session: process.env.XDG_SESSION_TYPE || 'unknown'
+        }),
+        locale: app.getLocale(),
+        'dark mode': nativeTheme.shouldUseDarkColors ? 'on' : 'off',
+        tray: (await tray.refresh()) ? 'available' : 'none'
+      },
+      settings: prefs,
+      defaultTune: preferences.DEFAULT_TUNE,
+      library: library.counts(),
+      health,
+      log: recentLog.lines
+    })
+    clipboard.writeText(text)
+    return true
   })
   ipcMain.on('ui:openUpdate', (event) => {
     if (fromWindow(event, 'ui')) openUpdatePage()

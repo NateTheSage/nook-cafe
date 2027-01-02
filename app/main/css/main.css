@@ -325,7 +325,9 @@ p.library {
     font-weight: bold;
 }
 
-button.download {
+/* "copy diagnostics" looks like them, without being one: downloads mark
+   every .download busy. */
+button.download, button#copyDiagnostics {
     margin-top: 10px;
     font-weight: bold;
     border: none;
@@ -1367,6 +1369,8 @@ button#quitApp {
 .settings .sleep-timer { margin-right: 15px; }
 /* The birthday's two lists, lined up with the rows above. */
 .settings div.sleep-timer { margin: 0 15px 5px 25px; }
+/* What "copy diagnostics" copies, centered like the button under it. */
+.settings p.sleep-status.diagnostics-note { margin: 0 25px; text-align: center; }
 /* The special days, under holiday mode, as small as the weather note. */
 .settings p.holiday-status:empty { display: none; }
 .settings p.holiday-days {

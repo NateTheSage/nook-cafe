@@ -171,5 +171,8 @@
     "sourceDown": "{{source}} ne répond pas, {{other}} prend le relais.",
     "sourceDownAlone": "{{source}} ne répond pas. La musique téléchargée continue de jouer.",
     "sourceBack": "{{source}} répond de nouveau.",
-    "machine translation": "traduction automatique"
+    "machine translation": "traduction automatique",
+    "help": "aide",
+    "copy diagnostics": "copier le diagnostic",
+    "diagnosticsNote": "Pour signaler un bug : la version, ton système, tes réglages et les dernières lignes du journal, prêts à coller. Rien n'est envoyé, et ta ville, ton anniversaire et tes dossiers n'y figurent pas."
 }

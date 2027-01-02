@@ -171,5 +171,8 @@
     "sourceDown": "{{source}} reageert niet, dus {{other}} neemt het over.",
     "sourceDownAlone": "{{source}} reageert niet. Gedownloade muziek blijft spelen.",
     "sourceBack": "{{source}} reageert weer.",
-    "machine translation": "machinevertaling"
+    "machine translation": "machinevertaling",
+    "help": "hulp",
+    "copy diagnostics": "diagnose kopiëren",
+    "diagnosticsNote": "Voor een foutmelding: de versie, je systeem, instellingen en de laatste logregels, klaar om te plakken. Er wordt niets verstuurd, en je woonplaats, verjaardag en mappen blijven erbuiten."
 }
