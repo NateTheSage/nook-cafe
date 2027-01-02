@@ -481,9 +481,15 @@ up rather than in a release of its own.
 - **A supported-platforms policy:** which Windows, macOS and Linux
   versions Nook Café supports, following what Electron supports, written
   down in the README.
-- **Tests on Windows and macOS in CI:** a short set of the end-to-end tests
-  on Windows and macOS runners, for the tray, open on startup and file
-  paths. They run on Linux only for now.
+- **Tests on Windows and macOS in CI (2.4):** the whole end-to-end suite
+  runs on Windows on every push, and on macOS with each build (mac.yml, so
+  it shares the runner retries); packages wait for Windows to pass. The
+  tests name the app's data folder there (`NOOK_TEST_APPDATA`, test runs
+  only), since those systems don't find it through HOME. Linux-only tests
+  skip themselves: the tray and media widgets over D-Bus, XDG autostart,
+  AT-SPI and the no-tray window. Still not covered: the tray and open on
+  startup on Windows and macOS, which need the system's own tray and login
+  items, not something a runner should change.
 - **A "copy diagnostics" button** instead of telemetry: the version, the
   system, the package type and recent log lines, put on the clipboard for
   a bug report. Nothing is sent anywhere.

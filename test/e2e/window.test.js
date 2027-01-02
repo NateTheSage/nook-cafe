@@ -20,7 +20,8 @@ const restore = (app) => app.evaluate(({ BrowserWindow }) => {
   w.show(); w.restore()
 })
 
-test('without a tray: minimize minimizes, close keeps playing minimized', async (t) => {
+// Windows and macOS always have a tray (or menu bar).
+test('without a tray: minimize minimizes, close keeps playing minimized', { skip: h.linuxOnly }, async (t) => {
   const run = await h.launch({ server })
   t.after(async () => { await run.app.close().catch(() => {}); h.removeHome(run.home) })
   await h.countMinimizeCalls(run.app)

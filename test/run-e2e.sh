@@ -5,6 +5,8 @@ set -eu
 cd "$(dirname "$0")/.."
 
 run="node --test --test-concurrency=1 --test-timeout=180000 'test/e2e/*.test.js'"
+# Windows and macOS have their own display and no D-Bus to set up.
+[ "$(uname -s)" = Linux ] || eval "exec $run"
 if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
 	run="dbus-run-session -- $run"
 fi

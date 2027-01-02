@@ -56,9 +56,27 @@ jobs:
       - run: npm run test:unit
       - run: npm run test:e2e
 
+  # The same tests on Windows, on every push: the real app, in a real window.
+  # Linux-only tests (tray over D-Bus, media widgets, XDG autostart, screen
+  # readers over AT-SPI) skip themselves. macOS runs them in mac.yml, with
+  # the build, where its runner retries are.
+  test-windows:
+    needs: lint
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:unit
+      - run: npm run test:e2e
+
   # Packages: for pull requests, version tags and manual runs (not every push).
   build:
-    needs: test
+    needs: [test, test-windows]
     if: github.event_name != 'push' || startsWith(github.ref, 'refs/tags/')
     strategy:
       fail-fast: false

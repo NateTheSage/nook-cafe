@@ -16,7 +16,7 @@ test.after(() => server.close())
 
 test('an existing "nook-desktop" data folder keeps being used', async (t) => {
   const home = h.makeHome()
-  const old = path.join(home, '.config', 'nook-desktop', 'userSettings')
+  const old = path.join(h.paths(home).config, 'nook-desktop', 'userSettings')
   fs.mkdirSync(path.join(old, 'sound'), { recursive: true })
   fs.writeFileSync(path.join(old, 'game.json'), JSON.stringify({ game: 'wild-world' }))
   fs.writeFileSync(path.join(old, 'sound', 'wild-world-3pm.ogg'), FIXTURE)
@@ -25,15 +25,15 @@ test('an existing "nook-desktop" data folder keeps being used', async (t) => {
   t.after(async () => { await run.app.close().catch(() => {}); h.removeHome(home) })
 
   const userData = await run.app.evaluate(({ app }) => app.getPath('userData'))
-  assert.strictEqual(userData, path.join(home, '.config', 'nook-desktop'))
-  assert(!fs.existsSync(path.join(home, '.config', 'nook-cafe')))
+  assert.strictEqual(userData, path.join(h.paths(home).config, 'nook-desktop'))
+  assert(!fs.existsSync(path.join(h.paths(home).config, 'nook-cafe')))
   await h.goHome(run.ui)
   assert.strictEqual(await run.ui.inputValue('#gameSelect'), 'wild-world')
 })
 
 test('settings from before the Nook Café rename ("nook-desktop-v2") keep being used', async (t) => {
   const home = h.makeHome()
-  const v2 = path.join(home, '.config', 'nook-desktop-v2', 'userSettings')
+  const v2 = path.join(h.paths(home).config, 'nook-desktop-v2', 'userSettings')
   fs.mkdirSync(v2, { recursive: true })
   fs.writeFileSync(path.join(v2, 'game.json'), JSON.stringify({ game: 'new-horizons' }))
 
@@ -41,13 +41,13 @@ test('settings from before the Nook Café rename ("nook-desktop-v2") keep being 
   t.after(async () => { await run.app.close().catch(() => {}); h.removeHome(home) })
 
   const userData = await run.app.evaluate(({ app }) => app.getPath('userData'))
-  assert.strictEqual(userData, path.join(home, '.config', 'nook-desktop-v2'))
-  assert(!fs.existsSync(path.join(home, '.config', 'nook-cafe')))
+  assert.strictEqual(userData, path.join(h.paths(home).config, 'nook-desktop-v2'))
+  assert(!fs.existsSync(path.join(h.paths(home).config, 'nook-cafe')))
   await h.goHome(run.ui)
   assert.strictEqual(await run.ui.inputValue('#gameSelect'), 'new-horizons')
 })
 
-test('the old autostart entry is replaced, other apps\' entries are left alone', async (t) => {
+test('the old autostart entry is replaced, other apps\' entries are left alone', { skip: h.linuxOnly }, async (t) => {
   const home = h.makeHome()
   const dir = path.join(home, '.config', 'autostart')
   fs.mkdirSync(dir, { recursive: true })

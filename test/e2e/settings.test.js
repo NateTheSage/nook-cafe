@@ -21,7 +21,8 @@ const withApp = async (t, opts = {}) => {
   return run
 }
 
-test('open on startup writes an XDG autostart entry that starts hidden', async (t) => {
+// Windows and macOS keep login items in the system, not a file: not on a test runner.
+test('open on startup writes an XDG autostart entry that starts hidden', { skip: h.linuxOnly }, async (t) => {
   const run = await withApp(t)
   await h.openSettings(run.ui)
   await run.ui.click('label:has(#openOnStartup)')
@@ -34,7 +35,7 @@ test('open on startup writes an XDG autostart entry that starts hidden', async (
   await h.waitFor(() => !fs.existsSync(run.autostart), { message: 'autostart file removed' })
 })
 
-test('if open on startup fails, the box unticks and says so', async (t) => {
+test('if open on startup fails, the box unticks and says so', { skip: h.linuxOnly }, async (t) => {
   const home = h.makeHome()
   // A file where the autostart folder should be makes writing the entry fail.
   fs.mkdirSync(path.join(home, '.config'), { recursive: true })
@@ -63,8 +64,10 @@ test('reset clears settings, music and the login entry, then downloads again', a
   await h.goHome(run.ui)
   await run.ui.selectOption('#gameSelect', 'wild-world')
   await h.openSettings(run.ui)
-  await run.ui.click('label:has(#openOnStartup)')
-  await h.waitFor(() => fs.existsSync(run.autostart), { message: 'autostart on' })
+  if (h.LINUX) {
+    await run.ui.click('label:has(#openOnStartup)')
+    await h.waitFor(() => fs.existsSync(run.autostart), { message: 'autostart on' })
+  }
   await h.waitFor(() => h.soundFiles(run.sound).some(f => f.startsWith('wild-world-')), { message: 'wild world music' })
 
   run.ui.once('dialog', d => d.accept())

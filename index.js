@@ -50,6 +50,9 @@ const APP_NAME = pkg.productName // "Nook Café"
 // Keep using the folder earlier versions wrote to: "nook-desktop-v2" before
 // the Nook Café rename, "nook-desktop" in the 1.x Flatpak builds, and maybe
 // "Nook" in mn6's builds. New installs use "nook-cafe".
+// On Windows and macOS the tests can't move the app's folders by changing
+// HOME, so they name a folder for them (test/helpers/app.js).
+if (TESTING && process.env.NOOK_TEST_APPDATA) app.setPath('appData', process.env.NOOK_TEST_APPDATA)
 const appData = app.getPath('appData')
 const existingDataDir = ['nook-cafe', 'nook-desktop-v2', 'nook-desktop', 'Nook']
   .map(name => path.join(appData, name))

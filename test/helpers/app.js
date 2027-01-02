@@ -25,8 +25,13 @@ const makeHome = () => {
   return home
 }
 
+// On Linux the app keeps its folders under HOME (~/.config), as on a desktop.
+// Windows and macOS find theirs without HOME, so the tests name a folder.
+const LINUX = process.platform === 'linux'
+const linuxOnly = LINUX ? false : 'Linux only'
+
 const paths = (home) => {
-  const config = path.join(home, '.config')
+  const config = LINUX ? path.join(home, '.config') : path.join(home, 'AppData')
   const data = path.join(config, 'nook-cafe', 'userSettings')
   return {
     home,
@@ -46,6 +51,7 @@ const childEnv = (home, server, extra = {}) => {
   for (const name of ['LANGUAGE', 'LC_ALL', 'LC_MESSAGES']) delete env[name]
   env.LANG = 'en_US.UTF-8'
   for (const name of ['XDG_CONFIG_HOME', 'APPIMAGE', 'FLATPAK_ID', 'SNAP', 'SNAP_NAME', 'SNAP_REVISION', 'NOOK_LAUNCHER', 'NOOK_TEST_UPDATE_API', 'NOOK_FLATPAK_BUNDLE']) delete env[name]
+  if (!LINUX) env.NOOK_TEST_APPDATA = paths(home).config
   return { ...env, HOME: home, NOOK_TEST_MUSIC_SERVER: server.url, NO_PROXY: '127.0.0.1,localhost', ...extra }
 }
 
@@ -140,6 +146,8 @@ const removeHome = (home) => fs.rmSync(home, { recursive: true, force: true })
 
 module.exports = {
   ROOT,
+  LINUX,
+  linuxOnly,
   sleep,
   waitFor,
   makeHome,
