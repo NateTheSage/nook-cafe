@@ -37,8 +37,6 @@ jobs:
       - run: npm ci
       # Catches platform differences (paths, file names).
       - run: npm run test:unit
-      # The real app, in a real window; Linux-only tests skip themselves.
-      - run: npm run test:e2e
       - name: Build
         env:
           # No certificate: don't let electron-builder look for one. The app

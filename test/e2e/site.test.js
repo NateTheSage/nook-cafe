@@ -37,7 +37,8 @@ const open = async (t, { agent, hash = '', javascript = true }) => {
   const app = await electron.launch({ args, executablePath: require('electron') })
   t.after(() => app.close())
   const win = await app.firstWindow()
-  await win.waitForLoadState('load')
+  // The window shows a blank page first, while it takes on the visitor's system.
+  await win.waitForURL(/^file:/)
   return win
 }
 

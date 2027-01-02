@@ -56,13 +56,30 @@ jobs:
       - run: npm run test:unit
       - run: npm run test:e2e
 
-  # The same tests on Windows, on every push: the real app, in a real window.
-  # Linux-only tests (tray over D-Bus, media widgets, XDG autostart, screen
-  # readers over AT-SPI) skip themselves. macOS runs them in mac.yml, with
-  # the build, where its runner retries are.
+  # The same tests on Windows and macOS, on every push: the real app, in a
+  # real window. Linux-only tests (tray over D-Bus, media widgets, XDG
+  # autostart, screen readers over AT-SPI) skip themselves. Packages wait
+  # for Windows. They don't wait for macOS, whose runners GitHub often has
+  # none of (see the mac jobs): a Mac failure shows on the run, but doesn't
+  # hold up a release. Not in mac.yml either, whose retries would rerun a
+  # failing test ten times.
   test-windows:
     needs: lint
     runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:unit
+      - run: npm run test:e2e
+
+  test-mac:
+    needs: lint
+    runs-on: macos-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
